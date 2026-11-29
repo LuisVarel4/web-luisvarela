@@ -1,0 +1,43 @@
+---
+import { Icon } from 'astro-icon/components';
+import Section from './ui/Section.astro';
+import SectionHeader from './ui/SectionHeader.astro';
+import { profiles, useTranslations, type Lang } from '../i18n/ui';
+
+interface Props { lang: Lang; index: number }
+const { lang, index } = Astro.props;
+const t = useTranslations(lang);
+const p = profiles[lang];
+---
+
+{p.hobbies.length > 0 && (
+  <Section id="hobbies">
+    <SectionHeader index={index} label={t('section.hobbies')} title={t('hobbies.title')} />
+    <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {p.hobbies.map((h, i) => (
+        <li class="reveal panel group relative flex flex-col justify-between gap-10 p-6 transition-colors hover:border-accent/50 lg:aspect-[4/5]">
+          <div class="flex items-start justify-between">
+            <Icon name={h.icon} class="size-8 text-faint transition-colors group-hover:text-accent" aria-hidden="true" />
+            <span class="label">{String(i + 1).padStart(2, '0')}</span>
+          </div>
+          <div>
+            <h3 class="display text-3xl text-ink">{h.title}</h3>
+            <p class="mt-2 text-sm text-muted">{h.description}</p>
+            {h.url && (
+              <a
+                href={h.url}
+                target="_blank"
+                rel="noopener"
+                class="link-arrow mt-5 after:absolute after:inset-0 after:content-['']"
+                aria-label={`${h.linkLabel ?? t('hobbies.profile')} — ${h.title}`}
+              >
+                {h.linkLabel ?? t('hobbies.profile')}
+                <Icon name="lucide:arrow-up-right" class="size-4" />
+              </a>
+            )}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </Section>
+)}

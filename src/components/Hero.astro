@@ -1,0 +1,122 @@
+---
+import { Icon } from 'astro-icon/components';
+import Glyphs from './ui/Glyphs.astro';
+import { profiles, useTranslations, withBase, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const p = profiles[lang];
+---
+
+<section id="top" class="relative isolate flex min-h-dvh flex-col overflow-hidden pt-24 lg:pt-28">
+  <!-- Backdrop -->
+  <div class="bg-space pointer-events-none absolute inset-0 -z-20 opacity-70" aria-hidden="true"></div>
+  <div class="bg-grid pointer-events-none absolute inset-0 -z-20 opacity-40" aria-hidden="true"></div>
+
+  <!-- Black hole: static CSS version paints instantly (and is all that loads on slow/Save-Data
+       connections); the interactive canvas fades in on top once the page is idle. -->
+  <div
+    class="bh-fallback pointer-events-none absolute -z-10 left-[72%] top-[42svh] w-[110vw] lg:left-[61.5%] lg:top-[40svh] lg:w-[60vw]"
+    aria-hidden="true"
+  ></div>
+  <canvas id="bh-canvas" class="bh-canvas pointer-events-none absolute inset-0 -z-10 size-full" aria-hidden="true"></canvas>
+
+  <div class="mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 sm:px-6 lg:px-10">
+    <!-- Top meta row -->
+    <div class="mt-8 flex flex-wrap gap-x-20 gap-y-6 lg:mt-14">
+      <div class="border-l border-accent pl-3">
+        <p class="label">{t('status.role')}</p>
+        <p class="mt-1 font-mono text-xs uppercase tracking-[0.16em] text-accent">{t('hero.eyebrow1')}</p>
+      </div>
+      <div class="relative pl-5">
+        <Icon name="lucide:plus" class="absolute -top-2 left-0 size-3.5 text-accent" aria-hidden="true" />
+        <p class="font-mono text-xs uppercase leading-relaxed tracking-[0.16em] text-muted">
+          {t('hero.eyebrow2')}<br />{p.location}
+        </p>
+      </div>
+    </div>
+
+    <div class="grid flex-1 items-center gap-12 py-10 lg:grid-cols-[minmax(0,1fr)_17rem] lg:py-12">
+      <div>
+        <h1 aria-label={p.name} class="display text-[clamp(5.5rem,30vw,15rem)] leading-[0.8] text-ink">
+          <span class="block" aria-hidden="true"><Glyphs text={p.firstName} /></span>
+          <span class="block" aria-hidden="true"><Glyphs text={p.lastName} /></span>
+        </h1>
+
+        <span class="mt-8 block h-1 w-8 bg-accent" aria-hidden="true"></span>
+
+        <p class="mt-6 max-w-md font-mono text-[0.8rem] uppercase leading-relaxed tracking-[0.08em] text-muted">
+          {p.pitch}
+        </p>
+
+        <div class="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
+          {p.cvUrl && (
+            <a href={withBase(p.cvUrl)} class="btn btn-primary" download={p.cvUrl.split('/').pop()} type="application/pdf">
+              <Icon name="lucide:download" class="size-4" />
+              {t('hero.cv')}
+            </a>
+          )}
+          <a href="#projects" class="btn btn-ghost">{t('hero.work')}</a>
+          <a href="#contact" class="link-arrow">
+            {t('hero.cta')}
+            <Icon name="lucide:arrow-right" class="size-5" />
+          </a>
+        </div>
+      </div>
+
+      <!-- Status panel -->
+      <aside class="panel w-full max-w-sm self-end bg-bg/70 lg:self-center" aria-label={t('status.title')}>
+        <div class="border-b border-line p-5">
+          <p class="label">{t('status.title')}</p>
+          <p class="mt-3 flex items-center justify-between font-mono text-xs uppercase tracking-[0.14em] text-accent">
+            <span class="flex items-center gap-2"><span class="status-dot"></span>{p.availability}</span>
+            <Icon name="lucide:plus" class="size-4" aria-hidden="true" />
+          </p>
+        </div>
+        <dl class="border-b border-line p-5 font-mono text-xs uppercase tracking-[0.1em]">
+          <dt class="label">{t('status.location')}</dt>
+          <dd class="mt-3 space-y-1.5 text-ink">
+            <span class="flex gap-3"><span class="text-faint">LAT</span> 6.2442° N</span>
+            <span class="flex gap-3"><span class="text-faint">LON</span> 75.5812° W</span>
+            <span class="flex gap-3"><span class="text-faint">CTY</span> {p.location}</span>
+          </dd>
+        </dl>
+        <div class="p-5">
+          <p class="label">{t('status.focus')}</p>
+          <p class="mt-3 font-mono text-xs uppercase tracking-[0.14em] text-accent">{p.focus}</p>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Bottom strip -->
+    <div class="flex items-end justify-between gap-6 border-t border-line py-6">
+      <p class="label">© {new Date().getFullYear()} {p.name}</p>
+      <p class="label hidden items-center gap-2 lg:pointer-fine:flex" aria-hidden="true">
+        <Icon name="lucide:mouse-pointer-2" class="size-3.5 text-accent" />
+        {t('hero.interact')}
+      </p>
+      <a href="#about" class="label flex items-center gap-3 transition-colors hover:text-accent">
+        {t('status.scroll')}
+        <Icon name="lucide:arrow-down" class="size-4 text-accent" />
+      </a>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Load the interactive black hole only when the browser is idle, and skip it entirely on
+  // Save-Data / 2G connections (the CSS version stays visible).
+  const host = document.getElementById('top');
+  const canvas = document.getElementById('bh-canvas') as HTMLCanvasElement | null;
+  const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  const lowData = !!conn?.saveData || /2g/.test(conn?.effectiveType ?? '');
+
+  if (host && canvas && !lowData) {
+    const start = () => import('../scripts/blackhole').then((m) => m.initBlackHole(host, canvas));
+    if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 1500 });
+    else setTimeout(start, 300);
+  }
+</script>

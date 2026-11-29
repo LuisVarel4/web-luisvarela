@@ -1,0 +1,65 @@
+---
+import { Icon } from 'astro-icon/components';
+import Section from './ui/Section.astro';
+import SectionHeader from './ui/SectionHeader.astro';
+import { profiles, useTranslations, type Lang } from '../i18n/ui';
+
+interface Props { lang: Lang; index: number }
+const { lang, index } = Astro.props;
+const t = useTranslations(lang);
+const p = profiles[lang];
+---
+
+<Section id="projects">
+  <SectionHeader index={index} label={t('section.projects')} title={t('projects.title')} />
+  <div class="grid gap-4 md:grid-cols-2">
+    {p.projects.map((proj, i) => (
+      <article
+        class:list={[
+          'reveal panel group flex flex-col overflow-hidden transition-colors hover:border-accent/50',
+          // The first project is featured: full width, image beside the text on desktop
+          i === 0 && 'md:col-span-2 lg:flex-row',
+        ]}
+      >
+        {/* Cover: swap for an <img> screenshot of your project when you have one */}
+        <div
+          class:list={[
+            'relative flex items-center justify-center overflow-hidden border-b border-line bg-surface-2',
+            i === 0 ? 'aspect-[16/8] lg:aspect-auto lg:min-h-80 lg:w-3/5 lg:border-b-0 lg:border-r' : 'aspect-[16/7]',
+          ]}
+        >
+          <div class="bg-grid absolute inset-0 opacity-60" aria-hidden="true"></div>
+          <div
+            class="absolute size-48 rounded-full opacity-40 blur-3xl transition-opacity duration-500 group-hover:opacity-75"
+            style="background: radial-gradient(circle, var(--color-accent), transparent 70%)"
+            aria-hidden="true"
+          ></div>
+          <Icon name={proj.icon} class:list={['relative text-ink/80', i === 0 ? 'size-20' : 'size-12']} aria-hidden="true" />
+          <span class="label absolute left-4 top-4">{String(i + 1).padStart(3, '0')}</span>
+        </div>
+        <div class:list={['flex flex-col gap-4 p-6', i === 0 && 'lg:w-2/5 lg:justify-center lg:p-10']}>
+          <p class="font-mono text-[0.68rem] uppercase tracking-[0.16em] text-accent">{proj.kind}</p>
+          <h3 class="text-xl font-semibold text-ink md:text-2xl">{proj.title}</h3>
+          <p class="text-sm leading-relaxed text-muted">{proj.description}</p>
+          <ul class="flex flex-wrap gap-2">
+            {proj.tech.map((x) => <li class="chip">{x}</li>)}
+          </ul>
+          {(proj.repo || proj.live) && (
+            <div class="mt-2 flex gap-6">
+              {proj.repo && (
+                <a href={proj.repo} target="_blank" rel="noopener" class="link-arrow">
+                  {t('projects.repo')} <Icon name="lucide:arrow-up-right" class="size-4" />
+                </a>
+              )}
+              {proj.live && (
+                <a href={proj.live} target="_blank" rel="noopener" class="link-arrow">
+                  {t('projects.live')} <Icon name="lucide:arrow-up-right" class="size-4" />
+                </a>
+              )}
+            </div>
+          )}
+        </div>
+      </article>
+    ))}
+  </div>
+</Section>

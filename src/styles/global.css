@@ -1,0 +1,188 @@
+@import "tailwindcss";
+@import "@fontsource/big-shoulders-display/800";
+@import "@fontsource-variable/space-grotesk";
+@import "@fontsource-variable/jetbrains-mono";
+
+/* ==========================================================================
+   BRAND TOKENS — change the site's look from here.
+   Every color in the site comes from these variables. They are exposed to
+   Tailwind as utilities: bg-bg, bg-surface, text-ink, text-muted,
+   border-line, text-accent, bg-accent, etc.
+   ========================================================================== */
+@theme {
+  /* Surfaces */
+  --color-bg: #0a0a0b;          /* page background */
+  --color-surface: #111113;     /* cards / panels */
+  --color-surface-2: #17171a;   /* hover / raised */
+  --color-line: rgb(255 255 255 / 0.09);        /* hairline borders */
+  --color-line-strong: rgb(255 255 255 / 0.18);
+
+  /* Text */
+  --color-ink: #ecebe6;         /* main text (warm off-white) */
+  --color-muted: #9a9aa0;       /* secondary text */
+  --color-faint: #6b6b72;       /* labels, meta */
+
+  /* Brand */
+  --color-accent: #ff5a1f;      /* burnt orange — main brand color */
+  --color-accent-soft: #ff7a45; /* lighter accent for hovers */
+  --color-on-accent: #0a0a0b;   /* text on top of accent */
+  --color-ok: #4ade80;          /* "available" status dot */
+
+  /* Fonts */
+  --font-display: "Big Shoulders Display", "Arial Narrow", sans-serif;
+  --font-sans: "Space Grotesk Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    color-scheme: dark;
+    overflow-x: clip;
+  }
+  body {
+    @apply bg-bg text-ink font-sans antialiased;
+    overflow-x: clip;
+  }
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  /* Mono uppercase label, e.g. "SYSTEM STATUS" */
+  .label {
+    @apply font-mono text-[0.7rem] uppercase tracking-[0.18em] text-faint;
+  }
+
+  /* Hairline panel with optional "+" corner marks (add .panel-marks) */
+  .panel {
+    @apply relative border border-line bg-surface/60 backdrop-blur-sm;
+  }
+  .panel-marks::before,
+  .panel-marks::after {
+    content: "+";
+    position: absolute;
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    line-height: 1;
+    color: var(--color-accent);
+  }
+  .panel-marks::before { top: -0.5rem; left: -0.35rem; }
+  .panel-marks::after { bottom: -0.5rem; right: -0.35rem; }
+
+  .display {
+    @apply font-display font-extrabold uppercase leading-[0.85] tracking-tight;
+  }
+
+  .btn {
+    @apply inline-flex items-center gap-3 px-5 py-3 font-mono text-xs uppercase tracking-[0.16em] transition-colors duration-200;
+  }
+  /* use as class="btn btn-primary" / class="btn btn-ghost" */
+  .btn-primary {
+    @apply bg-accent text-on-accent hover:bg-accent-soft;
+  }
+  .btn-ghost {
+    @apply border border-line-strong text-ink hover:border-accent hover:text-accent;
+  }
+  .link-arrow {
+    @apply inline-flex items-center gap-4 border-b border-line-strong pb-2 font-mono text-xs uppercase tracking-[0.16em] text-accent transition-colors hover:border-accent;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 border border-line px-2 py-1 font-mono text-[0.68rem] uppercase tracking-wider text-muted;
+  }
+}
+
+/* Background: fine grid + star dust */
+.bg-space {
+  background-image:
+    radial-gradient(1px 1px at 20% 30%, rgb(255 255 255 / 0.35), transparent 60%),
+    radial-gradient(1px 1px at 70% 80%, rgb(255 255 255 / 0.25), transparent 60%),
+    radial-gradient(1px 1px at 40% 70%, rgb(255 255 255 / 0.2), transparent 60%),
+    radial-gradient(1.5px 1.5px at 85% 15%, rgb(255 255 255 / 0.3), transparent 60%),
+    radial-gradient(1px 1px at 10% 90%, rgb(255 255 255 / 0.2), transparent 60%);
+  background-size: 420px 420px;
+}
+.bg-grid {
+  background-image:
+    linear-gradient(var(--color-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-line) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+}
+
+/* Hero black hole — pure-CSS version shown before (or instead of) the canvas.
+   The interactive canvas (src/scripts/blackhole.ts) adds .bh-live to the hero when ready. */
+.bh-fallback {
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  rotate: -12deg;
+  transition: opacity 1.2s ease;
+  background: radial-gradient(circle closest-side,
+    color-mix(in oklab, var(--color-accent) 30%, transparent) 0%,
+    color-mix(in oklab, var(--color-accent) 10%, transparent) 30%,
+    transparent 100%);
+}
+/* Accretion disk (flattened ellipse) */
+.bh-fallback::before {
+  content: "";
+  position: absolute;
+  inset: 41% 4%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side,
+    transparent 0 17%,
+    color-mix(in oklab, var(--color-accent) 40%, white) 19%,
+    var(--color-accent) 30%,
+    color-mix(in oklab, var(--color-accent) 35%, transparent) 60%,
+    transparent 100%);
+  opacity: 0.85;
+}
+/* Event horizon + photon ring */
+.bh-fallback::after {
+  content: "";
+  position: absolute;
+  inset: 40.5%;
+  border-radius: 50%;
+  background: var(--color-bg);
+  box-shadow:
+    0 0 0 1.5px color-mix(in oklab, var(--color-accent) 50%, white),
+    0 0 18px 4px var(--color-accent),
+    0 0 80px 24px color-mix(in oklab, var(--color-accent) 35%, transparent);
+}
+.bh-canvas { opacity: 0; transition: opacity 1.2s ease; }
+.bh-live .bh-canvas { opacity: 1; }
+.bh-live .bh-fallback { opacity: 0; }
+
+/* Scroll reveal (activated by src/scripts/reveal.ts) */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.8s cubic-bezier(.2,.7,.2,1), transform 0.8s cubic-bezier(.2,.7,.2,1);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+.no-js .reveal { opacity: 1; transform: none; }
+
+@keyframes pulse-dot {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-ok) 60%, transparent); }
+  50% { box-shadow: 0 0 0 6px transparent; }
+}
+.status-dot {
+  @apply inline-block size-1.5 rounded-full bg-ok;
+  animation: pulse-dot 2.4s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .status-dot { animation: none; }
+}

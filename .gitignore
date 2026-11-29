@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+!.env.example
+.DS_Store
+.vercel/
+.wrangler/
+
+# Local design references and source PDFs (third-party images, LinkedIn export with phone number).
+# Published CVs live in public/cv/.
+references/

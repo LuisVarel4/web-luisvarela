@@ -1,0 +1,41 @@
+---
+import { Icon } from 'astro-icon/components';
+import Section from './ui/Section.astro';
+import SectionHeader from './ui/SectionHeader.astro';
+import { profiles, useTranslations, type Lang } from '../i18n/ui';
+
+interface Props { lang: Lang; index: number }
+const { lang, index } = Astro.props;
+const t = useTranslations(lang);
+const p = profiles[lang];
+const main = p.education.filter((e) => e.main);
+const rest = p.education.filter((e) => !e.main);
+---
+
+<Section id="education">
+  <SectionHeader index={index} label={t('section.education')} title={t('education.title')} />
+  <div class="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+    {main.map((e) => (
+      <article class="reveal panel relative flex min-h-72 flex-col justify-between overflow-hidden p-7 md:p-10">
+        <Icon name="lucide:graduation-cap" class="absolute -bottom-8 -right-6 size-56 text-surface-2" aria-hidden="true" />
+        <p class="label relative flex items-center gap-2"><span class="size-1.5 bg-accent"></span>{e.period}</p>
+        <div class="relative mt-10">
+          <h3 class="display text-[clamp(2.5rem,7vw,4rem)] text-ink">{e.school}</h3>
+          <p class="mt-4 font-mono text-sm uppercase tracking-[0.12em] text-accent">{e.degree}</p>
+          {e.location && <p class="label mt-2">{e.location}</p>}
+        </div>
+      </article>
+    ))}
+    <div class="grid gap-4">
+      {rest.map((e) => (
+        <article class="reveal panel flex flex-col justify-between gap-6 p-6">
+          <p class="label">{e.period}</p>
+          <div>
+            <h3 class="text-xl font-medium text-ink">{e.school}</h3>
+            <p class="mt-1 text-sm text-muted">{e.degree}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</Section>

@@ -1,0 +1,16 @@
+---
+/**
+ * Renders a word in uppercase, drawing every "A" as an upside-down "V" (Λ),
+ * like the "GRΛVITY" lettering in the design references. Decorative only:
+ * give the parent an aria-label with the real text.
+ */
+interface Props {
+  text: string;
+}
+const { text } = Astro.props;
+const parts = text.toUpperCase().split(/(A)/);
+---
+
+{parts.map((part) =>
+  part === 'A' ? <span class="inline-block [transform:translateY(-0.03em)_scaleY(-1)]">V</span> : part,
+)}

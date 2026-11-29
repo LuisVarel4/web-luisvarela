@@ -1,0 +1,38 @@
+---
+import { Icon } from 'astro-icon/components';
+import Section from './ui/Section.astro';
+import SectionHeader from './ui/SectionHeader.astro';
+import { profiles, useTranslations, type Lang } from '../i18n/ui';
+
+interface Props { lang: Lang; index: number }
+const { lang, index } = Astro.props;
+const t = useTranslations(lang);
+const p = profiles[lang];
+---
+
+<Section id="stack">
+  <SectionHeader index={index} label={t('section.stack')} title={t('stack.title')} />
+  <div class="grid border-l border-t border-line sm:grid-cols-2 lg:grid-cols-3">
+    {p.tech.map((group, gi) => (
+      <div class="reveal border-b border-r border-line p-6 md:p-8">
+        <p class="label mb-6 flex items-center justify-between">
+          <span>{group.title}</span>
+          <span class="text-accent">{String(gi + 1).padStart(2, '0')}</span>
+        </p>
+        <ul class="grid grid-cols-2 gap-4">
+          {group.items.map((item) => (
+            <li class="group flex items-center gap-3 text-sm text-muted transition-colors hover:text-ink">
+              <Icon name={item.icon} class="size-5 shrink-0 text-faint transition-colors group-hover:text-accent" aria-hidden="true" />
+              {item.name}
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+    {p.tech.length % 3 !== 0 && (
+      <div class="hidden items-end justify-end border-b border-r border-line p-8 lg:flex" aria-hidden="true">
+        <span class="display select-none text-8xl text-surface-2">&lt;/&gt;</span>
+      </div>
+    )}
+  </div>
+</Section>

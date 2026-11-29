@@ -1,0 +1,29 @@
+---
+import Section from './ui/Section.astro';
+import SectionHeader from './ui/SectionHeader.astro';
+import { profiles, useTranslations, type Lang } from '../i18n/ui';
+
+interface Props { lang: Lang; index: number }
+const { lang, index } = Astro.props;
+const t = useTranslations(lang);
+const p = profiles[lang];
+---
+
+<Section id="about">
+  <SectionHeader index={index} label={t('section.about')} title={t('about.title')} />
+  <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-20">
+    <div class="reveal space-y-6 text-lg leading-relaxed text-muted md:text-xl">
+      {p.about.map((para, i) => <p class:list={[i === 0 && 'text-ink']}>{para}</p>)}
+    </div>
+    <dl class="reveal grid border border-line sm:grid-cols-3 lg:grid-cols-1">
+      {p.stats.map((s) => (
+        <div
+          class="flex flex-row-reverse items-center justify-end gap-5 border-line p-5 not-last:border-b sm:flex-col-reverse sm:items-center sm:gap-0 sm:text-center sm:not-last:border-b-0 sm:not-last:border-r lg:items-start lg:p-7 lg:text-left lg:not-last:border-r-0 lg:not-last:border-b"
+        >
+          <dt class="label mt-2 leading-snug">{s.label}</dt>
+          <dd class="display text-5xl text-ink md:text-6xl">{s.value}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</Section>

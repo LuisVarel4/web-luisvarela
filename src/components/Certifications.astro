@@ -1,0 +1,50 @@
+---
+import { Icon } from 'astro-icon/components';
+import Section from './ui/Section.astro';
+import SectionHeader from './ui/SectionHeader.astro';
+import { contact } from '../data/shared';
+import { profiles, useTranslations, type Lang } from '../i18n/ui';
+
+interface Props { lang: Lang; index: number }
+const { lang, index } = Astro.props;
+const t = useTranslations(lang);
+const p = profiles[lang];
+---
+
+<Section id="certifications">
+  <SectionHeader index={index} label={t('section.certifications')} title={t('certs.title')} />
+  <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    {p.certifications.map((c) => (
+      <li class="reveal panel panel-marks flex flex-col gap-6 p-6 transition-colors hover:border-line-strong">
+        <div class="flex items-start justify-between gap-4">
+          <span class="flex size-11 items-center justify-center border border-line bg-surface-2">
+            <Icon name={c.icon} class="size-5 text-accent" aria-hidden="true" />
+          </span>
+          {c.date && <span class="label">{c.date}</span>}
+        </div>
+        <div class="flex-1">
+          <p class="label">{c.issuer}</p>
+          <h3 class="mt-2 text-lg font-medium leading-snug text-ink">{c.name}</h3>
+        </div>
+        {c.url && (
+          <a href={c.url} target="_blank" rel="noopener" class="link-arrow self-start">
+            {t('certs.verify')} <Icon name="lucide:arrow-up-right" class="size-4" />
+          </a>
+        )}
+      </li>
+    ))}
+    <li class="reveal">
+      <a
+        href={`${contact.linkedin}details/certifications/`}
+        target="_blank"
+        rel="noopener"
+        class="group flex h-full min-h-48 flex-col justify-between gap-6 border border-dashed border-line-strong p-6 transition-colors hover:border-accent"
+      >
+        <Icon name="lucide:plus" class="size-6 text-accent transition-transform duration-300 group-hover:rotate-90" aria-hidden="true" />
+        <span class="link-arrow self-start border-b-0 pb-0">
+          {t('certs.all')} <Icon name="lucide:arrow-up-right" class="size-4" />
+        </span>
+      </a>
+    </li>
+  </ul>
+</Section>

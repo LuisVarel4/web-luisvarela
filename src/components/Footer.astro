@@ -1,0 +1,42 @@
+---
+import { Icon } from 'astro-icon/components';
+import Glyphs from './ui/Glyphs.astro';
+import { contact } from '../data/shared';
+import { profiles, useTranslations, type Lang } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const p = profiles[lang];
+const year = new Date().getFullYear();
+---
+
+<footer class="relative overflow-hidden border-t border-line">
+  <div class="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-10">
+    <p
+      class="display select-none whitespace-nowrap text-[clamp(4rem,19vw,17rem)] leading-[0.78] text-ink/[0.06]"
+      aria-hidden="true"
+    >
+      <Glyphs text={p.name} />
+    </p>
+    <div class="flex flex-col gap-6 border-t border-line py-8 sm:flex-row sm:items-center sm:justify-between">
+      <p class="label">© {year} {p.name} · {t('footer.rights')}</p>
+      <div class="flex items-center gap-6">
+        <a href={`mailto:${contact.email}`} class="text-faint transition-colors hover:text-accent" aria-label="Email">
+          <Icon name="lucide:mail" class="size-5" />
+        </a>
+        <a href={contact.linkedin} target="_blank" rel="noopener" class="text-faint transition-colors hover:text-accent" aria-label="LinkedIn">
+          <Icon name="simple-icons:linkedin" class="size-5" />
+        </a>
+        {contact.github && (
+          <a href={contact.github} target="_blank" rel="noopener" class="text-faint transition-colors hover:text-accent" aria-label="GitHub">
+            <Icon name="simple-icons:github" class="size-5" />
+          </a>
+        )}
+        <a href="#top" class="label flex items-center gap-2 transition-colors hover:text-accent">
+          {t('footer.top')} <Icon name="lucide:arrow-up" class="size-4 text-accent" />
+        </a>
+      </div>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,157 @@
+---
+import { Icon } from 'astro-icon/components';
+import Section from './ui/Section.astro';
+import SectionHeader from './ui/SectionHeader.astro';
+import { contact, cv } from '../data/shared';
+import { profiles, useTranslations, withBase, type Lang } from '../i18n/ui';
+
+interface Props { lang: Lang; index: number }
+const { lang, index } = Astro.props;
+const t = useTranslations(lang);
+const p = profiles[lang];
+const otherCv = lang === 'en' ? cv.es : cv.en;
+
+// Free key from https://web3forms.com — set PUBLIC_WEB3FORMS_KEY in .env or in your host's env vars.
+// Without a key the form falls back to opening the visitor's email app.
+const accessKey = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
+
+const links = [
+  { label: contact.email, href: `mailto:${contact.email}`, icon: 'lucide:mail' },
+  { label: 'LinkedIn', href: contact.linkedin, icon: 'simple-icons:linkedin' },
+  { label: 'GitHub', href: contact.github, icon: 'simple-icons:github' },
+].filter((l) => l.href);
+
+const field =
+  'w-full border border-line bg-bg/60 px-4 py-3 text-ink placeholder:text-faint transition-colors focus:border-accent focus:outline-none';
+---
+
+<Section id="contact" class="overflow-hidden">
+  <div
+    class="pointer-events-none absolute -bottom-1/2 left-1/2 -z-10 size-[60rem] -translate-x-1/2 rounded-full opacity-20 blur-3xl"
+    style="background: radial-gradient(circle, var(--color-accent), transparent 65%)"
+    aria-hidden="true"
+  ></div>
+
+  <SectionHeader index={index} label={t('section.contact')} title={t('contact.title')} />
+
+  <div class="grid gap-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-16">
+    <div class="reveal flex flex-col gap-10">
+      <p class="text-lg leading-relaxed text-muted md:text-xl">{t('contact.text')}</p>
+      <div>
+        <p class="label mb-4">{t('contact.direct')}</p>
+        <ul class="divide-y divide-line border-y border-line">
+          {links.map((l) => (
+            <li>
+              <a
+                href={l.href}
+                target={l.href.startsWith('http') ? '_blank' : undefined}
+                rel="noopener"
+                class="group flex items-center justify-between gap-4 py-4 text-ink transition-colors hover:text-accent"
+              >
+                <span class="flex min-w-0 items-center gap-4">
+                  <Icon name={l.icon} class="size-5 shrink-0 text-faint group-hover:text-accent" aria-hidden="true" />
+                  <span class="truncate">{l.label}</span>
+                </span>
+                <Icon name="lucide:arrow-up-right" class="size-5 shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      {p.cvUrl && (
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <a href={withBase(p.cvUrl)} download={p.cvUrl.split('/').pop()} type="application/pdf" class="btn btn-primary">
+            <Icon name="lucide:file-down" class="size-4" />
+            {t('contact.cv')}
+          </a>
+          {otherCv && (
+            <a href={withBase(otherCv)} download={otherCv.split('/').pop()} type="application/pdf" class="label underline decoration-line-strong underline-offset-4 transition-colors hover:text-accent">
+              {t('contact.cvOther')} (PDF)
+            </a>
+          )}
+        </div>
+      )}
+      <p class="label flex items-center gap-2"><span class="status-dot"></span>{p.availability} · {p.location}</p>
+    </div>
+
+    <form
+      id="contact-form"
+      class="reveal panel panel-marks grid gap-5 p-6 md:p-10"
+      data-key={accessKey}
+      data-email={contact.email}
+      data-sending={t('contact.sending')}
+      data-success={t('contact.success')}
+      data-error={t('contact.error')}
+    >
+      <input type="hidden" name="subject" value={`Portfolio contact · ${p.name}`} />
+      <input type="hidden" name="from_name" value="luisvarela.dev" />
+      <!-- Honeypot for bots -->
+      <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" />
+
+      <div class="grid gap-5 sm:grid-cols-2">
+        <label class="grid gap-2">
+          <span class="label">{t('contact.name')}</span>
+          <input name="name" required autocomplete="name" class={field} />
+        </label>
+        <label class="grid gap-2">
+          <span class="label">{t('contact.email')}</span>
+          <input name="email" type="email" required autocomplete="email" class={field} />
+        </label>
+      </div>
+      <label class="grid gap-2">
+        <span class="label">{t('contact.message')}</span>
+        <textarea name="message" required rows="6" class:list={[field, 'resize-y']}></textarea>
+      </label>
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <p id="contact-status" class="font-mono text-xs uppercase tracking-[0.12em] text-muted" role="status" aria-live="polite"></p>
+        <button type="submit" class="btn btn-primary ml-auto disabled:opacity-60">
+          {t('contact.send')}
+          <Icon name="lucide:send" class="size-4" />
+        </button>
+      </div>
+    </form>
+  </div>
+</Section>
+
+<script>
+  const form = document.getElementById('contact-form') as HTMLFormElement | null;
+  const status = document.getElementById('contact-status');
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const d = form.dataset;
+    const data = new FormData(form);
+    if (data.get('botcheck')) return;
+
+    // No Web3Forms key configured: fall back to the visitor's email client.
+    if (!d.key) {
+      const body = `${data.get('message')}\n\n— ${data.get('name')} <${data.get('email')}>`;
+      location.href = `mailto:${d.email}?subject=${encodeURIComponent(String(data.get('subject')))}&body=${encodeURIComponent(body)}`;
+      return;
+    }
+
+    const button = form.querySelector('button[type="submit"]') as HTMLButtonElement;
+    button.disabled = true;
+    status!.className = 'font-mono text-xs uppercase tracking-[0.12em] text-muted';
+    status!.textContent = d.sending ?? '';
+    data.append('access_key', d.key);
+
+    try {
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        body: data,
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) throw new Error(json.message);
+      form.reset();
+      status!.classList.replace('text-muted', 'text-ok');
+      status!.textContent = d.success ?? '';
+    } catch {
+      status!.classList.replace('text-muted', 'text-accent');
+      status!.textContent = d.error ?? '';
+    } finally {
+      button.disabled = false;
+    }
+  });
+</script>
