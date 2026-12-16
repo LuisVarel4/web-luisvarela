@@ -1,0 +1,37 @@
+---
+/**
+ * Brand mark: a ringed planet (the orbit ring echoes the asteroid belt and the hero's black hole).
+ * Colors come from the theme variables. public/favicon.svg is the same drawing with literal colors.
+ */
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<svg viewBox="0 0 64 64" fill="none" class:list={['logo', className]} aria-hidden="true">
+  <g class="logo-ring">
+    <g transform="rotate(-24 32 32)">
+      <!-- ring: back half, planet, then front half over the planet -->
+      <ellipse cx="32" cy="32" rx="28" ry="8.5" stroke="var(--color-ink)" stroke-opacity="0.55" stroke-width="2.5" />
+      <circle cx="32" cy="32" r="15" fill="var(--color-accent)" />
+      <path d="M44.5 23.5A15 15 0 0 1 24 46.7 17 17 0 0 0 44.5 23.5z" fill="var(--color-bg)" opacity="0.35" />
+      <path d="M4 32a28 8.5 0 0 0 56 0" stroke="var(--color-ink)" stroke-width="2.5" stroke-linecap="round" />
+      <circle cx="58" cy="26" r="2.4" fill="var(--color-accent-soft)" />
+    </g>
+  </g>
+</svg>
+
+<style>
+  .logo-ring {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  :global(.group:hover) .logo-ring {
+    transform: rotate(-35deg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .logo-ring { transition: none; }
+  }
+</style>
