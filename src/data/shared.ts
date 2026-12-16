@@ -82,32 +82,89 @@ export const techItems = {
   ],
 } satisfies Record<string, TechGroup['items']>;
 
-/** Certification names stay in their original language (as issued). */
+/** Certification names stay in their original language (as issued). Dates are YYYY-MM. */
 export const certifications: Certification[] = [
+  {
+    name: 'Introduction to subagents',
+    issuer: 'Anthropic',
+    date: '2026-11',
+    icon: 'simple-icons:anthropic',
+  },
+  {
+    name: 'Introduction to Model Context Protocol',
+    issuer: 'Anthropic',
+    date: '2026-11',
+    icon: 'simple-icons:anthropic',
+  },
+  {
+    name: 'Claude Code 101',
+    issuer: 'Anthropic',
+    date: '2026-11',
+    icon: 'simple-icons:anthropic',
+  },
+  {
+    name: 'Claude Platform 101',
+    issuer: 'Anthropic',
+    date: '2026-11',
+    icon: 'simple-icons:anthropic',
+  },
+  {
+    name: 'AI Fluency for Builders',
+    issuer: 'Anthropic',
+    date: '2026-11',
+    icon: 'simple-icons:anthropic',
+  },
+  {
+    name: 'AI Capabilities and Limitations',
+    issuer: 'Anthropic',
+    date: '2026-11',
+    icon: 'simple-icons:anthropic',
+  },
   {
     name: 'Fortinet Certified Fundamentals Cybersecurity',
     issuer: 'Fortinet',
+    date: '2025-11',
     icon: 'simple-icons:fortinet',
-    // url: 'https://…',  // optional: paste the credential/verification URL
+  },
+  {
+    name: 'Fortinet NSE 2 Certified in Cybersecurity',
+    issuer: 'Fortinet',
+    date: '2025-11',
+    icon: 'simple-icons:fortinet',
   },
   {
     name: 'Fortinet NSE 1 Certified in Cybersecurity',
     issuer: 'Fortinet',
+    date: '2025-11',
     icon: 'simple-icons:fortinet',
+  },
+  {
+    name: 'Technical Introduction to Cybersecurity 3.0',
+    issuer: 'Fortinet',
+    date: '2025-11',
+    icon: 'lucide:shield',
   },
   {
     name: 'Introduction to the Threat Landscape 3.0',
     issuer: 'Fortinet',
+    date: '2025-11',
     icon: 'lucide:shield-alert',
   },
   {
     name: 'AWS Academy Cloud Security Foundations',
     issuer: 'AWS Academy',
+    date: '2025-08',
     icon: 'lucide:cloud-cog',
   },
   {
     name: 'AWS Academy Cloud Foundations',
     issuer: 'AWS Academy',
+    date: '2025-05',
     icon: 'lucide:cloud',
+  },
+  {
+    name: 'Introducción a las habilidades profesionales en análisis de datos',
+    issuer: 'LinkedIn',
+    icon: 'simple-icons:linkedin',
   },
 ];

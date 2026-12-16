@@ -20,7 +20,7 @@ export const profile: Profile = {
   stats: [
     { value: '3+', label: 'Years of technical experience' },
     { value: '4', label: 'Roles across web, mobile & teaching' },
-    { value: '5', label: 'Certifications' },
+    { value: '14', label: 'Certifications' },
   ],
   experience: [
     {
@@ -84,31 +84,16 @@ export const profile: Profile = {
       tech: ['Python', 'Apps Script', 'Excel'],
     },
   ],
-  // TODO: replace/extend with your own projects and add repo/live links.
+  // TODO: add more projects and a description of SIGAP.
   projects: [
     {
-      title: 'Cross-platform product clients',
-      kind: 'Mobile + Web · Activeone',
+      title: 'SIGAP',
+      kind: 'Web app',
       description:
-        'Feature delivery across Flutter mobile apps and Vue/React web apps sharing the same API contracts, auth and error-handling conventions, with event-driven background processing.',
-      tech: ['Flutter', 'Vue', 'React', 'REST'],
-      icon: 'lucide:smartphone',
-    },
-    {
-      title: 'Bienestar Minas website',
-      kind: 'Web · UNAL',
-      description:
-        'Content management and front-end maintenance of the Facultad de Minas student-wellbeing site, plus internal data tools.',
-      tech: ['Joomla', 'Bootstrap', 'JavaScript'],
-      icon: 'lucide:globe',
-    },
-    {
-      title: 'Course automation scripts',
-      kind: 'Tooling · UNAL',
-      description:
-        'Python, Apps Script and spreadsheet automations that cut down manual grading and reporting work for large courses.',
-      tech: ['Python', 'Apps Script'],
-      icon: 'lucide:terminal',
+        'Web application running in production. More details coming soon.',
+      tech: [],
+      live: 'https://app-sigap.luisvarela.dev/',
+      icon: 'lucide:layout-dashboard',
     },
   ],
   tech: [
