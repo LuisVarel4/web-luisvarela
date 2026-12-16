@@ -64,8 +64,8 @@ const strings = {
     'certs.title': 'Credentials',
     'certs.verify': 'Verify',
     'certs.all': 'All credentials on LinkedIn',
-    'certs.count': 'credentials',
-    'certs.hint': 'Hover or tap a rock',
+    'certs.prev': 'Previous credential',
+    'certs.next': 'Next credential',
     'education.title': 'Training',
     'hobbies.title': 'Beyond code',
     'hobbies.profile': 'View profile',
@@ -82,6 +82,22 @@ const strings = {
     'contact.direct': 'Or reach me directly',
     'contact.cv': 'Download my CV',
     'contact.cvOther': 'Spanish version',
+    'desc.about':
+      "About Luis Varela: software engineer from Medellín, Colombia, focused on full-stack and mobile development, DevOps and cybersecurity.",
+    'desc.experience':
+      "Professional experience of Luis Varela as a software engineer: roles, responsibilities, achievements and technologies used.",
+    'desc.projects':
+      "Software projects by Luis Varela: full-stack, mobile and DevOps work, with the technologies behind each one.",
+    'desc.stack':
+      "Technologies and tools Luis Varela works with: Flutter, Vue, React, backend, DevOps and cybersecurity.",
+    'desc.certifications':
+      "Certifications and courses completed by Luis Varela in software engineering, cloud, DevOps and security.",
+    'desc.education':
+      "Education and academic background of Luis Varela, software engineer.",
+    'desc.hobbies':
+      "Beyond code: Luis Varela swims, plays water polo and chess, and competes in programming contests.",
+    'desc.contact':
+      "Get in touch with Luis Varela, software engineer in Medellín, Colombia, for projects and collaborations.",
     'footer.rights': 'All rights reserved',
     'footer.top': 'Back to top',
   },
@@ -129,8 +145,8 @@ const strings = {
     'certs.title': 'Credenciales',
     'certs.verify': 'Verificar',
     'certs.all': 'Todas en LinkedIn',
-    'certs.count': 'credenciales',
-    'certs.hint': 'Pasa el cursor o toca una roca',
+    'certs.prev': 'Credencial anterior',
+    'certs.next': 'Credencial siguiente',
     'education.title': 'Formación',
     'hobbies.title': 'Más allá del código',
     'hobbies.profile': 'Ver perfil',
@@ -147,6 +163,22 @@ const strings = {
     'contact.direct': 'O escríbeme directamente',
     'contact.cv': 'Descarga mi CV',
     'contact.cvOther': 'Versión en inglés',
+    'desc.about':
+      "Sobre Luis Varela: ingeniero de software de Medellín, Colombia, enfocado en desarrollo full-stack y móvil, DevOps y ciberseguridad.",
+    'desc.experience':
+      "Experiencia profesional de Luis Varela como ingeniero de software: cargos, responsabilidades, logros y tecnologías.",
+    'desc.projects':
+      "Proyectos de software de Luis Varela: desarrollo full-stack, móvil y DevOps, con las tecnologías de cada uno.",
+    'desc.stack':
+      "Tecnologías y herramientas con las que trabaja Luis Varela: Flutter, Vue, React, backend, DevOps y ciberseguridad.",
+    'desc.certifications':
+      "Certificaciones y cursos de Luis Varela en ingeniería de software, nube, DevOps y seguridad.",
+    'desc.education':
+      "Educación y formación académica de Luis Varela, ingeniero de software.",
+    'desc.hobbies':
+      "Más allá del código: Luis Varela nada, juega waterpolo y ajedrez, y compite en programación.",
+    'desc.contact':
+      "Contacta a Luis Varela, ingeniero de software en Medellín, Colombia, para proyectos y colaboraciones.",
     'footer.rights': 'Todos los derechos reservados',
     'footer.top': 'Volver arriba',
   },
@@ -167,4 +199,9 @@ export function withBase(path: string): string {
 /** URL of the home page for a language, respecting Astro's base path. */
 export function homeUrl(lang: Lang): string {
   return lang === defaultLang ? withBase('/') : withBase(`/${lang}/`);
+}
+
+/** URL of a section's own page (e.g. /projects, /es/projects), respecting Astro's base path. */
+export function sectionUrl(lang: Lang, id: SectionId): string {
+  return lang === defaultLang ? withBase(`/${id}`) : withBase(`/${lang}/${id}`);
 }

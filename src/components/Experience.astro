@@ -11,17 +11,34 @@ const p = profiles[lang];
 
 <Section id="experience">
   <SectionHeader index={index} label={t('section.experience')} title={t('experience.title')} />
-  <ol class="relative ml-1.5 border-l border-line">
+  <ol class="timeline relative ml-1.5 border-l border-line" data-timeline>
+    <span class="trail" data-trail aria-hidden="true"></span>
+    <div class="rover" data-rover aria-hidden="true">
+      <svg viewBox="0 0 40 64" class="rover-svg" data-rover-svg>
+        <g class="rv-wheel">
+          <rect x="1" y="8" width="7" height="14" rx="2" /><rect x="1" y="25" width="7" height="14" rx="2" /><rect x="1" y="42" width="7" height="14" rx="2" />
+          <rect x="32" y="8" width="7" height="14" rx="2" /><rect x="32" y="25" width="7" height="14" rx="2" /><rect x="32" y="42" width="7" height="14" rx="2" />
+        </g>
+        <path class="rv-arm" d="M8 15H12M8 32H12M8 49H12M28 15H32M28 32H32M28 49H32" />
+        <rect class="rv-deck" x="10" y="8" width="20" height="38" rx="2" />
+        <path class="rv-cells" d="M10 20.7H30M10 33.3H30M20 8V46" />
+        <circle class="rv-dish" cx="20" cy="14" r="4" />
+        <rect class="rv-box" x="13" y="47" width="14" height="8" rx="1.5" />
+        <rect class="rv-mast" x="19" y="52" width="2" height="8" />
+        <rect class="rv-cam" x="15" y="58" width="10" height="4" rx="1.5" />
+        <circle class="rv-lens" cx="17.5" cy="60" r="1" /><circle class="rv-lens" cx="22.5" cy="60" r="1" />
+      </svg>
+    </div>
     {p.experience.map((job) => (
-      <li class="reveal relative pb-14 pl-7 last:pb-0 md:pl-12">
+      <li class="job reveal relative pb-14 pl-7 last:pb-0 md:pl-12">
         <span
           class:list={[
-            'absolute -left-[5.5px] top-1.5 size-2.5 rounded-full border',
+            'job-dot absolute -left-[5.5px] top-1.5 size-2.5 rounded-full border',
             job.current ? 'border-accent bg-accent shadow-[0_0_14px_var(--color-accent)]' : 'border-line-strong bg-bg',
           ]}
           aria-hidden="true"
         ></span>
-        <div class="grid gap-4 md:grid-cols-[12rem_minmax(0,1fr)] md:gap-10">
+        <div class="job-body grid gap-4 md:grid-cols-[12rem_minmax(0,1fr)] md:gap-10">
           <div class="font-mono text-xs uppercase tracking-[0.14em]">
             <p class="text-ink">{job.start} — {job.end}</p>
             <p class="mt-1 text-faint">{job.location}</p>
@@ -31,7 +48,7 @@ const p = profiles[lang];
               </p>
             )}
           </div>
-          <div class="panel p-6 transition-colors hover:border-line-strong md:p-8">
+          <div class="job-panel panel p-6 transition-colors hover:border-line-strong md:p-8">
             <h3 class="text-2xl font-semibold text-ink md:text-3xl">{job.role}</h3>
             <p class="mt-1 font-mono text-xs uppercase tracking-[0.14em] text-accent">{job.company}</p>
             <p class="mt-5 text-muted">{job.summary}</p>
@@ -52,3 +69,81 @@ const p = profiles[lang];
     ))}
   </ol>
 </Section>
+
+<style>
+  .trail {
+    position: absolute; left: -1px; top: 0; width: 1px; height: 0;
+    background: linear-gradient(to bottom, transparent, var(--color-accent));
+    box-shadow: 0 0 8px var(--color-accent);
+    pointer-events: none;
+  }
+  .rover {
+    position: absolute; left: 0; top: 0; z-index: 5; width: 26px; opacity: 0;
+    pointer-events: none; will-change: transform; transition: opacity 0.4s;
+  }
+  .timeline[data-live] .rover { opacity: 1; }
+  @media (min-width: 768px) { .rover { width: 34px; } }
+  .rover-svg {
+    display: block; width: 100%; height: auto; transition: transform 0.5s;
+    filter: drop-shadow(0 0 10px color-mix(in oklab, var(--color-accent) 55%, transparent));
+  }
+  .rover-svg.up { transform: rotate(180deg); }
+  .rv-wheel rect { fill: var(--color-bg); stroke: var(--color-faint); stroke-width: 1; }
+  .rv-arm { stroke: var(--color-faint); stroke-width: 1.5; fill: none; }
+  .rv-deck { fill: var(--color-surface-2); stroke: var(--color-accent); stroke-width: 1; }
+  .rv-cells { stroke: var(--color-line-strong); stroke-width: 0.8; fill: none; }
+  .rv-dish { fill: var(--color-bg); stroke: var(--color-ink); stroke-width: 1; }
+  .rv-box { fill: var(--color-surface); stroke: var(--color-line-strong); stroke-width: 1; }
+  .rv-mast { fill: var(--color-faint); }
+  .rv-cam { fill: var(--color-ink); }
+  .rv-lens { fill: var(--color-accent); }
+
+  /* Focus on the item the rover is parked at */
+  .timeline[data-live] .job-body { opacity: 0.45; transition: opacity 0.4s; }
+  .timeline[data-live] .job.is-active .job-body { opacity: 1; }
+  .job.is-active .job-panel {
+    border-color: color-mix(in oklab, var(--color-accent) 60%, transparent);
+    box-shadow: 0 0 40px -14px color-mix(in oklab, var(--color-accent) 55%, transparent);
+  }
+  .job.is-active .job-dot {
+    border-color: var(--color-accent); background: var(--color-accent);
+    box-shadow: 0 0 14px var(--color-accent); transform: scale(1.4);
+  }
+  .job-dot { transition: transform 0.3s, box-shadow 0.3s, background 0.3s; }
+</style>
+
+<script>
+  const ol = document.querySelector<HTMLElement>('[data-timeline]');
+  const rover = ol?.querySelector<HTMLElement>('[data-rover]');
+  const trail = ol?.querySelector<HTMLElement>('[data-trail]');
+  const svg = ol?.querySelector<SVGElement>('[data-rover-svg]');
+  if (ol && rover && trail && svg) {
+    const jobs = [...ol.querySelectorAll<HTMLElement>('.job')];
+    let cur = -1, target = 0, raf = 0, active: HTMLElement | null = null;
+
+    const compute = () => {
+      const r = ol.getBoundingClientRect();
+      const ref = innerHeight * 0.45;
+      target = Math.min(Math.max(ref - r.top, 0), r.height);
+      if (cur < 0) cur = target;
+      let pick = jobs[0];
+      for (const j of jobs) if (j.getBoundingClientRect().top <= ref) pick = j;
+      if (pick !== active) { active?.classList.remove('is-active'); pick.classList.add('is-active'); active = pick; }
+      if (!raf) raf = requestAnimationFrame(step);
+    };
+    const step = () => {
+      raf = 0;
+      const d = target - cur;
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      cur = reduce || Math.abs(d) < 0.3 ? target : cur + d * 0.14;
+      if (Math.abs(d) > 1) svg.classList.toggle('up', d < 0);
+      rover.style.transform = `translate(-50%, ${cur - rover.offsetHeight / 2}px)`;
+      trail.style.height = `${cur}px`;
+      if (cur !== target) raf = requestAnimationFrame(step);
+    };
+    ol.setAttribute('data-live', '');
+    addEventListener('scroll', compute, { passive: true });
+    addEventListener('resize', compute);
+    compute();
+  }
+</script>

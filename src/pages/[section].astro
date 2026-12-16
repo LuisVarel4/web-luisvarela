@@ -1,0 +1,9 @@
+---
+import SectionPage from '../components/SectionPage.astro';
+import { sections } from '../i18n/ui';
+
+export const getStaticPaths = () => sections.map((section) => ({ params: { section }, props: { section } }));
+const { section } = Astro.props;
+---
+
+<SectionPage lang="en" section={section} />

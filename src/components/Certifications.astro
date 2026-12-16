@@ -20,7 +20,6 @@ const formatDate = (d?: string) =>
       })
     : '';
 
-/** Deterministic lumpy polygon + craters, so every rock is unique but the build is stable. */
 function mulberry32(seed: number) {
   return () => {
     seed = (seed + 0x6d2b79f5) | 0;
@@ -29,244 +28,245 @@ function mulberry32(seed: number) {
     return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
   };
 }
+
+/** Each certification IS a wide, lumpy asteroid (deterministic, so the build is stable). */
 const rocks = p.certifications.map((_, i) => {
   const rnd = mulberry32(i * 7919 + 13);
-  const n = 11;
+  const n = 16;
   const points = Array.from({ length: n }, (_, k) => {
-    const a = (k / n) * Math.PI * 2;
-    const r = 23 + rnd() * 8;
-    return `${(32 + Math.cos(a) * r).toFixed(1)},${(32 + Math.sin(a) * r).toFixed(1)}`;
+    const a = (k / n) * Math.PI * 2 + rnd() * 0.12;
+    const f = 0.9 + rnd() * 0.1;
+    return `${(100 + Math.cos(a) * 97 * f).toFixed(1)},${(65 + Math.sin(a) * 61 * f).toFixed(1)}`;
   }).join(' ');
-  const craters = Array.from({ length: 3 }, () => ({
-    cx: (20 + rnd() * 24).toFixed(1),
-    cy: (20 + rnd() * 24).toFixed(1),
-    r: (2 + rnd() * 3.5).toFixed(1),
-  }));
-  return { points, craters, spin: 30 + Math.round(rnd() * 40), reverse: rnd() > 0.5 };
+  const craters = Array.from({ length: 4 }, (_, k) => {
+    const a = ((k + rnd() * 0.7) / 4) * Math.PI * 2 + 0.4;
+    const d = 0.62 + rnd() * 0.2;
+    return {
+      cx: (100 + Math.cos(a) * 97 * d).toFixed(1),
+      cy: (65 + Math.sin(a) * 61 * d).toFixed(1),
+      rx: (4 + rnd() * 6).toFixed(1),
+      ry: (3 + rnd() * 4).toFixed(1),
+    };
+  });
+  return { points, craters, bob: (rnd() * -6).toFixed(2) };
 });
+
+/** ASCII "interstellar dust": two layers of random code glyphs, generated at build time. */
+function dust(seed: number, rows: number, cols: number, glyphs: string, fill: number) {
+  const rnd = mulberry32(seed);
+  const esc = (c: string) => (c === '<' ? '&lt;' : c === '>' ? '&gt;' : c === '&' ? '&amp;' : c);
+  return Array.from({ length: rows }, () =>
+    Array.from({ length: cols }, () => (rnd() < fill ? esc(glyphs[Math.floor(rnd() * glyphs.length)]) : ' ')).join(''),
+  ).join('\n');
+}
+const dustFine = dust(11, 34, 190, '/{}<>|01.:_\\/{}<>|', 0.55);
+const dustBold = dust(29, 18, 64, '/{}<>|01.:_#+', 0.13);
 ---
 
 <Section id="certifications">
   <SectionHeader index={index} label={t('section.certifications')} title={t('certs.title')} />
 
-  <div class="belt" data-belt>
-    <div class="belt-stage">
-      <!-- Always visible: sticks to the top-right corner while any part of the belt is on screen -->
-      <div class="belt-corner">
+  <div class="dust" data-carousel>
+    <div class="dust-bg" aria-hidden="true">
+      <pre class="dust-layer dust-fine" set:html={dustFine} />
+      <pre class="dust-layer dust-bold" set:html={dustBold} />
+    </div>
+
+    <!-- Toolbar: counter on the left; LinkedIn button + arrows always visible on the right -->
+    <div class="dust-bar">
+      <span class="label dust-count" data-count>01 / {String(p.certifications.length).padStart(2, '0')}</span>
+      <div class="dust-actions">
         <a
           href={`${contact.linkedin}details/certifications/`}
           target="_blank"
           rel="noopener"
-          class="belt-all btn btn-ghost"
+          class="btn btn-ghost dust-all"
         >
           <Icon name="simple-icons:linkedin" class="size-4" aria-hidden="true" />
           {t('certs.all')}
           <Icon name="lucide:arrow-up-right" class="size-4" aria-hidden="true" />
         </a>
+        <button type="button" class="dust-ctl" data-prev aria-label={t('certs.prev')}>
+          <Icon name="lucide:arrow-left" class="size-4" aria-hidden="true" />
+        </button>
+        <button type="button" class="dust-ctl" data-next aria-label={t('certs.next')}>
+          <Icon name="lucide:arrow-right" class="size-4" aria-hidden="true" />
+        </button>
       </div>
+    </div>
 
-      <div class="belt-rings" aria-hidden="true">
-        <span class="belt-ring" style="--lane: 1"></span>
-        <span class="belt-ring" style="--lane: 0.8"></span>
-        <span class="belt-ring" style="--lane: 0.6"></span>
-      </div>
-      <div class="belt-core" aria-hidden="true">
-        <span class="belt-core-glow"></span>
-        <span class="display relative text-6xl text-accent sm:text-7xl">{p.certifications.length}</span>
-        <span class="label relative mt-2">{t('certs.count')}</span>
-      </div>
-      <p class="belt-hint label" aria-hidden="true">{t('certs.hint')}</p>
-
-      <ul class="belt-list">
-        {p.certifications.map((c, i) => (
-          <li class="belt-item" data-lane={i % 3}>
-            <button type="button" class="belt-rock" aria-label={c.name}>
-              <svg
-                class="rock"
-                viewBox="0 0 64 64"
-                aria-hidden="true"
-                style={`--spin:${rocks[i].spin}s;--dir:${rocks[i].reverse ? 'reverse' : 'normal'}`}
-              >
-                <polygon class="rock-body" points={rocks[i].points} />
-                {rocks[i].craters.map((k) => <circle class="rock-crater" cx={k.cx} cy={k.cy} r={k.r} />)}
-              </svg>
-              <Icon name={c.icon} class="rock-icon" aria-hidden="true" />
-            </button>
-            <div class="belt-info">
-              <p class="label">{c.issuer}{c.date && ` · ${formatDate(c.date)}`}</p>
-              <h3 class="mt-2 text-lg font-medium leading-snug text-ink">{c.name}</h3>
+    <ul class="dust-track" tabindex="0" role="region" aria-roledescription="carousel" aria-label={t('certs.title')} data-track>
+      {p.certifications.map((c, i) => (
+        <li class="dust-slide" style={`--bob:${rocks[i].bob}s`}>
+          <article class="dust-card">
+            <svg viewBox="0 0 200 130" preserveAspectRatio="none" aria-hidden="true" class="rock">
+              <polygon class="rock-body" points={rocks[i].points} />
+              {rocks[i].craters.map((k) => <ellipse class="rock-crater" cx={k.cx} cy={k.cy} rx={k.rx} ry={k.ry} />)}
+            </svg>
+            <div class="dust-content">
+              <div class="flex items-center justify-center gap-3">
+                <Icon name={c.icon} class="rock-icon" aria-hidden="true" />
+                {c.date && <span class="label">{formatDate(c.date)}</span>}
+              </div>
+              <p class="label mt-3 text-center">{c.issuer}</p>
+              <h3 class="mt-1.5 text-balance text-center text-base font-medium leading-snug text-ink sm:text-lg">{c.name}</h3>
               {c.url && (
-                <a href={c.url} target="_blank" rel="noopener" class="link-arrow mt-4">
+                <a href={c.url} target="_blank" rel="noopener" class="link-arrow mt-3">
                   {t('certs.verify')} <Icon name="lucide:arrow-up-right" class="size-4" />
                 </a>
               )}
             </div>
-          </li>
-        ))}
-      </ul>
-    </div>
-
-    <div class="belt-readout panel panel-marks" aria-live="polite">
-      <span class="belt-count label text-accent" data-belt-count></span>
-      <div data-belt-readout></div>
-    </div>
+          </article>
+        </li>
+      ))}
+    </ul>
   </div>
 </Section>
 
 <script>
-  const root = document.querySelector<HTMLElement>('[data-belt]');
-  if (root) initBelt(root);
+  const root = document.querySelector<HTMLElement>('[data-carousel]');
+  if (root) initCarousel(root);
 
-  function initBelt(root: HTMLElement) {
-    const stage = root.querySelector<HTMLElement>('.belt-stage')!;
-    const items = [...root.querySelectorAll<HTMLElement>('.belt-item')];
-    const readout = root.querySelector<HTMLElement>('[data-belt-readout]')!;
-    const counter = root.querySelector<HTMLElement>('[data-belt-count]')!;
-    if (!items.length) return;
+  function initCarousel(root: HTMLElement) {
+    const track = root.querySelector<HTMLElement>('[data-track]')!;
+    const originals = [...track.querySelectorAll<HTMLElement>('.dust-slide')];
+    const counter = root.querySelector<HTMLElement>('[data-count]')!;
+    const prev = root.querySelector<HTMLButtonElement>('[data-prev]')!;
+    const next = root.querySelector<HTMLButtonElement>('[data-next]')!;
+    const n = originals.length;
+    if (!n) return;
+    root.classList.add('dust-live');
 
     const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
-    const still = reduceMotion || saveData;
+    const behavior: ScrollBehavior = reduceMotion ? 'auto' : 'smooth';
 
-    // Info blocks stay in the DOM as the no-JS fallback; with JS they feed the readout panel.
-    const infos = items.map((li) => {
-      const el = li.querySelector<HTMLElement>('.belt-info')!;
-      const html = el.innerHTML;
-      el.hidden = true;
-      return html;
-    });
-    root.classList.add('belt-live');
+    // Infinite loop: 5 copies of the set; the user always sits in the middle ones and
+    // is silently moved back to copy #3 whenever scrolling settles in the outer copies.
+    const COPIES = 5;
+    for (let c = 0; c < COPIES; c++) {
+      if (c === 2) continue; // the originals become the middle copy
+      originals.forEach((s) => {
+        const clone = s.cloneNode(true) as HTMLElement;
+        clone.setAttribute('aria-hidden', 'true');
+        clone.setAttribute('inert', '');
+        clone.dataset.clone = '';
+        track.append(clone);
+      });
+    }
+    // Order: [copy0, copy1, originals, copy3, copy4]
+    const clones = [...track.querySelectorAll<HTMLElement>('[data-clone]')];
+    track.prepend(...clones.slice(0, n * 2));
+    const slides = [...track.querySelectorAll<HTMLElement>('.dust-slide')];
 
-    // Belt lanes: outer is slowest, inner fastest (like real orbits).
-    const lanes = [
-      { k: 1, speed: 0.07 },
-      { k: 0.8, speed: 0.1 },
-      { k: 0.6, speed: 0.14 },
-    ];
-    const perLane = lanes.map((_, l) => items.filter((li) => Number(li.dataset.lane) === l).length);
-    const seen = [0, 0, 0];
-    const orbit = items.map((li, i) => {
-      const lane = Number(li.dataset.lane);
-      const j = seen[lane]++;
-      const jitter = Math.sin(i * 12.9898) * 0.5 + 0.5; // stable pseudo-random 0..1
-      return {
-        lane,
-        angle: (j / perLane[lane]) * Math.PI * 2 + lane * 1.1 + jitter * 0.35,
-        radial: 1 + (jitter - 0.5) * 0.08,
-      };
-    });
-
-    const TILT = (-7 * Math.PI) / 180;
-    const cosT = Math.cos(TILT);
-    const sinT = Math.sin(TILT);
-    let rx = 0;
-    let ry = 0;
-    let time = 0;
-    let introT = still ? 99 : 0;
-    let speedFactor = 1;
     let active = -1;
-    let hovering = false;
-    let focused = false;
-    let holdUntil = 0;
-    let lastCycle = 0;
+    let heldUntil = 0;
+    let dragging = false;
+    const hold = (ms = 8000) => (heldUntil = performance.now() + ms);
 
-    function measure() {
-      const W = stage.clientWidth;
-      const H = stage.clientHeight;
-      const rock = items[0].offsetWidth;
-      const m = rock * 0.62 * 1.15 + 10;
-      rx = Math.max(60, W / 2 - m);
-      const halfH = H / 2 - m;
-      ry = Math.max(30, Math.sqrt(Math.max(0, halfH * halfH - rx * rx * sinT * sinT)) / cosT);
-      stage.style.setProperty('--rx', `${rx}px`);
-      stage.style.setProperty('--ry', `${ry}px`);
+    const leftFor = (s: HTMLElement) => s.offsetLeft + s.offsetWidth / 2 - track.clientWidth / 2;
+    const setWidth = () => slides[n].offsetLeft - slides[0].offsetLeft;
+    const goTo = (i: number) => track.scrollTo({ left: leftFor(slides[Math.max(0, Math.min(slides.length - 1, i))]), behavior });
+
+    function recenter() {
+      if (dragging || active < 0) return;
+      if (active < n || active >= n * (COPIES - 1)) {
+        const shift = (active < n ? 2 : -2) * setWidth();
+        track.scrollTo({ left: track.scrollLeft + shift, behavior: 'instant' });
+      }
     }
 
-    const ease = (x: number) => 1 - Math.pow(1 - x, 3);
-
-    function place() {
-      const e = ease(Math.min(1, introT / 1.8));
-      const spread = 1 + (1 - e) * 1.3; // rocks fly in from far away
-      items.forEach((li, i) => {
-        const o = orbit[i];
-        const lane = lanes[o.lane];
-        const a = o.angle + time * lane.speed + (1 - e) * 1.6;
-        const x = Math.cos(a) * rx * lane.k * o.radial * spread;
-        const y = Math.sin(a) * ry * lane.k * o.radial * spread;
-        const X = x * cosT - y * sinT;
-        const Y = x * sinT + y * cosT;
-        const depth = Math.sin(a); // -1 far side .. 1 near side
-        const near = (depth + 1) / 2;
-        const scale = 0.72 + 0.46 * near;
-        li.style.transform = `translate3d(${X.toFixed(1)}px, ${Y.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
-        li.style.opacity = String(((0.5 + 0.5 * near) * e).toFixed(3));
-        li.style.zIndex = String(100 + Math.round(depth * 60) + (i === active ? 200 : 0));
+    // Depth effect: cards fade and shrink a little the further they are from the center.
+    let ticking = false;
+    let settle = 0;
+    const update = () => {
+      ticking = false;
+      const center = track.scrollLeft + track.clientWidth / 2;
+      let best = 0;
+      let bestDist = Infinity;
+      slides.forEach((s, i) => {
+        const dist = Math.abs(s.offsetLeft + s.offsetWidth / 2 - center);
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = i;
+        }
+        s.style.setProperty('--d', Math.min(1, dist / (s.offsetWidth * 1.8)).toFixed(3));
       });
-    }
+      if (best !== active) {
+        slides[active]?.classList.remove('is-active');
+        active = best;
+        slides[best].classList.add('is-active');
+        counter.textContent = `${String((best % n) + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`;
+      }
+    };
+    const queue = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+      clearTimeout(settle);
+      settle = window.setTimeout(recenter, 160); // once scrolling has stopped
+    };
+    track.addEventListener('scroll', queue, { passive: true });
+    new ResizeObserver(() => {
+      goTo(active < 0 ? n : active);
+      queue();
+    }).observe(track);
 
-    function select(i: number) {
-      if (i === active) return;
-      items[active]?.classList.remove('is-active');
-      active = i;
-      items[i].classList.add('is-active');
-      readout.innerHTML = infos[i];
-      counter.textContent = `${String(i + 1).padStart(2, '0')} / ${String(items.length).padStart(2, '0')}`;
-    }
+    // Start on the first card of the middle copy
+    track.scrollTo({ left: leftFor(slides[n]), behavior: 'instant' });
+    update();
 
-    const isPaused = () => hovering || focused || performance.now() < holdUntil;
-
-    items.forEach((li, i) => {
-      li.addEventListener('pointerenter', (e) => {
-        if (e.pointerType === 'mouse') hovering = true;
-        select(i);
-      });
-      li.addEventListener('pointerleave', () => (hovering = false));
-      li.addEventListener('focusin', () => {
-        focused = true;
-        select(i);
-      });
-      li.addEventListener('focusout', () => (focused = false));
-      li.addEventListener('click', () => {
-        select(i);
-        holdUntil = performance.now() + 6000; // tap on touch: keep it still for a moment
-      });
+    prev.addEventListener('click', () => { hold(); goTo(active - 1); });
+    next.addEventListener('click', () => { hold(); goTo(active + 1); });
+    track.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); hold(); goTo(active + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); hold(); goTo(active - 1); }
     });
 
-    new ResizeObserver(() => {
-      measure();
-      if (still) place();
-    }).observe(stage);
-    measure();
-    select(0);
-    place();
-    if (still) return; // reduced motion / data saver: static belt, still interactive
-
-    // Animate only while the belt is on screen
-    let raf = 0;
-    let last = 0;
-    const frame = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000 || 0);
-      last = now;
-      speedFactor += ((isPaused() ? 0 : 1) - speedFactor) * Math.min(1, dt * 6);
-      time += dt * speedFactor;
-      introT += dt;
-      if (!isPaused() && now - lastCycle > 4200 && introT > 1.8) {
-        lastCycle = now;
-        select((active + 1) % items.length);
+    // Mouse drag (touch and trackpads already scroll natively)
+    let moved = 0;
+    let startX = 0;
+    let startLeft = 0;
+    track.addEventListener('pointerdown', (e) => {
+      hold();
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      dragging = true;
+      moved = 0;
+      startX = e.clientX;
+      startLeft = track.scrollLeft;
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      moved = Math.abs(e.clientX - startX);
+      if (moved > 4) {
+        track.classList.add('is-dragging');
+        track.scrollLeft = startLeft - (e.clientX - startX);
       }
-      place();
-      raf = requestAnimationFrame(frame);
-    };
-    new IntersectionObserver(
-      ([entry]) => {
-        cancelAnimationFrame(raf);
-        if (entry.isIntersecting) {
-          last = performance.now();
-          lastCycle = last;
-          raf = requestAnimationFrame(frame);
-        }
-      },
-      { rootMargin: '80px' },
-    ).observe(stage);
+    });
+    window.addEventListener('pointerup', () => {
+      if (!dragging) return;
+      dragging = false;
+      track.classList.remove('is-dragging');
+      if (moved > 4) goTo(active); // snap to the nearest card
+    });
+    track.addEventListener('click', (e) => { if (moved > 4) e.preventDefault(); }, true);
+
+    // Autoplay + dust animation only while the carousel is on screen
+    let visible = false;
+    let hovering = false;
+    root.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hovering = true; });
+    root.addEventListener('pointerleave', () => (hovering = false));
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      root.classList.toggle('is-paused', !visible);
+    }).observe(root);
+
+    if (!reduceMotion && !saveData) {
+      setInterval(() => {
+        if (!visible || hovering || root.contains(document.activeElement) || performance.now() < heldUntil) return;
+        goTo(active + 1);
+      }, 4500);
+    }
   }
 </script>

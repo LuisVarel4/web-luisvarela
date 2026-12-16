@@ -12,7 +12,20 @@ const p = profiles[lang];
 
 {p.hobbies.length > 0 && (
   <Section id="hobbies">
-    <SectionHeader index={index} label={t('section.hobbies')} title={t('hobbies.title')} />
+    <div class="hdr relative">
+      <div class="rocket-wrap" aria-hidden="true">
+        <pre class="flame" data-flame></pre>
+        <svg viewBox="0 0 130 50" class="rocket">
+          <path class="rk-fin" d="M30 17L14 4H36L44 17ZM30 33L14 46H36L44 33Z" />
+          <path class="rk-body" d="M26 14H92C108 14 122 21 126 25C122 29 108 36 92 36H26Z" />
+          <path class="rk-band" d="M60 14V36M68 14V36" />
+          <circle class="rk-win" cx="88" cy="25" r="6" />
+          <circle class="rk-glint" cx="86" cy="23" r="1.6" />
+          <path class="rk-nozzle" d="M26 18H18L14 21V29L18 32H26Z" />
+        </svg>
+      </div>
+      <SectionHeader index={index} label={t('section.hobbies')} title={t('hobbies.title')} />
+    </div>
     <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {p.hobbies.map((h, i) => (
         <li class="reveal panel group relative flex flex-col justify-between gap-10 p-6 transition-colors hover:border-accent/50 lg:aspect-[4/5]">
@@ -41,3 +54,82 @@ const p = profiles[lang];
     </ul>
   </Section>
 )}
+
+<style>
+  .hdr :global(header) { position: relative; z-index: 1; }
+  .rocket-wrap {
+    position: absolute; inset: 1.25rem 0 1.75rem 0; z-index: 0; pointer-events: none;
+    display: flex; align-items: center; justify-content: flex-end;
+  }
+  @media (min-width: 768px) { .rocket-wrap { right: 4.5rem; top: 2rem; bottom: 2rem; } }
+  .flame {
+    flex: none; overflow: hidden; margin: 0;
+    font: 700 10px/10px var(--font-mono, ui-monospace, monospace);
+    color: var(--color-accent); text-align: left; white-space: pre; opacity: 0.55;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 70%);
+            mask-image: linear-gradient(to right, transparent, #000 70%);
+  }
+  @media (min-width: 768px) { .flame { font-size: 12px; line-height: 12px; opacity: 0.8; } }
+  .rocket {
+    flex: none; position: relative; width: 5.5rem; height: auto; margin-left: -0.55rem;
+    animation: bob 3.2s ease-in-out infinite;
+    filter: drop-shadow(0 0 14px color-mix(in oklab, var(--color-accent) 45%, transparent));
+  }
+  @media (min-width: 768px) { .rocket { width: 9rem; margin-left: -0.9rem; } }
+  @keyframes bob { 50% { transform: translateY(-5px) rotate(-1.5deg); } }
+  .rk-body { fill: var(--color-surface-2); stroke: var(--color-ink); stroke-width: 1.5; }
+  .rk-fin { fill: var(--color-accent); stroke: var(--color-accent); stroke-width: 1; stroke-linejoin: round; }
+  .rk-band { stroke: var(--color-accent); stroke-width: 3; }
+  .rk-win { fill: var(--color-bg); stroke: var(--color-ink); stroke-width: 1.5; }
+  .rk-glint { fill: var(--color-accent); }
+  .rk-nozzle { fill: var(--color-faint); stroke: var(--color-line-strong); stroke-width: 1; }
+  @media (prefers-reduced-motion: reduce) { .rocket { animation: none; } }
+</style>
+
+<script>
+  const el = document.querySelector<HTMLElement>('[data-flame]');
+  if (el) {
+    const RAMP = ' .:-=+*#%@';
+    const ROWS = 13;
+    let cols = 0, timer = 0, t = 0;
+    const probe = document.createElement('span');
+    probe.textContent = '0'.repeat(20);
+    probe.style.cssText = 'position:absolute;visibility:hidden;white-space:pre';
+    const measure = () => {
+      el.appendChild(probe);
+      const cw = probe.getBoundingClientRect().width / 20 || 6;
+      probe.remove();
+      const wrap = el.parentElement as HTMLElement;
+      const rk = wrap.querySelector('.rocket');
+      const avail = wrap.clientWidth - (rk ? rk.getBoundingClientRect().width : 0);
+      cols = Math.max(8, Math.min(110, Math.floor(avail / cw)));
+      el.style.width = `${cols * cw}px`;
+    };
+    const draw = () => {
+      t += 1;
+      let out = '';
+      const mid = (ROWS - 1) / 2;
+      for (let y = 0; y < ROWS; y++) {
+        for (let x = 0; x < cols; x++) {
+          const d = (cols - 1 - x) / Math.min(cols, 75); // 0 at nozzle -> 1 tail
+          if (d >= 1) { out += ' '; continue; }
+          const half = mid * Math.pow(1 - d, 0.6) * (0.55 + 0.45 * Math.sin(t * 0.3 + x * 0.35));
+          const dy = Math.abs(y - mid);
+          if (dy > half) { out += ' '; continue; }
+          const v = (1 - d) * (1 - dy / (half + 0.01)) * 0.7 + (1 - d) * 0.45 + (Math.random() - 0.5) * 0.5;
+          const i = Math.max(0, Math.min(RAMP.length - 1, Math.floor(v * (RAMP.length - 1))));
+          out += RAMP[i];
+        }
+        out += '\n';
+      }
+      el.textContent = out;
+    };
+    const start = () => { if (!timer) timer = window.setInterval(draw, 110); };
+    const stop = () => { clearInterval(timer); timer = 0; };
+    measure(); draw();
+    addEventListener('resize', () => { measure(); draw(); });
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop())).observe(el);
+    }
+  }
+</script>

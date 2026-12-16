@@ -1,15 +1,20 @@
 ---
 import '../styles/global.css';
 import { contact } from '../data/shared';
-import { defaultLang, homeUrl, languages, profiles, useTranslations, type Lang } from '../i18n/ui';
+import { defaultLang, homeUrl, languages, profiles, sectionUrl, useTranslations, type Lang, type SectionId } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
+  /** Set on a section's own page; omitted on the home page. */
+  section?: SectionId;
 }
-const { lang } = Astro.props;
+const { lang, section } = Astro.props;
 const t = useTranslations(lang);
 const profile = profiles[lang];
-const canonical = new URL(homeUrl(lang), Astro.site);
+const urlFor = (l: Lang) => (section ? sectionUrl(l, section) : homeUrl(l));
+const canonical = new URL(urlFor(lang), Astro.site);
+const pageTitle = section ? `${t(`nav.${section}`)} · Luis Varela` : t('meta.title');
+const pageDesc = section ? t(`desc.${section}`) : t('meta.description');
 const ogImage = new URL(`${import.meta.env.BASE_URL.replace(/\/$/, '')}/og-image.png`, Astro.site);
 
 const jsonLd = {
@@ -30,20 +35,20 @@ const jsonLd = {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{t('meta.title')}</title>
-    <meta name="description" content={t('meta.description')} />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDesc} />
     <meta name="theme-color" content="#0a0a0b" />
     <link rel="canonical" href={canonical} />
     {(Object.keys(languages) as Lang[]).map((l) => (
-      <link rel="alternate" hreflang={l} href={new URL(homeUrl(l), Astro.site)} />
+      <link rel="alternate" hreflang={l} href={new URL(urlFor(l), Astro.site)} />
     ))}
-    <link rel="alternate" hreflang="x-default" href={new URL(homeUrl(defaultLang), Astro.site)} />
+    <link rel="alternate" hreflang="x-default" href={new URL(urlFor(defaultLang), Astro.site)} />
     <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/favicon.svg`} />
     <link rel="sitemap" href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/sitemap-index.xml`} />
 
     <meta property="og:type" content="profile" />
-    <meta property="og:title" content={t('meta.title')} />
-    <meta property="og:description" content={t('meta.description')} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDesc} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
     <meta property="og:locale" content={lang === 'es' ? 'es_CO' : 'en_US'} />

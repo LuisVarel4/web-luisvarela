@@ -1,0 +1,29 @@
+---
+// A single section rendered as its own page (/projects, /es/contact, ...), for SEO and deep links.
+import Base from '../layouts/Base.astro';
+import Header from './Header.astro';
+import About from './About.astro';
+import Experience from './Experience.astro';
+import Projects from './Projects.astro';
+import Stack from './Stack.astro';
+import Certifications from './Certifications.astro';
+import Education from './Education.astro';
+import Hobbies from './Hobbies.astro';
+import Contact from './Contact.astro';
+import Footer from './Footer.astro';
+import { sections, type Lang, type SectionId } from '../i18n/ui';
+
+interface Props { lang: Lang; section: SectionId }
+const { lang, section } = Astro.props;
+const index = sections.indexOf(section) + 1;
+const components = { about: About, experience: Experience, projects: Projects, stack: Stack, certifications: Certifications, education: Education, hobbies: Hobbies, contact: Contact };
+const Content = components[section];
+---
+
+<Base lang={lang} section={section}>
+  <Header lang={lang} current={section} />
+  <main class="pt-16 lg:pt-20">
+    <Content lang={lang} index={index} />
+  </main>
+  <Footer lang={lang} />
+</Base>

@@ -173,168 +173,171 @@
 .no-js .reveal { opacity: 1; transform: none; }
 
 /* ==========================================================================
-   Certifications: asteroid belt.
-   Without JS (or before it runs) it is a plain grid of cards. src/components/
-   Certifications.astro adds .belt-live and positions the rocks on elliptical lanes.
+   Certifications: asteroid carousel over ASCII "interstellar dust".
+   Works without JS as a native scroll-snap row; Certifications.astro adds
+   .dust-live (arrows, counter, depth effect, drag, autoplay).
    ========================================================================== */
-.belt-list {
-  display: grid;
-  gap: 1.25rem;
-  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-.belt-item {
+.dust {
+  --slide: min(27rem, 86vw);
   position: relative;
+  overflow: clip;
+  isolation: isolate;
   border: 1px solid var(--color-line);
-  background: color-mix(in oklab, var(--color-surface) 60%, transparent);
-  padding: 1.25rem;
+  padding-bottom: 2rem;
 }
-.belt-item .belt-rock { width: 3rem; height: 3rem; margin-bottom: 1rem; }
-.belt-all { margin-bottom: 1.5rem; padding: 0.55rem 0.9rem; font-size: 0.68rem; }
-.belt-core, .belt-rings, .belt-hint, .belt-readout { display: none; }
+.dust::before { /* faint glow behind the centered card */
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse 45% 60% at 50% 55%,
+    color-mix(in oklab, var(--color-accent) 12%, transparent), transparent 100%);
+}
 
-.belt-rock {
+/* ASCII dust layers (generated at build time) */
+.dust-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 92%);
+}
+.dust-layer {
+  position: absolute;
+  inset: -2rem;
+  margin: 0;
+  font-family: var(--font-mono);
+  white-space: pre;
+  user-select: none;
+  will-change: transform, opacity;
+}
+.dust-fine {
+  font-size: 0.72rem;
+  line-height: 1.25;
+  color: color-mix(in oklab, var(--color-accent) 42%, transparent);
+  animation: dust-drift-a 70s ease-in-out infinite alternate, dust-pulse 9s ease-in-out infinite;
+}
+.dust-bold {
+  font-size: 1.15rem;
+  line-height: 1.5;
+  letter-spacing: 0.35em;
+  color: color-mix(in oklab, var(--color-accent) 55%, transparent);
+  animation: dust-drift-b 50s ease-in-out infinite alternate, dust-pulse 6s ease-in-out -3s infinite;
+}
+@keyframes dust-drift-a { to { transform: translate3d(-3rem, 1.5rem, 0); } }
+@keyframes dust-drift-b { from { transform: translate3d(-2rem, 1rem, 0); } to { transform: translate3d(2.5rem, -1.5rem, 0); } }
+@keyframes dust-pulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+.is-paused .dust-layer, .is-paused .dust-card { animation-play-state: paused; }
+
+/* Toolbar */
+.dust-bar {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1rem 0;
+}
+.dust-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.dust-all {
+  padding: 0.55rem 0.9rem;
+  font-size: 0.68rem;
+  background: color-mix(in oklab, var(--color-bg) 85%, transparent);
+}
+.dust-ctl {
+  display: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border: 1px solid var(--color-line-strong);
+  background: color-mix(in oklab, var(--color-bg) 85%, transparent);
+  color: var(--color-ink);
+  transition: border-color 0.2s, color 0.2s, opacity 0.2s;
+}
+.dust-ctl:hover:not(:disabled) { border-color: var(--color-accent); color: var(--color-accent); }
+
+.dust-live .dust-ctl { display: grid; }
+.dust:not(.dust-live) .dust-count { display: none; }
+
+/* Track + slides */
+.dust-track {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 1.25rem;
+  margin: 0;
+  list-style: none;
+  padding: 2.25rem max(1rem, calc(50% - var(--slide) / 2)) 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  cursor: grab;
+}
+.dust-track::-webkit-scrollbar { display: none; }
+.dust-track.is-dragging { scroll-snap-type: none; cursor: grabbing; user-select: none; }
+.dust-track:focus-visible { outline-offset: -4px; }
+.dust-slide {
+  --d: 0;
+  flex: 0 0 var(--slide);
+  display: flex;
+  scroll-snap-align: center;
+  scale: calc(1 - var(--d) * 0.1);
+  opacity: calc(1 - var(--d) * 0.5);
+  transition: scale 0.25s ease-out, opacity 0.25s ease-out;
+}
+.dust-card {
   position: relative;
   display: grid;
+  flex: 1;
   place-items: center;
-  width: 100%;
-  height: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  color: var(--color-ink);
+  min-height: 17rem;
+  animation: rock-bob 6s ease-in-out var(--bob, 0s) infinite alternate;
 }
-.belt-rock .rock {
+@keyframes rock-bob { to { transform: translateY(-7px) rotate(0.8deg); } }
+
+/* The asteroid itself: stretched wide behind the content */
+.dust-card .rock {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   overflow: visible;
-  animation: rock-spin var(--spin, 40s) linear infinite var(--dir, normal);
+  transition: filter 0.3s;
 }
 .rock-body {
-  fill: var(--color-surface-2);
+  fill: color-mix(in oklab, var(--color-surface) 94%, transparent);
   stroke: var(--color-line-strong);
   stroke-width: 1.5;
   stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
   transition: fill 0.3s, stroke 0.3s;
 }
-.rock-crater { fill: var(--color-bg); opacity: 0.5; }
-.rock-icon { position: relative; width: 38%; height: 38%; transition: color 0.3s; }
-.belt-rock:hover .rock-icon, .is-active .rock-icon { color: var(--color-accent); }
-.belt-rock:hover .rock-body, .is-active .rock-body {
-  stroke: var(--color-accent);
-  fill: color-mix(in oklab, var(--color-accent) 16%, var(--color-surface-2));
+.rock-crater {
+  fill: var(--color-bg);
+  stroke: var(--color-line);
+  vector-effect: non-scaling-stroke;
+  opacity: 0.6;
 }
-.is-active .rock-body {
-  filter: drop-shadow(0 0 7px color-mix(in oklab, var(--color-accent) 70%, transparent));
-}
-@keyframes rock-spin { to { transform: rotate(360deg); } }
-
-/* --- live belt --- */
-.belt-live .belt-stage {
-  --tilt: -7deg;
+.dust-content {
   position: relative;
-  height: clamp(25rem, 44vw, 34rem);
-  overflow: clip;
-  isolation: isolate;
-  border: 1px solid var(--color-line);
-  background-image:
-    radial-gradient(1px 1px at 12% 22%, rgb(255 255 255 / 0.35), transparent 60%),
-    radial-gradient(1px 1px at 78% 70%, rgb(255 255 255 / 0.25), transparent 60%),
-    radial-gradient(1.5px 1.5px at 90% 18%, rgb(255 255 255 / 0.3), transparent 60%),
-    radial-gradient(1px 1px at 35% 85%, rgb(255 255 255 / 0.25), transparent 60%),
-    radial-gradient(1px 1px at 55% 12%, rgb(255 255 255 / 0.2), transparent 60%);
-}
-.belt-live .belt-corner {
-  position: sticky;
-  top: 4.75rem;
-  z-index: 400;
   display: flex;
-  align-items: flex-start;
-  justify-content: flex-end;
-  height: 0;
-  padding: 0.9rem 0.9rem 0;
-}
-@media (min-width: 1024px) { .belt-live .belt-corner { top: 5.75rem; } }
-.belt-live .belt-all {
-  margin: 0;
-  background: color-mix(in oklab, var(--color-bg) 85%, transparent);
-  backdrop-filter: blur(6px);
-}
-.belt-live .belt-rings,
-.belt-live .belt-core,
-.belt-live .belt-hint { display: block; }
-.belt-live .belt-readout { display: block; }
-.belt-live .belt-list {
-  position: absolute;
-  inset: 0;
-  display: block;
-}
-.belt-live .belt-item {
-  --rock: 3.25rem;
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: var(--rock);
-  height: var(--rock);
-  margin: calc(var(--rock) / -2) 0 0 calc(var(--rock) / -2);
-  padding: 0;
-  border: 0;
-  background: none;
-  will-change: transform, opacity;
-}
-@media (min-width: 640px) { .belt-live .belt-item { --rock: 4.75rem; } }
-.belt-live .belt-item .belt-rock { margin: 0; }
-
-.belt-ring {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: calc(var(--rx, 300px) * 2 * var(--lane));
-  height: calc(var(--ry, 100px) * 2 * var(--lane));
-  translate: -50% -50%;
-  rotate: var(--tilt);
-  border: 1px dashed var(--color-line);
-  border-radius: 50%;
-}
-.belt-core {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  z-index: 100; /* between the far (behind) and near (in front) rocks */
-  display: none;
-  translate: -50% -50%;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
-  pointer-events: none;
+  width: 100%;
+  padding: 3rem 2.6rem;
+  color: var(--color-ink);
 }
-.belt-live .belt-core { display: flex; flex-direction: column; align-items: center; }
-.belt-core-glow {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 16rem;
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  border-radius: 50%;
-  background: radial-gradient(circle closest-side,
-    color-mix(in oklab, var(--color-accent) 26%, transparent),
-    transparent 100%);
-  animation: core-pulse 6s ease-in-out infinite;
+@media (min-width: 640px) { .dust-content { padding: 3.2rem 4.2rem; } }
+.rock-icon { width: 1.9rem; height: 1.9rem; color: var(--color-muted); transition: color 0.3s; }
+.is-active .rock-icon { color: var(--color-accent); }
+.is-active .rock-body {
+  stroke: var(--color-accent);
+  fill: color-mix(in oklab, var(--color-accent) 10%, var(--color-surface-2));
 }
-@keyframes core-pulse { 50% { opacity: 0.55; scale: 0.9; } }
-.belt-hint { position: absolute; left: 1rem; bottom: 0.8rem; z-index: 400; }
-
-.belt-readout {
-  position: relative;
-  min-height: 9.5rem;
-  margin-top: 1.25rem;
-  padding: 1.5rem;
-}
-.belt-count { position: absolute; top: 1.5rem; right: 1.5rem; }
+.is-active .rock { filter: drop-shadow(0 0 14px color-mix(in oklab, var(--color-accent) 55%, transparent)); }
 
 @keyframes pulse-dot {
   0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-ok) 60%, transparent); }
@@ -349,5 +352,6 @@
   html { scroll-behavior: auto; }
   .reveal { opacity: 1; transform: none; transition: none; }
   .status-dot { animation: none; }
-  .belt-rock .rock, .belt-core-glow { animation: none; }
+  .dust-layer, .dust-card { animation: none; }
+  .dust-slide { transition: none; }
 }
