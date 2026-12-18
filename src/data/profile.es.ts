@@ -149,6 +149,8 @@ export const profile: Profile = {
       title: 'Programación competitiva',
       description: 'Concursos de algoritmos en competencias nacionales e internacionales, con medallas.',
       icon: 'lucide:trophy',
+      url: hobbyLinks.codeforces,
+      linkLabel: 'Codeforces',
     },
   ],
   cvUrl: cv.es,

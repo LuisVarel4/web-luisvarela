@@ -18,6 +18,7 @@ export const cv = {
 export const hobbyLinks = {
   swimcloud: 'https://www.swimcloud.com/swimmer/3605581/',
   chess: 'https://www.chess.com/member/slavorck',
+  codeforces: 'https://codeforces.com/profile/SLAVORCK',
 };
 
 /** Tech names are the same in both languages, only the group titles are translated. */
