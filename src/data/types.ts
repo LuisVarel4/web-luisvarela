@@ -27,6 +27,8 @@ export interface Project {
   tech: string[];
   repo?: string;
   live?: string;
+  /** Second live link, e.g. an admin panel */
+  admin?: string;
   icon: IconName;
   /** Screenshots shown in the card's gallery; the first one is the cover. */
   images?: ProjectImage[];

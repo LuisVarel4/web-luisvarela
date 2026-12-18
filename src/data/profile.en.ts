@@ -92,6 +92,7 @@ export const profile: Profile = {
         'Prepaid lunch system for the Facultad de Minas cafeteria at UNAL Medellín. Students buy their lunch in an installable PWA and redeem it with a QR ticket; the cafeteria manages menus, users and discounts, scans tickets and follows sales on a live dashboard.',
       tech: ['TypeScript', 'PWA', 'Supabase', 'PostgreSQL', 'Edge Functions', 'Turborepo', 'Playwright'],
       live: 'https://app-sigap.luisvarela.dev/',
+      admin: 'https://admin-sigap.luisvarela.dev/dashboard',
       icon: 'lucide:layout-dashboard',
       images: sigapImages('en'),
     },

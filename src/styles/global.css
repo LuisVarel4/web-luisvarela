@@ -348,8 +348,15 @@
   animation: pulse-dot 2.4s infinite;
 }
 
+/* Project gallery: fade in the screenshot that becomes active */
+.shot-in { animation: shot-in 0.6s cubic-bezier(.2,.7,.2,1); }
+@keyframes shot-in {
+  from { opacity: 0; transform: scale(0.98); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .shot-in { animation: none; }
   .reveal { opacity: 1; transform: none; transition: none; }
   .status-dot { animation: none; }
   .dust-layer, .dust-card { animation: none; }

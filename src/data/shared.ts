@@ -29,10 +29,12 @@ export const techItems = {
     { name: 'React Native', icon: 'simple-icons:react' },
     { name: 'FlutterFlow', icon: 'lucide:layers' },
     { name: 'Firebase', icon: 'simple-icons:firebase' },
+    { name: 'PWA', icon: 'simple-icons:pwa' },
   ],
   frontend: [
     { name: 'React', icon: 'simple-icons:react' },
     { name: 'Vue.js', icon: 'simple-icons:vuedotjs' },
+    { name: 'Svelte', icon: 'simple-icons:svelte' },
     { name: 'Next.js', icon: 'simple-icons:nextdotjs' },
     { name: 'Astro', icon: 'simple-icons:astro' },
     { name: 'TypeScript', icon: 'simple-icons:typescript' },
@@ -61,6 +63,7 @@ export const techItems = {
   devops: [
     { name: 'AWS', icon: 'simple-icons:amazonwebservices' },
     { name: 'Google Cloud', icon: 'simple-icons:googlecloud' },
+    { name: 'Cloudflare', icon: 'simple-icons:cloudflare' },
     { name: 'Docker', icon: 'simple-icons:docker' },
     { name: 'Kubernetes', icon: 'simple-icons:kubernetes' },
     { name: 'Linux', icon: 'simple-icons:linux' },
@@ -69,6 +72,7 @@ export const techItems = {
     { name: 'Jenkins', icon: 'simple-icons:jenkins' },
     { name: 'Prometheus', icon: 'simple-icons:prometheus' },
     { name: 'Grafana', icon: 'simple-icons:grafana' },
+    { name: 'Backstage', icon: 'simple-icons:backstage' },
   ],
   securityAi: [
     { name: 'Fortinet', icon: 'simple-icons:fortinet' },

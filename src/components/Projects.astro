@@ -15,6 +15,7 @@ const thumbOf = (src: string) => withBase(src.replace(/\/([^/]+)$/, '/thumbs/$1'
 
 <Section id="projects">
   <SectionHeader index={index} label={t('section.projects')} title={t('projects.title')} />
+  <p class="reveal -mt-4 mb-10 max-w-2xl text-base leading-relaxed text-muted md:-mt-8 md:mb-12">{t('projects.intro')}</p>
   <div class="grid gap-4 md:grid-cols-2">
     {p.projects.map((proj, i) => (
       <article
@@ -66,6 +67,7 @@ const thumbOf = (src: string) => withBase(src.replace(/\/([^/]+)$/, '/thumbs/$1'
             </a>
             <span class="label pointer-events-none absolute left-4 top-4">{String(i + 1).padStart(3, '0')}</span>
             <ul
+              data-rail
               class="relative flex gap-2 overflow-x-auto border-t border-line bg-bg/40 px-4 py-3 [scrollbar-width:thin]"
               aria-label={t('projects.shots')}
             >
@@ -118,8 +120,8 @@ const thumbOf = (src: string) => withBase(src.replace(/\/([^/]+)$/, '/thumbs/$1'
           <ul class="flex flex-wrap gap-2">
             {proj.tech.map((x) => <li class="chip">{x}</li>)}
           </ul>
-          {(proj.repo || proj.live) && (
-            <div class="mt-2 flex gap-6">
+          {(proj.repo || proj.live || proj.admin) && (
+            <div class="mt-2 flex flex-wrap gap-x-6 gap-y-4">
               {proj.repo && (
                 <a href={proj.repo} target="_blank" rel="noopener" class="link-arrow">
                   {t('projects.repo')} <Icon name="lucide:arrow-up-right" class="size-4" />
@@ -128,6 +130,11 @@ const thumbOf = (src: string) => withBase(src.replace(/\/([^/]+)$/, '/thumbs/$1'
               {proj.live && (
                 <a href={proj.live} target="_blank" rel="noopener" class="link-arrow">
                   {t('projects.live')} <Icon name="lucide:arrow-up-right" class="size-4" />
+                </a>
+              )}
+              {proj.admin && (
+                <a href={proj.admin} target="_blank" rel="noopener" class="link-arrow">
+                  {t('projects.admin')} <Icon name="lucide:arrow-up-right" class="size-4" />
                 </a>
               )}
             </div>
@@ -171,18 +178,57 @@ const thumbOf = (src: string) => withBase(src.replace(/\/([^/]+)$/, '/thumbs/$1'
     const shots = [...gallery.querySelectorAll<HTMLImageElement>('[data-shot]')];
     const thumbs = [...gallery.querySelectorAll<HTMLAnchorElement>('[data-thumb]')];
     const stage = gallery.querySelector<HTMLAnchorElement>('[data-stage]')!;
+    const rail = gallery.querySelector<HTMLElement>('[data-rail]')!;
     let current = 0;
 
-    const show = (k: number) => {
+    const show = (k: number, animate = true) => {
       current = (k + shots.length) % shots.length;
-      shots.forEach((img, n) => (img.hidden = n !== current));
+      shots.forEach((img, n) => {
+        img.hidden = n !== current;
+        img.classList.toggle('shot-in', animate && n === current);
+      });
       thumbs.forEach((a, n) => (n === current ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
       stage.href = shots[current].src;
+      // Keep the active thumbnail in view without scrolling the page
+      const thumb = thumbs[current];
+      rail.scrollTo({ left: thumb.offsetLeft - rail.clientWidth / 2 + thumb.offsetWidth / 2, behavior: 'smooth' });
     };
+
+    // Autoplay: only while on screen, not hovered/focused, not right after a manual pick.
+    // Off for reduced motion and Save-Data (it would download every screenshot).
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
+    const INTERVAL = 4000;
+    let visible = false;
+    let hovering = false;
+    let nextAt = Infinity;
+    const hold = (ms = 10000) => (nextAt = performance.now() + ms);
+
+    if (!reduceMotion && !saveData && shots.length > 1) {
+      gallery.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hovering = true; });
+      gallery.addEventListener('pointerleave', () => {
+        hovering = false;
+        nextAt = Math.max(nextAt, performance.now() + 1500);
+      });
+      new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible) nextAt = Math.max(Math.min(nextAt, performance.now() + INTERVAL), performance.now() + 2000);
+      }, { threshold: 0.4 }).observe(gallery);
+      setInterval(() => {
+        const now = performance.now();
+        if (!visible || hovering || dialog?.open || gallery.querySelector(':focus-visible') || now < nextAt) return;
+        show(current + 1);
+        nextAt = now + INTERVAL;
+        // Warm up the following screenshot so it is ready on the next step
+        const upcoming = shots[(current + 1) % shots.length];
+        if (upcoming.loading === 'lazy') new Image().src = upcoming.currentSrc || upcoming.src;
+      }, 250);
+    }
 
     thumbs.forEach((a, k) =>
       a.addEventListener('click', (e) => {
         e.preventDefault();
+        hold();
         show(k);
       }),
     );
@@ -190,6 +236,7 @@ const thumbOf = (src: string) => withBase(src.replace(/\/([^/]+)$/, '/thumbs/$1'
     gallery.addEventListener('keydown', (e) => {
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
       e.preventDefault();
+      hold();
       show(current + (e.key === 'ArrowRight' ? 1 : -1));
       thumbs[current].focus();
     });
@@ -197,8 +244,10 @@ const thumbOf = (src: string) => withBase(src.replace(/\/([^/]+)$/, '/thumbs/$1'
     if (!dialog) return;
     stage.addEventListener('click', (e) => {
       e.preventDefault();
-      openLightbox(shots, current, show);
+      hold();
+      openLightbox(shots, current, (k) => show(k, false));
     });
+    dialog.addEventListener('close', () => hold(5000));
   });
 
   function openLightbox(shots: HTMLImageElement[], start: number, sync: (k: number) => void) {

@@ -92,6 +92,7 @@ export const profile: Profile = {
         'Sistema de almuerzos prepagados para la cafetería de la Facultad de Minas de la UNAL Medellín. Los estudiantes compran su almuerzo en una PWA instalable y lo reclaman con un ticket QR; la cafetería gestiona menús, usuarios y descuentos, escanea tickets y sigue las ventas en un panel en vivo.',
       tech: ['TypeScript', 'PWA', 'Supabase', 'PostgreSQL', 'Edge Functions', 'Turborepo', 'Playwright'],
       live: 'https://app-sigap.luisvarela.dev/',
+      admin: 'https://admin-sigap.luisvarela.dev/dashboard',
       icon: 'lucide:layout-dashboard',
       images: sigapImages('es'),
     },

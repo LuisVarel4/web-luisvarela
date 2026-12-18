@@ -257,16 +257,28 @@ const dustBold = dust(29, 18, 64, '/{}<>|01.:_#+', 0.13);
     let hovering = false;
     root.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hovering = true; });
     root.addEventListener('pointerleave', () => (hovering = false));
+    // The first slide moves soon after the carousel is first seen, then every 4.5 s
+    const INTERVAL = 4500;
+    const FIRST_MOVE = 1200;
+    let nextAt = Infinity;
+    let seen = false;
     new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       root.classList.toggle('is-paused', !visible);
-    }).observe(root);
+      // Start the countdown once a good part of it is on screen, not at its first pixel
+      if (entry.intersectionRatio >= 0.4 && !seen) {
+        seen = true;
+        nextAt = performance.now() + FIRST_MOVE;
+      }
+    }, { threshold: [0, 0.4] }).observe(root);
 
     if (!reduceMotion && !saveData) {
       setInterval(() => {
-        if (!visible || hovering || root.contains(document.activeElement) || performance.now() < heldUntil) return;
+        const now = performance.now();
+        if (!visible || hovering || root.contains(document.activeElement) || now < heldUntil || now < nextAt) return;
         goTo(active + 1);
-      }, 4500);
+        nextAt = now + INTERVAL;
+      }, 200);
     }
   }
 </script>
