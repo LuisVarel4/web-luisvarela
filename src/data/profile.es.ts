@@ -1,5 +1,5 @@
 import type { Profile } from './types';
-import { certifications, cv, hobbyLinks, techItems } from './shared';
+import { certifications, cv, hobbyLinks, sigapImages, techItems } from './shared';
 
 export const profile: Profile = {
   name: 'Luis Varela',
@@ -84,16 +84,16 @@ export const profile: Profile = {
       tech: ['Python', 'Apps Script', 'Excel'],
     },
   ],
-  // TODO: agrega más proyectos y una descripción de SIGAP.
   projects: [
     {
       title: 'SIGAP',
-      kind: 'Aplicación web',
+      kind: 'Aplicación web · PWA',
       description:
-        'Aplicación web en producción. Más detalles próximamente.',
-      tech: [],
+        'Sistema de almuerzos prepagados para la cafetería de la Facultad de Minas de la UNAL Medellín. Los estudiantes compran su almuerzo en una PWA instalable y lo reclaman con un ticket QR; la cafetería gestiona menús, usuarios y descuentos, escanea tickets y sigue las ventas en un panel en vivo.',
+      tech: ['TypeScript', 'PWA', 'Supabase', 'PostgreSQL', 'Edge Functions', 'Turborepo', 'Playwright'],
       live: 'https://app-sigap.luisvarela.dev/',
       icon: 'lucide:layout-dashboard',
+      images: sigapImages('es'),
     },
   ],
   tech: [

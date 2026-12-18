@@ -1,5 +1,5 @@
 import type { Profile } from './types';
-import { certifications, cv, hobbyLinks, techItems } from './shared';
+import { certifications, cv, hobbyLinks, sigapImages, techItems } from './shared';
 
 export const profile: Profile = {
   name: 'Luis Varela',
@@ -84,16 +84,16 @@ export const profile: Profile = {
       tech: ['Python', 'Apps Script', 'Excel'],
     },
   ],
-  // TODO: add more projects and a description of SIGAP.
   projects: [
     {
       title: 'SIGAP',
-      kind: 'Web app',
+      kind: 'Web app · PWA',
       description:
-        'Web application running in production. More details coming soon.',
-      tech: [],
+        'Prepaid lunch system for the Facultad de Minas cafeteria at UNAL Medellín. Students buy their lunch in an installable PWA and redeem it with a QR ticket; the cafeteria manages menus, users and discounts, scans tickets and follows sales on a live dashboard.',
+      tech: ['TypeScript', 'PWA', 'Supabase', 'PostgreSQL', 'Edge Functions', 'Turborepo', 'Playwright'],
       live: 'https://app-sigap.luisvarela.dev/',
       icon: 'lucide:layout-dashboard',
+      images: sigapImages('en'),
     },
   ],
   tech: [

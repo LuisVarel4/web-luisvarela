@@ -1,4 +1,4 @@
-import type { Certification, TechGroup } from './types';
+import type { Certification, ProjectImage, TechGroup } from './types';
 
 /** Language-neutral data shared by the EN and ES versions. */
 
@@ -168,3 +168,31 @@ export const certifications: Certification[] = [
     icon: 'simple-icons:linkedin',
   },
 ];
+
+/** SIGAP screenshots (public/projects/sigap/, WebP). Third-party names and emails are blurred.
+ *  Alt texts are translated, so each entry carries both languages. */
+const sigapShots: (Omit<ProjectImage, 'alt'> & { alt: { en: string; es: string } })[] = [
+  { src: '/projects/sigap/web2.webp', device: 'web', width: 1600, height: 810,
+    alt: { en: 'Cafeteria panel: live dashboard with sold, redeemed and available lunches', es: 'Panel de la cafetería: tablero en vivo con almuerzos vendidos, canjeados y disponibles' } },
+  { src: '/projects/sigap/mobile3.webp', device: 'mobile', width: 405, height: 831,
+    alt: { en: 'Buyer app: today\'s menu with the student discount applied', es: 'App del comprador: menú del día con el descuento del estudiante aplicado' } },
+  { src: '/projects/sigap/web3.webp', device: 'web', width: 1600, height: 818,
+    alt: { en: 'Cafeteria panel: QR ticket scanner with manual code entry', es: 'Panel de la cafetería: escáner de tickets QR con ingreso manual del código' } },
+  { src: '/projects/sigap/mobile5.webp', device: 'mobile', width: 410, height: 828,
+    alt: { en: 'Buyer app: QR ticket to show at the cashier', es: 'App del comprador: ticket QR para presentar en la caja' } },
+  { src: '/projects/sigap/web4.webp', device: 'web', width: 1600, height: 814,
+    alt: { en: 'Cafeteria panel: sales and redemption analytics', es: 'Panel de la cafetería: analítica de ventas y canjes' } },
+  { src: '/projects/sigap/mobile4.webp', device: 'mobile', width: 416, height: 835,
+    alt: { en: 'Buyer app: order history with ticket status', es: 'App del comprador: historial de pedidos con el estado de cada ticket' } },
+  { src: '/projects/sigap/web1.webp', device: 'web', width: 1600, height: 808,
+    alt: { en: 'Cafeteria panel: menu management with capacity and sales', es: 'Panel de la cafetería: gestión de menús con capacidad y ventas' } },
+  { src: '/projects/sigap/mobile1.webp', device: 'mobile', width: 405, height: 833,
+    alt: { en: 'Buyer app: passwordless sign-in with an email code', es: 'App del comprador: inicio de sesión sin contraseña con código al correo' } },
+  { src: '/projects/sigap/web5.webp', device: 'web', width: 1600, height: 818,
+    alt: { en: 'Cafeteria panel: user roles and discounts (names blurred)', es: 'Panel de la cafetería: roles y descuentos de usuarios (nombres difuminados)' } },
+  { src: '/projects/sigap/mobile2.webp', device: 'mobile', width: 416, height: 828,
+    alt: { en: 'Buyer app: profile with role and discount', es: 'App del comprador: perfil con rol y descuento' } },
+];
+
+export const sigapImages = (lang: 'en' | 'es'): ProjectImage[] =>
+  sigapShots.map((shot) => ({ ...shot, alt: shot.alt[lang] }));

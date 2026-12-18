@@ -28,6 +28,18 @@ export interface Project {
   repo?: string;
   live?: string;
   icon: IconName;
+  /** Screenshots shown in the card's gallery; the first one is the cover. */
+  images?: ProjectImage[];
+}
+
+export interface ProjectImage {
+  /** Path under public/, e.g. /projects/sigap/web1.webp */
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  /** "mobile" shots are tall phone mockups and are shown narrower. */
+  device: 'web' | 'mobile';
 }
 
 export interface TechGroup {
