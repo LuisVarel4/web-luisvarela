@@ -20,6 +20,7 @@ export default defineConfig({
   integrations: [
     icon(),
     sitemap({
+      filter: (page) => !/\/(lonely|amaze|stay)\/?$/.test(page), // hidden pages
       i18n: { defaultLocale: 'en', locales: { en: 'en-US', es: 'es-CO' } },
     }),
   ],

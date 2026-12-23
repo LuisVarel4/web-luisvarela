@@ -1,0 +1,156 @@
+---
+// Hidden pages, one easter egg each (see src/data/hidden.ts). Not in the nav or the sitemap.
+import { Icon } from 'astro-icon/components';
+import Base from '../layouts/Base.astro';
+import { hidden, hiddenMeta, hiddenUi, type HiddenId } from '../data/hidden';
+import { hiddenUrl, sectionUrl, withBase, type Lang } from '../i18n/ui';
+
+interface Props { lang: Lang; page: HiddenId }
+const { lang, page } = Astro.props;
+const c = hidden[page][lang];
+const ui = hiddenUi[lang];
+const meta = hiddenMeta[page];
+---
+
+<Base lang={lang} hidden={{ title: c.title, description: c.description, url: (l) => hiddenUrl(l, page) }}>
+  <main class:list={['stage', page]} data-hidden={page}>
+    <h1 class="sr-only">{c.title}</h1>
+    <canvas class="scene" role="img" aria-label={c.scene}></canvas>
+
+    <a href={sectionUrl(lang, meta.from)} class="btn btn-ghost corner back" data-back>
+      <Icon name="lucide:arrow-left" class="size-4" aria-hidden="true" />
+      {ui.back}
+    </a>
+
+    <button type="button" class="btn btn-ghost corner music" data-music data-play={ui.play} data-stop={ui.stop} hidden>
+      <Icon name="lucide:music" class="size-4" aria-hidden="true" />
+      <span data-music-label>{ui.play}</span>
+    </button>
+    <audio src={withBase(meta.audio)} preload="none" loop data-song></audio>
+
+    <div class="subs">
+      <div class="lines" data-lines>
+        {c.lines.map((l) => (
+          <p class:list={['line', l.voice && 'voice']} data-cue={JSON.stringify(l.cue ?? {})}>{l.text}</p>
+        ))}
+      </div>
+      <button type="button" class="next" data-next data-label-next={ui.next} data-label-again={ui.again} hidden>{ui.next}</button>
+      <p class="credits">
+        {ui.music}: “{meta.song}”, {meta.artist}. {ui.tribute} <cite>{meta.film}</cite>. {ui.rights}
+      </p>
+    </div>
+  </main>
+</Base>
+
+<style>
+  .lonely { --night: var(--color-holo-night); --glow: var(--color-holo-pink); }
+  .amaze { --night: var(--color-adrian-night); --glow: var(--color-adrian-lime); }
+  .stay { --night: var(--color-garg-night); --glow: var(--color-garg-fire); }
+  .stage { position: relative; min-height: 100dvh; overflow: hidden; background: var(--night); }
+  .scene {
+    position: absolute; inset: 0; max-width: none; image-rendering: pixelated;
+    cursor: grab; touch-action: pan-y; user-select: none;
+  }
+  .scene:active { cursor: grabbing; }
+  .corner { position: absolute; top: 1rem; z-index: 2; }
+  .stage :global(.btn) { background: color-mix(in oklab, var(--night) 82%, transparent); }
+  .stage :global(.btn:hover) { border-color: var(--glow); color: var(--glow); }
+  .back { left: 1rem; }
+  .music { right: 1rem; }
+  @media (min-width: 640px) { .corner { top: 1.5rem; } .back { left: 1.5rem; } .music { right: 1.5rem; } }
+
+  .subs {
+    position: absolute; inset: auto 0 0; z-index: 1; pointer-events: none;
+    display: flex; flex-direction: column; align-items: center; gap: 0.75rem;
+    padding: 4rem 1.25rem 1.25rem; text-align: center;
+    background: linear-gradient(transparent, color-mix(in oklab, var(--night) 85%, transparent) 45%);
+  }
+  :global(.no-js) .subs { position: relative; padding-top: 7rem; }
+  .lines { display: grid; gap: 0.75rem; max-width: 44rem; }
+  .line { font-size: clamp(1.05rem, 2.2vw, 1.5rem); font-weight: 500; line-height: 1.4; text-wrap: balance; color: var(--color-ink); }
+  .line.voice { color: color-mix(in oklab, var(--glow) 65%, var(--color-ink)); text-shadow: 0 0 18px var(--glow); }
+  /* With JS the lines share one spot and play like film subtitles. The others stay readable for screen readers. */
+  .playing .line { grid-area: 1 / 1; align-self: center; opacity: 0; transition: opacity 0.7s; }
+  .playing .line.on { opacity: 1; transition-delay: 0.35s; }
+  .next {
+    pointer-events: auto; padding: 0.6rem 1rem; cursor: pointer;
+    font-size: 0.875rem; color: var(--color-ink); text-decoration: underline;
+    text-decoration-color: var(--color-line-strong); text-underline-offset: 0.35em;
+  }
+  .credits { max-width: 60rem; font-size: 0.75rem; line-height: 1.5; text-wrap: balance; color: var(--color-muted); }
+  .next:hover { color: var(--glow); }
+  @media (prefers-reduced-motion: reduce) { .playing .line, .playing .line.on { transition: none; } }
+</style>
+
+<script>
+  import type { Scene } from '../scripts/pixel';
+
+  const root = document.querySelector<HTMLElement>('[data-hidden]')!;
+  const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const canvas = $<HTMLCanvasElement>('canvas');
+  let scene: Scene | null = null;
+
+  // Go back in history when possible, so the previous page keeps its scroll position
+  $('[data-back]').addEventListener('click', (e) => {
+    const from = document.referrer && new URL(document.referrer).origin === location.origin;
+    if (from && history.length > 1 && !(e.ctrlKey || e.metaKey || e.shiftKey)) { e.preventDefault(); history.back(); }
+  });
+
+  // Subtitles: advance on their own, or with the button
+  const lines = [...root.querySelectorAll<HTMLElement>('.line')];
+  const next = $('[data-next]');
+  let at = -1, timer = 0;
+  const show = (i: number) => {
+    clearTimeout(timer);
+    at = i;
+    lines.forEach((l, k) => l.classList.toggle('on', k === i));
+    scene?.cue(JSON.parse(lines[i].dataset.cue!));
+    const end = i === lines.length - 1;
+    next.textContent = (end ? next.dataset.labelAgain : next.dataset.labelNext) ?? '';
+    schedule();
+  };
+  const schedule = () => {
+    clearTimeout(timer);
+    if (at < lines.length - 1 && !document.hidden) timer = window.setTimeout(() => show(at + 1), 2600 + (lines[at].textContent?.length ?? 0) * 60);
+  };
+  $('[data-lines]').classList.add('playing');
+  next.hidden = false;
+  next.addEventListener('click', () => show((at + 1) % lines.length));
+  document.addEventListener('visibilitychange', schedule);
+  show(0);
+
+  // Each page downloads only its own scene
+  const load: Record<string, () => Promise<Scene | null>> = {
+    lonely: () => import('../scripts/lonely').then((m) => m.initLonely(canvas)),
+    amaze: () => import('../scripts/amaze').then((m) => m.initAmaze(canvas)),
+    stay: () => import('../scripts/stay').then((m) => m.initStay(canvas)),
+  };
+  load[root.dataset.hidden!]().then((s) => { scene = s; s?.cue(JSON.parse(lines[at].dataset.cue!)); });
+
+  // Music: starts by itself except on Save-Data. If the browser blocks autoplay, the first tap or key starts it.
+  const song = $<HTMLAudioElement>('[data-song]'), button = $('[data-music]');
+  const label = () => { $('[data-music-label]').textContent = (song.paused ? button.dataset.play : button.dataset.stop) ?? ''; };
+  let wanted = false;
+  const play = () => { wanted = true; song.volume = 0.6; void song.play().catch(() => label()); };
+  const firstTouch = (e: Event) => {
+    removeEventListener('pointerup', firstTouch);
+    removeEventListener('keydown', firstTouch);
+    if (song.paused && wanted && !(e.target as Element).closest('a, [data-music]')) play();
+  };
+  song.addEventListener('play', label);
+  song.addEventListener('pause', label);
+  button.hidden = false;
+  button.addEventListener('click', () => {
+    if (song.paused) play();
+    else { wanted = false; song.pause(); }
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) song.pause();
+    else if (wanted) play();
+  });
+  if (!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) {
+    addEventListener('pointerup', firstTouch);
+    addEventListener('keydown', firstTouch);
+    play();
+  }
+</script>

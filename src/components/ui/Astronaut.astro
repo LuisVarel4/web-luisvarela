@@ -1,9 +1,14 @@
 ---
-/** Floating astronaut that waves hello. Decorative: place it inside a positioned parent. */
+/** Floating astronaut that waves hello. Place it inside a positioned parent. Easter egg: it leads to a hidden page. */
+import { hidden } from '../../data/hidden';
+import { hiddenUrl, type Lang } from '../../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
 ---
 
-<div class="astro-wrap" aria-hidden="true">
-  <svg viewBox="0 0 160 150" class="astronaut">
+<a href={hiddenUrl(lang, 'amaze')} class="astro-wrap" aria-label={hidden.amaze[lang].trigger} rel="nofollow" data-astronaut>
+  <svg viewBox="0 0 160 150" class="astronaut" aria-hidden="true">
     <g class="as-stars">
       <path d="M18 34v8M14 38h8" /><path d="M148 96v6M145 99h6" /><path d="M24 118v6M21 121h6" /><path d="M46 12v5M43.5 14.5h5" />
     </g>
@@ -33,13 +38,16 @@
     <ellipse class="as-visor" cx="82" cy="43" rx="18" ry="14.5" />
     <path class="as-glint" d="M71 39Q74 33 81 32.5" />
   </svg>
-</div>
+</a>
 
 <style>
   .astro-wrap {
-    position: absolute; right: 0; top: 36%; width: 7.5rem; z-index: 0; pointer-events: none;
+    position: absolute; right: 0; top: 36%; width: 7.5rem; z-index: 0;
     transform: translateY(-50%);
   }
+  .astro-wrap:is(:hover, :focus-visible) .as-visor { fill: var(--color-adrian-green); }
+  /* On click: drifts off into space */
+  .astro-wrap.leave { transform: translate(-30vw, -90vh) rotate(-50deg) scale(0.15); opacity: 0; transition: transform 1s cubic-bezier(0.5, 0, 0.8, 0.5), opacity 0.3s 0.7s; }
   @media (min-width: 768px) { .astro-wrap { right: 4.5rem; width: 11.5rem; } }
   .astronaut {
     display: block; width: 100%; height: auto; overflow: visible;
@@ -74,3 +82,16 @@
   .as-stars { stroke: var(--color-accent); stroke-width: 1.2; opacity: 0.7; }
   @media (prefers-reduced-motion: reduce) { .astronaut, .as-wave { animation: none; } }
 </style>
+
+<script>
+  const link = document.querySelector<HTMLAnchorElement>('[data-astronaut]');
+  link?.addEventListener('click', (e) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    e.preventDefault();
+    if (link.classList.contains('leave')) return;
+    link.classList.add('leave');
+    setTimeout(() => { location.href = link.href; }, 900);
+  });
+  // Back button: the page may come from the cache with the astronaut already gone
+  addEventListener('pageshow', () => link?.classList.remove('leave'));
+</script>

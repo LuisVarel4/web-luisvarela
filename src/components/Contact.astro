@@ -34,7 +34,7 @@ const field =
   ></div>
 
   <div class="hdr relative">
-    <Astronaut />
+    <Astronaut lang={lang} />
     <SectionHeader title={t('contact.title')} />
   </div>
 
@@ -118,7 +118,7 @@ const field =
 </Section>
 
 <style>
-  .hdr :global(header) { position: relative; z-index: 1; }
+  .hdr :global(header) { position: relative; z-index: 1; pointer-events: none; } /* lets clicks reach the astronaut */
 </style>
 
 <script>

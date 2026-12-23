@@ -203,3 +203,8 @@ export function homeUrl(lang: Lang): string {
 export function sectionUrl(lang: Lang, id: SectionId): string {
   return lang === defaultLang ? withBase(`/${id}`) : withBase(`/${lang}/${id}`);
 }
+
+/** URL of a hidden page (see src/data/hidden.ts). */
+export function hiddenUrl(lang: Lang, id: string): string {
+  return lang === defaultLang ? withBase(`/${id}`) : withBase(`/${lang}/${id}`);
+}

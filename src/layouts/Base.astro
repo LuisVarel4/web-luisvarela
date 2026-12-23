@@ -7,14 +7,16 @@ interface Props {
   lang: Lang;
   /** Set on a section's own page; omitted on the home page. */
   section?: SectionId;
+  /** Set on pages that search engines should not list. */
+  hidden?: { title: string; description: string; url: (lang: Lang) => string };
 }
-const { lang, section } = Astro.props;
+const { lang, section, hidden } = Astro.props;
 const t = useTranslations(lang);
 const profile = profiles[lang];
-const urlFor = (l: Lang) => (section ? sectionUrl(l, section) : homeUrl(l));
+const urlFor = (l: Lang) => (hidden ? hidden.url(l) : section ? sectionUrl(l, section) : homeUrl(l));
 const canonical = new URL(urlFor(lang), Astro.site);
-const pageTitle = section ? `${t(`nav.${section}`)} · Luis Varela` : t('meta.title');
-const pageDesc = section ? t(`desc.${section}`) : t('meta.description');
+const pageTitle = hidden ? `${hidden.title} · Luis Varela` : section ? `${t(`nav.${section}`)} · Luis Varela` : t('meta.title');
+const pageDesc = hidden ? hidden.description : section ? t(`desc.${section}`) : t('meta.description');
 const ogImage = new URL(`${import.meta.env.BASE_URL.replace(/\/$/, '')}/og-image.png`, Astro.site);
 
 const jsonLd = {
@@ -38,6 +40,7 @@ const jsonLd = {
     <title>{pageTitle}</title>
     <meta name="description" content={pageDesc} />
     <meta name="theme-color" content="#0a0a0b" />
+    {hidden && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
     {(Object.keys(languages) as Lang[]).map((l) => (
       <link rel="alternate" hreflang={l} href={new URL(urlFor(l), Astro.site)} />

@@ -41,6 +41,29 @@
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace; /* ASCII art only: it needs fixed-width glyphs */
 }
 
+/* Hidden pages (/lonely, /amaze and /stay). `static` keeps them in the CSS: their canvas reads them from JS. */
+@theme static {
+  --color-holo-night: #0b0618;  /* sky, shadows */
+  --color-holo-haze: #7d1f74;   /* smog, horizon glow */
+  --color-holo-pink: #ff4fb0;   /* hologram land and light */
+  --color-holo-blue: #4a78ff;   /* hologram oceans */
+
+  --color-adrian-night: #030806; /* space, shadows */
+  --color-adrian-deep: #07402c;  /* green planet, dark side */
+  --color-adrian-green: #1fb01c; /* green planet, clouds */
+  --color-adrian-lime: #b6ff2e;  /* green planet, lit edge */
+  --color-adrian-rust: #d9641c;  /* storms */
+  --color-astrophage: #ff2342;   /* red light and floating dots */
+
+  --color-garg-night: #05070b;   /* space, shadows */
+  --color-garg-fire: #ff9a4a;    /* black hole disk */
+  --color-garg-cream: #fff1d2;   /* hottest light, sunset, lamps */
+  --color-garg-nebula: #cf4a5c;  /* nebula, red side */
+  --color-garg-teal: #2fa7ad;    /* nebula, blue side */
+  --color-garg-sea: #2c464b;     /* water planet */
+  --color-garg-book: #6b3f22;    /* library */
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;

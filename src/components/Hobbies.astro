@@ -2,7 +2,8 @@
 import { Icon } from 'astro-icon/components';
 import Section from './ui/Section.astro';
 import SectionHeader from './ui/SectionHeader.astro';
-import { profiles, useTranslations, type Lang } from '../i18n/ui';
+import { hidden } from '../data/hidden';
+import { hiddenUrl, profiles, useTranslations, type Lang } from '../i18n/ui';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -13,9 +14,11 @@ const p = profiles[lang];
 {p.hobbies.length > 0 && (
   <Section id="hobbies">
     <div class="hdr relative">
-      <div class="rocket-wrap" aria-hidden="true">
-        <pre class="flame" data-flame></pre>
-        <svg viewBox="0 0 130 50" class="rocket">
+      <div class="rocket-wrap">
+        <pre class="flame" data-flame aria-hidden="true"></pre>
+        {/* Easter egg: the rocket flies to the hidden page */}
+        <a href={hiddenUrl(lang, 'lonely')} class="rocket-link" aria-label={hidden.lonely[lang].trigger} rel="nofollow" data-rocket>
+        <svg viewBox="0 0 130 50" class="rocket" aria-hidden="true">
           <path class="rk-fin" d="M30 17L14 4H36L44 17ZM30 33L14 46H36L44 33Z" />
           <path class="rk-body" d="M26 14H92C108 14 122 21 126 25C122 29 108 36 92 36H26Z" />
           <path class="rk-band" d="M60 14V36M68 14V36" />
@@ -23,6 +26,7 @@ const p = profiles[lang];
           <circle class="rk-glint" cx="86" cy="23" r="1.6" />
           <path class="rk-nozzle" d="M26 18H18L14 21V29L18 32H26Z" />
         </svg>
+        </a>
       </div>
       <SectionHeader title={t('hobbies.title')} />
     </div>
@@ -56,7 +60,10 @@ const p = profiles[lang];
 )}
 
 <style>
-  .hdr :global(header) { position: relative; z-index: 1; }
+  .hdr :global(header) { position: relative; z-index: 1; pointer-events: none; } /* lets clicks reach the rocket */
+  .rocket-link { flex: none; position: relative; pointer-events: auto; }
+  .rocket-link:is(:hover, :focus-visible) .rk-win { fill: var(--color-holo-pink); }
+  .rocket-link.launch { transform: translateX(110vw); transition: transform 0.9s cubic-bezier(0.6, 0, 0.9, 0.4); }
   .rocket-wrap {
     position: absolute; inset: 1.25rem 0 1.75rem 0; z-index: 0; pointer-events: none;
     display: flex; align-items: center; justify-content: flex-end;
@@ -71,7 +78,7 @@ const p = profiles[lang];
   }
   @media (min-width: 768px) { .flame { font-size: 12px; line-height: 12px; opacity: 0.8; } }
   .rocket {
-    flex: none; position: relative; width: 5.5rem; height: auto; margin-left: -0.55rem;
+    display: block; position: relative; width: 5.5rem; height: auto; margin-left: -0.55rem;
     animation: bob 3.2s ease-in-out infinite;
     filter: drop-shadow(0 0 14px color-mix(in oklab, var(--color-accent) 45%, transparent));
   }
@@ -87,6 +94,17 @@ const p = profiles[lang];
 </style>
 
 <script>
+  const rocket = document.querySelector<HTMLAnchorElement>('[data-rocket]');
+  rocket?.addEventListener('click', (e) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    e.preventDefault();
+    if (rocket.classList.contains('launch')) return;
+    rocket.classList.add('launch');
+    setTimeout(() => { location.href = rocket.href; }, 800);
+  });
+  // Back button: the page may come from the cache with the rocket already gone
+  addEventListener('pageshow', () => rocket?.classList.remove('launch'));
+
   const el = document.querySelector<HTMLElement>('[data-flame]');
   if (el) {
     const RAMP = ' .:-=+*#%@';
