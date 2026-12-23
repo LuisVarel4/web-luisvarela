@@ -1,5 +1,5 @@
 import type { Profile } from './types';
-import { certifications, cv, hobbyLinks, sigapImages, techItems } from './shared';
+import { certifications, cv, hobbyLinks, hydrodragImages, pounceImages, sigapImages, techItems } from './shared';
 
 export const profile: Profile = {
   name: 'Luis Varela',
@@ -11,7 +11,6 @@ export const profile: Profile = {
   pitch:
     'I build mobile and web products end to end, from API contracts and data models to Flutter, Vue and React clients running in production.',
   availability: 'Open to opportunities',
-  focus: 'Flutter · Vue · React',
   about: [
     'I’m a software engineer based in Medellín, Colombia, with 3+ years of technical experience, and a final-semester Systems and Informatics Engineering student at Universidad Nacional de Colombia.',
     'I deliver features from requirements through production support, using clean architecture, API and database design, and asynchronous event-driven workflows across web and mobile clients. I join planning and requirements refinement to turn business problems into technical solutions.',
@@ -95,6 +94,27 @@ export const profile: Profile = {
       admin: 'https://admin-sigap.luisvarela.dev/dashboard',
       icon: 'lucide:layout-dashboard',
       images: sigapImages('en'),
+    },
+    {
+      title: 'Pounce',
+      kind: 'Mobile app · PWA',
+      description:
+        'Vertical jump meter that runs entirely in the browser. Record a jump or import a slow-motion clip, mark takeoff and landing frame by frame, and Pounce works out the height from the flight time, to about ±1 cm at 240 fps. It works offline with no account or backend: history, animal ranks, personal records and stats stay on the device, with JSON/CSV export. Automatic analysis with on-device pose detection is in progress.',
+      tech: ['Astro', 'Svelte', 'TypeScript', 'Tailwind CSS', 'PWA', 'Dexie / IndexedDB', 'MediaPipe', 'Vitest', 'Cloudflare Pages'],
+      live: 'https://pounce.luisvarela.dev/',
+      icon: 'lucide:paw-print',
+      images: pounceImages('en'),
+    },
+    {
+      title: 'Hydrodrag',
+      kind: 'Desktop app · Simulation',
+      description:
+        'Swimming drag visualizer and stroke analyzer for Windows, Linux and macOS. It models the swimmer as 15 body segments and estimates form, wave and skin-friction drag in real time, with surface heatmaps and force arrows. Coaches and athletes can compare positions, play and edit full stroke cycles, and see where the resistance comes from without a full CFD run.',
+      tech: ['Rust', 'Bevy', 'egui', 'Astro', 'TypeScript', 'GitHub Actions', 'Cloudflare Pages'],
+      repo: 'https://github.com/LuisVarel4/Hydrodrag',
+      live: 'https://hydrodrag.luisvarela.dev/',
+      icon: 'lucide:waves',
+      images: hydrodragImages('en'),
     },
   ],
   tech: [

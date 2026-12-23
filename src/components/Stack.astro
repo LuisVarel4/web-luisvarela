@@ -4,14 +4,14 @@ import Section from './ui/Section.astro';
 import SectionHeader from './ui/SectionHeader.astro';
 import { profiles, useTranslations, type Lang } from '../i18n/ui';
 
-interface Props { lang: Lang; index: number }
-const { lang, index } = Astro.props;
+interface Props { lang: Lang }
+const { lang } = Astro.props;
 const t = useTranslations(lang);
 const p = profiles[lang];
 ---
 
 <Section id="stack">
-  <SectionHeader index={index} label={t('section.stack')} title={t('stack.title')} />
+  <SectionHeader title={t('stack.title')} />
   <div class="grid border-l border-t border-line sm:grid-cols-2 lg:grid-cols-3">
     {p.tech.map((group, gi) => (
       <div class="reveal border-b border-r border-line p-6 md:p-8">

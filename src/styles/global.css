@@ -1,7 +1,14 @@
 @import "tailwindcss";
-@import "@fontsource/big-shoulders-display/800";
-@import "@fontsource-variable/space-grotesk";
 @import "@fontsource-variable/jetbrains-mono";
+
+/* Katagami Sans (OFL), cut down to Latin and weights 400-800: the full file is 2.6 MB. */
+@font-face {
+  font-family: "Katagami Sans Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 800;
+  src: url("../assets/fonts/katagami-sans-latin.woff2") format("woff2");
+}
 
 /* ==========================================================================
    BRAND TOKENS — change the site's look from here.
@@ -26,12 +33,12 @@
   --color-accent: #ff5a1f;      /* burnt orange — main brand color */
   --color-accent-soft: #ff7a45; /* lighter accent for hovers */
   --color-on-accent: #0a0a0b;   /* text on top of accent */
-  --color-ok: #4ade80;          /* "available" status dot */
+  --color-ok: #4ade80;          /* contact form success message */
 
   /* Fonts */
-  --font-display: "Big Shoulders Display", "Arial Narrow", sans-serif;
-  --font-sans: "Space Grotesk Variable", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --font-display: "Katagami Sans Variable", system-ui, sans-serif;
+  --font-sans: "Katagami Sans Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace; /* ASCII art only: it needs fixed-width glyphs */
 }
 
 @layer base {
@@ -56,9 +63,9 @@
 }
 
 @layer components {
-  /* Mono uppercase label, e.g. "SYSTEM STATUS" */
+  /* Small uppercase label, e.g. "SYSTEM STATUS" */
   .label {
-    @apply font-mono text-[0.7rem] uppercase tracking-[0.18em] text-faint;
+    @apply text-[0.7rem] uppercase tracking-[0.18em] text-faint;
   }
 
   /* Hairline panel with optional "+" corner marks (add .panel-marks) */
@@ -78,11 +85,11 @@
   .panel-marks::after { bottom: -0.5rem; right: -0.35rem; }
 
   .display {
-    @apply font-display font-extrabold uppercase leading-[0.85] tracking-tight;
+    @apply font-display font-extrabold uppercase leading-[0.95] tracking-tight;
   }
 
   .btn {
-    @apply inline-flex items-center gap-3 px-5 py-3 font-mono text-xs uppercase tracking-[0.16em] transition-colors duration-200;
+    @apply inline-flex items-center gap-3 px-5 py-3 text-xs uppercase tracking-[0.16em] transition-colors duration-200;
   }
   /* use as class="btn btn-primary" / class="btn btn-ghost" */
   .btn-primary {
@@ -92,11 +99,11 @@
     @apply border border-line-strong text-ink hover:border-accent hover:text-accent;
   }
   .link-arrow {
-    @apply inline-flex items-center gap-4 border-b border-line-strong pb-2 font-mono text-xs uppercase tracking-[0.16em] text-accent transition-colors hover:border-accent;
+    @apply inline-flex items-center gap-4 border-b border-line-strong pb-2 text-xs uppercase tracking-[0.16em] text-accent transition-colors hover:border-accent;
   }
 
   .chip {
-    @apply inline-flex items-center gap-1.5 border border-line px-2 py-1 font-mono text-[0.68rem] uppercase tracking-wider text-muted;
+    @apply inline-flex items-center gap-1.5 border border-line px-2 py-1 text-[0.68rem] uppercase tracking-wider text-muted;
   }
 }
 
@@ -339,15 +346,6 @@
 }
 .is-active .rock { filter: drop-shadow(0 0 14px color-mix(in oklab, var(--color-accent) 55%, transparent)); }
 
-@keyframes pulse-dot {
-  0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-ok) 60%, transparent); }
-  50% { box-shadow: 0 0 0 6px transparent; }
-}
-.status-dot {
-  @apply inline-block size-1.5 rounded-full bg-ok;
-  animation: pulse-dot 2.4s infinite;
-}
-
 /* Project gallery: fade in the screenshot that becomes active */
 .shot-in { animation: shot-in 0.6s cubic-bezier(.2,.7,.2,1); }
 @keyframes shot-in {
@@ -358,7 +356,6 @@
   html { scroll-behavior: auto; }
   .shot-in { animation: none; }
   .reveal { opacity: 1; transform: none; transition: none; }
-  .status-dot { animation: none; }
   .dust-layer, .dust-card { animation: none; }
   .dust-slide { transition: none; }
 }

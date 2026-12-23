@@ -1,5 +1,5 @@
 import type { Profile } from './types';
-import { certifications, cv, hobbyLinks, sigapImages, techItems } from './shared';
+import { certifications, cv, hobbyLinks, hydrodragImages, pounceImages, sigapImages, techItems } from './shared';
 
 export const profile: Profile = {
   name: 'Luis Varela',
@@ -11,7 +11,6 @@ export const profile: Profile = {
   pitch:
     'Construyo productos móviles y web de punta a punta: desde contratos de API y modelos de datos hasta clientes en Flutter, Vue y React en producción.',
   availability: 'Abierto a oportunidades',
-  focus: 'Flutter · Vue · React',
   about: [
     'Soy ingeniero de software en Medellín, Colombia, con más de 3 años de experiencia técnica, y estudiante de último semestre de Ingeniería de Sistemas e Informática en la Universidad Nacional de Colombia.',
     'Entrego funcionalidades desde los requerimientos hasta el soporte en producción, con arquitectura limpia, diseño de APIs y bases de datos, y flujos asíncronos orientados a eventos en clientes web y móviles. Participo en la planeación y el refinamiento de requerimientos para convertir problemas de negocio en soluciones técnicas.',
@@ -95,6 +94,27 @@ export const profile: Profile = {
       admin: 'https://admin-sigap.luisvarela.dev/dashboard',
       icon: 'lucide:layout-dashboard',
       images: sigapImages('es'),
+    },
+    {
+      title: 'Pounce',
+      kind: 'App móvil · PWA',
+      description:
+        'Medidor de salto vertical que funciona por completo en el navegador. Grabas un salto o importas un clip en cámara lenta, marcas el despegue y el aterrizaje cuadro a cuadro, y Pounce calcula la altura a partir del tiempo de vuelo, con cerca de ±1 cm a 240 fps. Funciona sin conexión, sin cuenta ni backend: el historial, los rangos animales, los récords y las estadísticas se quedan en el dispositivo, con exportación a JSON/CSV. El análisis automático con detección de pose en el dispositivo está en desarrollo.',
+      tech: ['Astro', 'Svelte', 'TypeScript', 'Tailwind CSS', 'PWA', 'Dexie / IndexedDB', 'MediaPipe', 'Vitest', 'Cloudflare Pages'],
+      live: 'https://pounce.luisvarela.dev/',
+      icon: 'lucide:paw-print',
+      images: pounceImages('es'),
+    },
+    {
+      title: 'Hydrodrag',
+      kind: 'App de escritorio · Simulación',
+      description:
+        'Visualizador de resistencia al nado y analizador de brazada para Windows, Linux y macOS. Modela al nadador con 15 segmentos corporales y estima en tiempo real la resistencia de forma, de ola y de fricción, con mapas de calor y flechas de fuerza. Entrenadores y atletas pueden comparar posiciones, reproducir y editar ciclos completos de nado y ver de dónde viene la resistencia sin una simulación CFD completa.',
+      tech: ['Rust', 'Bevy', 'egui', 'Astro', 'TypeScript', 'GitHub Actions', 'Cloudflare Pages'],
+      repo: 'https://github.com/LuisVarel4/Hydrodrag',
+      live: 'https://hydrodrag.luisvarela.dev/',
+      icon: 'lucide:waves',
+      images: hydrodragImages('es'),
     },
   ],
   tech: [

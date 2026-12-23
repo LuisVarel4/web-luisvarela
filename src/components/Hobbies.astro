@@ -4,8 +4,8 @@ import Section from './ui/Section.astro';
 import SectionHeader from './ui/SectionHeader.astro';
 import { profiles, useTranslations, type Lang } from '../i18n/ui';
 
-interface Props { lang: Lang; index: number }
-const { lang, index } = Astro.props;
+interface Props { lang: Lang }
+const { lang } = Astro.props;
 const t = useTranslations(lang);
 const p = profiles[lang];
 ---
@@ -24,7 +24,7 @@ const p = profiles[lang];
           <path class="rk-nozzle" d="M26 18H18L14 21V29L18 32H26Z" />
         </svg>
       </div>
-      <SectionHeader index={index} label={t('section.hobbies')} title={t('hobbies.title')} />
+      <SectionHeader title={t('hobbies.title')} />
     </div>
     <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {p.hobbies.map((h, i) => (
@@ -34,7 +34,7 @@ const p = profiles[lang];
             <span class="label">{String(i + 1).padStart(2, '0')}</span>
           </div>
           <div>
-            <h3 class="display text-3xl text-ink">{h.title}</h3>
+            <h3 class="display text-2xl text-ink lg:text-xl xl:text-2xl">{h.title}</h3>
             <p class="mt-2 text-sm text-muted">{h.description}</p>
             {h.url && (
               <a

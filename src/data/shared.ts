@@ -50,6 +50,7 @@ export const techItems = {
     { name: 'PHP', icon: 'simple-icons:php' },
     { name: 'Python', icon: 'simple-icons:python' },
     { name: 'Java', icon: 'simple-icons:openjdk' },
+    { name: 'Rust', icon: 'simple-icons:rust' },
     { name: 'REST APIs', icon: 'lucide:network' },
     { name: 'Microservices', icon: 'lucide:webhook' },
   ],
@@ -174,9 +175,14 @@ export const certifications: Certification[] = [
   },
 ];
 
-/** SIGAP screenshots (public/projects/sigap/, WebP). Third-party names and emails are blurred.
- *  Alt texts are translated, so each entry carries both languages. */
-const sigapShots: (Omit<ProjectImage, 'alt'> & { alt: { en: string; es: string } })[] = [
+/** Alt texts are translated, so each screenshot carries both languages. */
+type Shot = Omit<ProjectImage, 'alt'> & { alt: { en: string; es: string } };
+
+const localize = (shots: Shot[], lang: 'en' | 'es'): ProjectImage[] =>
+  shots.map((shot) => ({ ...shot, alt: shot.alt[lang] }));
+
+/** SIGAP screenshots (public/projects/sigap/, WebP). Third-party names and emails are blurred. */
+const sigapShots: Shot[] = [
   { src: '/projects/sigap/web2.webp', device: 'web', width: 1600, height: 810,
     alt: { en: 'Cafeteria panel: live dashboard with sold, redeemed and available lunches', es: 'Panel de la cafetería: tablero en vivo con almuerzos vendidos, canjeados y disponibles' } },
   { src: '/projects/sigap/mobile3.webp', device: 'mobile', width: 405, height: 831,
@@ -199,5 +205,36 @@ const sigapShots: (Omit<ProjectImage, 'alt'> & { alt: { en: string; es: string }
     alt: { en: 'Buyer app: profile with role and discount', es: 'App del comprador: perfil con rol y descuento' } },
 ];
 
-export const sigapImages = (lang: 'en' | 'es'): ProjectImage[] =>
-  sigapShots.map((shot) => ({ ...shot, alt: shot.alt[lang] }));
+export const sigapImages = (lang: 'en' | 'es') => localize(sigapShots, lang);
+
+/** Pounce screenshots (public/projects/pounce/, WebP with the phone frame baked in). */
+const pounceShots: Shot[] = [
+  { src: '/projects/pounce/pounce1.webp', device: 'mobile', width: 580, height: 1204,
+    alt: { en: 'Welcome screen: how to film and measure a jump', es: 'Pantalla de bienvenida: cómo grabar y medir un salto' } },
+  { src: '/projects/pounce/pounce2.webp', device: 'mobile', width: 580, height: 1204,
+    alt: { en: 'Home: personal best, animal rank and jumps this week', es: 'Inicio: mejor marca, rango animal y saltos de la semana' } },
+  { src: '/projects/pounce/pounce6.webp', device: 'mobile', width: 580, height: 1204,
+    alt: { en: 'Measure: in-browser camera with a framing guide for the feet', es: 'Medir: cámara en el navegador con guía para encuadrar los pies' } },
+  { src: '/projects/pounce/pounce7.webp', device: 'mobile', width: 580, height: 1204,
+    alt: { en: 'Frame-by-frame takeoff and landing markers with air time', es: 'Marcadores de despegue y aterrizaje cuadro a cuadro con el tiempo de vuelo' } },
+  { src: '/projects/pounce/pounce3.webp', device: 'mobile', width: 580, height: 1204,
+    alt: { en: 'Jump details: height, air time, frame rate and note', es: 'Detalle del salto: altura, tiempo de vuelo, cuadros por segundo y nota' } },
+  { src: '/projects/pounce/pounce4.webp', device: 'mobile', width: 580, height: 1204,
+    alt: { en: 'Progress: animal ranks and jump history with PR badges', es: 'Progreso: rangos animales e historial de saltos con insignias de récord' } },
+  { src: '/projects/pounce/pounce5.webp', device: 'mobile', width: 580, height: 1204,
+    alt: { en: 'Stats: best jump, average, improvement and consistency', es: 'Estadísticas: mejor salto, promedio, mejora y consistencia' } },
+];
+
+export const pounceImages = (lang: 'en' | 'es') => localize(pounceShots, lang);
+
+/** Hydrodrag desktop app screenshots (public/projects/hydrodrag/, WebP). */
+const hydrodragShots: Shot[] = [
+  { src: '/projects/hydrodrag/hydro1.webp', device: 'web', width: 1600, height: 900,
+    alt: { en: 'Glide with the head up: surface heatmap, force arrows and drag per body segment', es: 'Deslizamiento con la cabeza arriba: mapa de calor, flechas de fuerza y resistencia por segmento' } },
+  { src: '/projects/hydrodrag/hydro2.webp', device: 'web', width: 1600, height: 900,
+    alt: { en: 'Arms pressing down near the surface, with the drag vs. speed curve and view options', es: 'Brazos presionando hacia abajo cerca de la superficie, con la curva de resistencia y velocidad y las opciones de vista' } },
+  { src: '/projects/hydrodrag/hydro3.webp', device: 'web', width: 1600, height: 900,
+    alt: { en: 'Legs bent at the surface: the thighs cause most of the form and wave drag', es: 'Piernas flexionadas en la superficie: los muslos causan la mayor parte de la resistencia de forma y de ola' } },
+];
+
+export const hydrodragImages = (lang: 'en' | 'es') => localize(hydrodragShots, lang);

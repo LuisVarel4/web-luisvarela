@@ -1,0 +1,76 @@
+---
+/** Floating astronaut that waves hello. Decorative: place it inside a positioned parent. */
+---
+
+<div class="astro-wrap" aria-hidden="true">
+  <svg viewBox="0 0 160 150" class="astronaut">
+    <g class="as-stars">
+      <path d="M18 34v8M14 38h8" /><path d="M148 96v6M145 99h6" /><path d="M24 118v6M21 121h6" /><path d="M46 12v5M43.5 14.5h5" />
+    </g>
+    <rect class="as-pack" x="50" y="56" width="60" height="50" rx="10" />
+    <!-- Limbs: a thick outline stroke with a slightly thinner suit stroke on top -->
+    <path class="as-line" d="M70 102Q66 118 54 126M91 102Q99 116 95 131" />
+    <path class="as-suit" d="M70 102Q66 118 54 126M91 102Q99 116 95 131" />
+    <rect class="as-boot" x="40" y="121" width="19" height="13" rx="5" transform="rotate(38 49 127)" />
+    <rect class="as-boot" x="85" y="128" width="20" height="13" rx="5" transform="rotate(-6 95 134)" />
+    <path class="as-line" d="M62 72Q44 80 40 96" />
+    <path class="as-suit" d="M62 72Q44 80 40 96" />
+    <circle class="as-glove" cx="39" cy="101" r="8" />
+    <path class="as-line" d="M98 73L120 67" />
+    <path class="as-suit" d="M98 73L120 67" />
+    <g class="as-wave">
+      <path class="as-finger-line" d="M121 34L117 25M127 32L126 22M132 34L135 25M120 40L112 37" />
+      <path class="as-finger" d="M121 34L117 25M127 32L126 22M132 34L135 25M120 40L112 37" />
+      <path class="as-line" d="M120 67L126 45" />
+      <path class="as-suit" d="M120 67L126 45" />
+      <circle class="as-glove" cx="126.5" cy="38" r="8.5" />
+    </g>
+    <rect class="as-body" x="57" y="60" width="46" height="48" rx="14" />
+    <rect class="as-panel" x="68" y="78" width="24" height="14" rx="3" />
+    <path class="as-lights" d="M73 85h.01M79 85h.01" />
+    <path class="as-detail" d="M84 85h4M62 100h36" />
+    <circle class="as-body" cx="80" cy="42" r="25" />
+    <ellipse class="as-visor" cx="82" cy="43" rx="18" ry="14.5" />
+    <path class="as-glint" d="M71 39Q74 33 81 32.5" />
+  </svg>
+</div>
+
+<style>
+  .astro-wrap {
+    position: absolute; right: 0; top: 36%; width: 7.5rem; z-index: 0; pointer-events: none;
+    transform: translateY(-50%);
+  }
+  @media (min-width: 768px) { .astro-wrap { right: 4.5rem; width: 11.5rem; } }
+  .astronaut {
+    display: block; width: 100%; height: auto; overflow: visible;
+    filter: drop-shadow(0 0 14px color-mix(in oklab, var(--color-accent) 40%, transparent));
+    animation: as-float 9s ease-in-out infinite;
+  }
+  @keyframes as-float {
+    0%, 100% { transform: translate(0, 4px) rotate(-7deg); }
+    30% { transform: translate(-6px, -5px) rotate(-1deg); }
+    65% { transform: translate(5px, -2px) rotate(6deg); }
+  }
+  /* The forearm swings from the elbow: a few waves, then a short rest */
+  .as-wave { transform-origin: 120px 67px; animation: as-wave 4s ease-in-out infinite; }
+  @keyframes as-wave {
+    0%, 70%, 100% { transform: rotate(0deg); }
+    10%, 30%, 50% { transform: rotate(-30deg); }
+    20%, 40%, 60% { transform: rotate(24deg); }
+  }
+  .as-line, .as-suit, .as-finger-line, .as-finger, .as-stars, .as-glint, .as-lights, .as-detail { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .as-line { stroke: var(--color-ink); stroke-width: 17; }
+  .as-suit { stroke: var(--color-surface-2); stroke-width: 14; }
+  .as-finger-line { stroke: var(--color-ink); stroke-width: 6.5; }
+  .as-finger { stroke: var(--color-accent); stroke-width: 3.8; }
+  .as-pack { fill: var(--color-faint); stroke: var(--color-ink); stroke-width: 1.5; }
+  .as-body { fill: var(--color-surface-2); stroke: var(--color-ink); stroke-width: 1.5; }
+  .as-boot, .as-glove { fill: var(--color-accent); stroke: var(--color-ink); stroke-width: 1.5; }
+  .as-panel { fill: var(--color-bg); stroke: var(--color-line-strong); stroke-width: 1; }
+  .as-lights { stroke: var(--color-accent); stroke-width: 4; }
+  .as-detail { stroke: var(--color-faint); stroke-width: 1.5; }
+  .as-visor { fill: var(--color-bg); stroke: var(--color-accent); stroke-width: 2; }
+  .as-glint { stroke: var(--color-ink); stroke-width: 2.5; }
+  .as-stars { stroke: var(--color-accent); stroke-width: 1.2; opacity: 0.7; }
+  @media (prefers-reduced-motion: reduce) { .astronaut, .as-wave { animation: none; } }
+</style>

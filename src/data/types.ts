@@ -84,7 +84,6 @@ export interface Profile {
   /** Short line under the name in the hero */
   pitch: string;
   availability: string;
-  focus: string;
   about: string[];
   stats: Stat[];
   experience: Experience[];

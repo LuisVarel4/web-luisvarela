@@ -3,10 +3,11 @@ import { Icon } from 'astro-icon/components';
 import Section from './ui/Section.astro';
 import SectionHeader from './ui/SectionHeader.astro';
 import { contact } from '../data/shared';
+import { dust, mulberry32 } from '../scripts/ascii';
 import { profiles, useTranslations, type Lang } from '../i18n/ui';
 
-interface Props { lang: Lang; index: number }
-const { lang, index } = Astro.props;
+interface Props { lang: Lang }
+const { lang } = Astro.props;
 const t = useTranslations(lang);
 const p = profiles[lang];
 
@@ -19,15 +20,6 @@ const formatDate = (d?: string) =>
         timeZone: 'UTC',
       })
     : '';
-
-function mulberry32(seed: number) {
-  return () => {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let x = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
-    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 /** Each certification IS a wide, lumpy asteroid (deterministic, so the build is stable). */
 const rocks = p.certifications.map((_, i) => {
@@ -51,20 +43,13 @@ const rocks = p.certifications.map((_, i) => {
   return { points, craters, bob: (rnd() * -6).toFixed(2) };
 });
 
-/** ASCII "interstellar dust": two layers of random code glyphs, generated at build time. */
-function dust(seed: number, rows: number, cols: number, glyphs: string, fill: number) {
-  const rnd = mulberry32(seed);
-  const esc = (c: string) => (c === '<' ? '&lt;' : c === '>' ? '&gt;' : c === '&' ? '&amp;' : c);
-  return Array.from({ length: rows }, () =>
-    Array.from({ length: cols }, () => (rnd() < fill ? esc(glyphs[Math.floor(rnd() * glyphs.length)]) : ' ')).join(''),
-  ).join('\n');
-}
+/** Two ASCII dust layers behind the carousel. */
 const dustFine = dust(11, 34, 190, '/{}<>|01.:_\\/{}<>|', 0.55);
 const dustBold = dust(29, 18, 64, '/{}<>|01.:_#+', 0.13);
 ---
 
 <Section id="certifications">
-  <SectionHeader index={index} label={t('section.certifications')} title={t('certs.title')} />
+  <SectionHeader title={t('certs.title')} />
 
   <div class="dust" data-carousel>
     <div class="dust-bg" aria-hidden="true">

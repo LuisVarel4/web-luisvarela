@@ -3,14 +3,14 @@ import Section from './ui/Section.astro';
 import SectionHeader from './ui/SectionHeader.astro';
 import { profiles, useTranslations, type Lang } from '../i18n/ui';
 
-interface Props { lang: Lang; index: number }
-const { lang, index } = Astro.props;
+interface Props { lang: Lang }
+const { lang } = Astro.props;
 const t = useTranslations(lang);
 const p = profiles[lang];
 ---
 
 <Section id="experience">
-  <SectionHeader index={index} label={t('section.experience')} title={t('experience.title')} />
+  <SectionHeader title={t('experience.title')} />
   <ol class="timeline relative ml-1.5 border-l border-line" data-timeline>
     <span class="trail" data-trail aria-hidden="true"></span>
     <div class="rover" data-rover aria-hidden="true">
@@ -39,18 +39,18 @@ const p = profiles[lang];
           aria-hidden="true"
         ></span>
         <div class="job-body grid gap-4 md:grid-cols-[12rem_minmax(0,1fr)] md:gap-10">
-          <div class="font-mono text-xs uppercase tracking-[0.14em]">
+          <div class="text-xs uppercase tracking-[0.14em]">
             <p class="text-ink">{job.start} — {job.end}</p>
             <p class="mt-1 text-faint">{job.location}</p>
             {job.current && (
-              <p class="mt-3 inline-flex items-center gap-2 border border-accent/40 px-2 py-1 text-[0.65rem] text-accent">
-                <span class="status-dot"></span>{t('experience.current')}
+              <p class="mt-3 inline-block border border-accent/40 px-2 py-1 text-[0.65rem] text-accent">
+                {t('experience.current')}
               </p>
             )}
           </div>
           <div class="job-panel panel p-6 transition-colors hover:border-line-strong md:p-8">
             <h3 class="text-2xl font-semibold text-ink md:text-3xl">{job.role}</h3>
-            <p class="mt-1 font-mono text-xs uppercase tracking-[0.14em] text-accent">{job.company}</p>
+            <p class="mt-1 text-xs uppercase tracking-[0.14em] text-accent">{job.company}</p>
             <p class="mt-5 text-muted">{job.summary}</p>
             <ul class="mt-5 space-y-2.5">
               {job.highlights.map((h) => (
@@ -81,6 +81,10 @@ const p = profiles[lang];
     position: absolute; left: 0; top: 0; z-index: 5; width: 26px; opacity: 0;
     pointer-events: none; will-change: transform; transition: opacity 0.4s;
   }
+  /* Draggable once the script is running; the pseudo-element enlarges the grab area */
+  .timeline[data-live] .rover { pointer-events: auto; cursor: grab; touch-action: none; user-select: none; }
+  .rover::before { content: ''; position: absolute; inset: -10px; }
+  .timeline[data-live] .rover.is-dragging { cursor: grabbing; }
   .timeline[data-live] .rover { opacity: 1; }
   @media (min-width: 768px) { .rover { width: 34px; } }
   .rover-svg {
@@ -119,11 +123,12 @@ const p = profiles[lang];
   const svg = ol?.querySelector<SVGElement>('[data-rover-svg]');
   if (ol && rover && trail && svg) {
     const jobs = [...ol.querySelectorAll<HTMLElement>('.job')];
-    let cur = -1, target = 0, raf = 0, active: HTMLElement | null = null;
+    let cur = -1, target = 0, raf = 0, dragY: number | null = null, active: HTMLElement | null = null;
 
     const compute = () => {
       const r = ol.getBoundingClientRect();
-      const ref = innerHeight * 0.45;
+      // The rover parks at 45% of the viewport, or follows the pointer while dragged
+      const ref = dragY ?? innerHeight * 0.45;
       target = Math.min(Math.max(ref - r.top, 0), r.height);
       if (cur < 0) cur = target;
       let pick = jobs[0];
@@ -135,12 +140,40 @@ const p = profiles[lang];
       raf = 0;
       const d = target - cur;
       const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      cur = reduce || Math.abs(d) < 0.3 ? target : cur + d * 0.14;
+      cur = reduce || dragY !== null || Math.abs(d) < 0.3 ? target : cur + d * 0.14;
       if (Math.abs(d) > 1) svg.classList.toggle('up', d < 0);
       rover.style.transform = `translate(-50%, ${cur - rover.offsetHeight / 2}px)`;
       trail.style.height = `${cur}px`;
       if (cur !== target) raf = requestAnimationFrame(step);
     };
+    // Drag: the rover follows the pointer and the page scrolls after it, faster the further
+    // it is pulled from its parking line. It stops by itself at both ends of the timeline.
+    let last = 0;
+    const drive = (now: number) => {
+      if (dragY === null) return;
+      const dt = Math.min(now - last, 50) / 1000;
+      last = now;
+      const offset = ol.getBoundingClientRect().top + target - innerHeight * 0.45;
+      if (Math.abs(offset) > 4) scrollBy({ top: offset * 4 * dt, behavior: 'instant' });
+      compute();
+      requestAnimationFrame(drive);
+    };
+    rover.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || dragY !== null) return;
+      e.preventDefault();
+      rover.setPointerCapture(e.pointerId);
+      rover.classList.add('is-dragging');
+      dragY = e.clientY;
+      last = performance.now();
+      requestAnimationFrame(drive);
+    });
+    rover.addEventListener('pointermove', (e) => { if (dragY !== null) dragY = e.clientY; });
+    rover.addEventListener('lostpointercapture', () => {
+      dragY = null;
+      rover.classList.remove('is-dragging');
+      compute();
+    });
+
     ol.setAttribute('data-live', '');
     addEventListener('scroll', compute, { passive: true });
     addEventListener('resize', compute);

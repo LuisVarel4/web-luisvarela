@@ -3,14 +3,14 @@ import Section from './ui/Section.astro';
 import SectionHeader from './ui/SectionHeader.astro';
 import { profiles, useTranslations, type Lang } from '../i18n/ui';
 
-interface Props { lang: Lang; index: number }
-const { lang, index } = Astro.props;
+interface Props { lang: Lang }
+const { lang } = Astro.props;
 const t = useTranslations(lang);
 const p = profiles[lang];
 ---
 
 <Section id="about">
-  <SectionHeader index={index} label={t('section.about')} title={t('about.title')} />
+  <SectionHeader title={t('about.title')} />
   <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-20">
     <div class="reveal space-y-6 text-lg leading-relaxed text-muted md:text-xl">
       {p.about.map((para, i) => <p class:list={[i === 0 && 'text-ink']}>{para}</p>)}

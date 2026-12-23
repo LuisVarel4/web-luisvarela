@@ -13,8 +13,6 @@
     "@astrojs/check": "^0.9.12",
     "@astrojs/sitemap": "^3.7.6",
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
-    "@fontsource-variable/space-grotesk": "^5.3.0",
-    "@fontsource/big-shoulders-display": "^5.3.0",
     "@iconify-json/lucide": "^1.2.161",
     "@iconify-json/simple-icons": "^1.2.104",
     "@tailwindcss/vite": "^4.3.5",

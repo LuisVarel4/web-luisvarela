@@ -1,12 +1,13 @@
 ---
 import { Icon } from 'astro-icon/components';
+import Astronaut from './ui/Astronaut.astro';
 import Section from './ui/Section.astro';
 import SectionHeader from './ui/SectionHeader.astro';
 import { contact, cv } from '../data/shared';
 import { profiles, useTranslations, withBase, type Lang } from '../i18n/ui';
 
-interface Props { lang: Lang; index: number }
-const { lang, index } = Astro.props;
+interface Props { lang: Lang }
+const { lang } = Astro.props;
 const t = useTranslations(lang);
 const p = profiles[lang];
 const otherCv = lang === 'en' ? cv.es : cv.en;
@@ -32,7 +33,10 @@ const field =
     aria-hidden="true"
   ></div>
 
-  <SectionHeader index={index} label={t('section.contact')} title={t('contact.title')} />
+  <div class="hdr relative">
+    <Astronaut />
+    <SectionHeader title={t('contact.title')} />
+  </div>
 
   <div class="grid gap-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-16">
     <div class="reveal flex flex-col gap-10">
@@ -71,7 +75,7 @@ const field =
           )}
         </div>
       )}
-      <p class="label flex items-center gap-2"><span class="status-dot"></span>{p.availability} · {p.location}</p>
+      <p class="label">{p.availability} · {p.location}</p>
     </div>
 
     <form
@@ -103,7 +107,7 @@ const field =
         <textarea name="message" required rows="6" class:list={[field, 'resize-y']}></textarea>
       </label>
       <div class="flex flex-wrap items-center justify-between gap-4">
-        <p id="contact-status" class="font-mono text-xs uppercase tracking-[0.12em] text-muted" role="status" aria-live="polite"></p>
+        <p id="contact-status" class="text-xs uppercase tracking-[0.12em] text-muted" role="status" aria-live="polite"></p>
         <button type="submit" class="btn btn-primary ml-auto disabled:opacity-60">
           {t('contact.send')}
           <Icon name="lucide:send" class="size-4" />
@@ -112,6 +116,10 @@ const field =
     </form>
   </div>
 </Section>
+
+<style>
+  .hdr :global(header) { position: relative; z-index: 1; }
+</style>
 
 <script>
   const form = document.getElementById('contact-form') as HTMLFormElement | null;
@@ -132,7 +140,7 @@ const field =
 
     const button = form.querySelector('button[type="submit"]') as HTMLButtonElement;
     button.disabled = true;
-    status!.className = 'font-mono text-xs uppercase tracking-[0.12em] text-muted';
+    status!.className = 'text-xs uppercase tracking-[0.12em] text-muted';
     status!.textContent = d.sending ?? '';
     data.append('access_key', d.key);
 

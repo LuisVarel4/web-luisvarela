@@ -29,11 +29,11 @@ const p = profiles[lang];
     <div class="mt-8 flex flex-wrap gap-x-20 gap-y-6 lg:mt-14">
       <div class="border-l border-accent pl-3">
         <p class="label">{t('status.role')}</p>
-        <p class="mt-1 font-mono text-xs uppercase tracking-[0.16em] text-accent">{t('hero.eyebrow1')}</p>
+        <p class="mt-1 text-xs uppercase tracking-[0.16em] text-accent">{t('hero.eyebrow1')}</p>
       </div>
       <div class="relative pl-5">
         <Icon name="lucide:plus" class="absolute -top-2 left-0 size-3.5 text-accent" aria-hidden="true" />
-        <p class="font-mono text-xs uppercase leading-relaxed tracking-[0.16em] text-muted">
+        <p class="text-xs uppercase leading-relaxed tracking-[0.16em] text-muted">
           {t('hero.eyebrow2')}<br />{p.location}
         </p>
       </div>
@@ -41,14 +41,14 @@ const p = profiles[lang];
 
     <div class="grid flex-1 items-center gap-12 py-10 lg:grid-cols-[minmax(0,1fr)_17rem] lg:py-12">
       <div>
-        <h1 aria-label={p.name} class="display text-[clamp(5.5rem,30vw,15rem)] leading-[0.8] text-ink">
+        <h1 aria-label={p.name} class="display whitespace-nowrap text-[clamp(3.5rem,21vw,11rem)] leading-[0.86] lg:text-[clamp(9rem,15vw,13rem)] text-ink">
           <span class="block" aria-hidden="true"><Glyphs text={p.firstName} /></span>
           <span class="block" aria-hidden="true"><Glyphs text={p.lastName} /></span>
         </h1>
 
         <span class="mt-8 block h-1 w-8 bg-accent" aria-hidden="true"></span>
 
-        <p class="mt-6 max-w-md font-mono text-[0.8rem] uppercase leading-relaxed tracking-[0.08em] text-muted">
+        <p class="mt-6 max-w-md text-[0.8rem] uppercase leading-relaxed tracking-[0.08em] text-muted">
           {p.pitch}
         </p>
 
@@ -71,12 +71,12 @@ const p = profiles[lang];
       <aside class="panel w-full max-w-sm self-end bg-bg/70 lg:self-center" aria-label={t('status.title')}>
         <div class="border-b border-line p-5">
           <p class="label">{t('status.title')}</p>
-          <p class="mt-3 flex items-center justify-between font-mono text-xs uppercase tracking-[0.14em] text-accent">
-            <span class="flex items-center gap-2"><span class="status-dot"></span>{p.availability}</span>
+          <p class="mt-3 flex items-center justify-between text-xs uppercase tracking-[0.14em] text-accent">
+            <span>{p.availability}</span>
             <Icon name="lucide:plus" class="size-4" aria-hidden="true" />
           </p>
         </div>
-        <dl class="border-b border-line p-5 font-mono text-xs uppercase tracking-[0.1em]">
+        <dl class="p-5 text-xs uppercase tracking-[0.1em]">
           <dt class="label">{t('status.location')}</dt>
           <dd class="mt-3 space-y-1.5 text-ink">
             <span class="flex gap-3"><span class="text-faint">LAT</span> 6.2442° N</span>
@@ -84,10 +84,6 @@ const p = profiles[lang];
             <span class="flex gap-3"><span class="text-faint">CTY</span> {p.location}</span>
           </dd>
         </dl>
-        <div class="p-5">
-          <p class="label">{t('status.focus')}</p>
-          <p class="mt-3 font-mono text-xs uppercase tracking-[0.14em] text-accent">{p.focus}</p>
-        </div>
       </aside>
     </div>
 

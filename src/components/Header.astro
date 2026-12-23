@@ -20,21 +20,21 @@ const switchHref = current ? sectionUrl(otherLang, current) : homeUrl(otherLang)
   id="site-header"
   class="fixed inset-x-0 top-0 z-50 border-b border-transparent transition-colors duration-300 data-[scrolled=true]:border-line data-[scrolled=true]:bg-bg/80 data-[scrolled=true]:backdrop-blur-md"
 >
-  <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:h-20 lg:px-10">
-    <a href={current ? homeUrl(lang) : '#top'} class="group flex items-center gap-4" aria-label="Luis Varela — home">
+  <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:gap-6 sm:px-6 lg:h-20 lg:px-10">
+    <a href={current ? homeUrl(lang) : '#top'} class="group flex items-center gap-2.5 sm:gap-4" aria-label="Luis Varela — home">
       <Logo class="size-9 shrink-0" />
-      <span class="display text-3xl leading-none text-accent">LV</span>
+      <span class="display text-3xl leading-none text-accent max-[359px]:hidden">LV</span>
       <span class="hidden h-6 w-px bg-line-strong sm:block lg:hidden xl:block" aria-hidden="true"></span>
-      <span class="hidden font-mono text-xs uppercase tracking-[0.2em] text-ink sm:block lg:hidden xl:block">
+      <span class="hidden text-xs uppercase tracking-[0.2em] text-ink sm:block lg:hidden xl:block">
         Luis Varela<sup class="text-accent">™</sup>
       </span>
     </a>
 
     <nav class="hidden lg:block" aria-label="Main">
-      <ul class="flex items-center gap-5 xl:gap-7">
+      <ul class="flex items-center gap-4 xl:gap-7">
         {navIds.map((id) => (
           <li>
-            <a href={sectionUrl(lang, id)} data-section={id} aria-current={current === id ? 'page' : undefined} class:list={['nav-link font-mono text-[0.7rem] uppercase tracking-[0.16em] text-muted transition-colors hover:text-ink', current === id && '!text-accent']}>
+            <a href={sectionUrl(lang, id)} data-section={id} aria-current={current === id ? 'page' : undefined} class:list={['nav-link whitespace-nowrap text-[0.7rem] uppercase tracking-[0.08em] xl:tracking-[0.16em] text-muted transition-colors hover:text-ink', current === id && '!text-accent']}>
               {t(`nav.${id}`)}
             </a>
           </li>
@@ -42,12 +42,12 @@ const switchHref = current ? sectionUrl(otherLang, current) : homeUrl(otherLang)
       </ul>
     </nav>
 
-    <div class="flex items-center gap-4">
+    <div class="flex items-center gap-2.5 sm:gap-4">
       <a
         href={switchHref}
         hreflang={otherLang}
         lang={otherLang}
-        class="lang-switch flex items-center gap-1 font-mono text-[0.7rem] uppercase tracking-[0.16em] text-muted transition-colors hover:text-accent"
+        class="lang-switch flex items-center gap-1 text-[0.7rem] uppercase tracking-[0.16em] text-muted transition-colors hover:text-accent"
         aria-label={languages[otherLang]}
       >
         <span class:list={[lang === 'en' && 'text-ink']}>EN</span>
@@ -60,7 +60,7 @@ const switchHref = current ? sectionUrl(otherLang, current) : homeUrl(otherLang)
           href={withBase(cvUrl)}
           download={cvUrl.split('/').pop()}
           type="application/pdf"
-          class="flex items-center gap-1.5 border border-line-strong px-2.5 py-1.5 font-mono text-[0.7rem] uppercase tracking-[0.16em] text-ink transition-colors hover:border-accent hover:text-accent"
+          class="flex items-center gap-1.5 border border-line-strong px-2.5 py-1.5 text-[0.7rem] uppercase tracking-[0.16em] text-ink transition-colors hover:border-accent hover:text-accent"
           aria-label={t('hero.cv')}
         >
           {t('nav.cv')}
@@ -71,7 +71,7 @@ const switchHref = current ? sectionUrl(otherLang, current) : homeUrl(otherLang)
       <button
         id="menu-open"
         type="button"
-        class="flex items-center gap-3 font-mono text-[0.7rem] uppercase tracking-[0.16em] text-ink lg:hidden"
+        class="flex items-center gap-2 text-[0.7rem] uppercase tracking-[0.1em] text-ink sm:gap-3 sm:tracking-[0.16em] lg:hidden"
         aria-controls="mobile-menu"
         aria-expanded="false"
       >
@@ -98,7 +98,7 @@ const switchHref = current ? sectionUrl(otherLang, current) : homeUrl(otherLang)
       <Logo class="size-9" />
       <span class="display text-3xl text-accent">LV</span>
     </span>
-    <button id="menu-close" type="button" class="flex items-center gap-2 font-mono text-[0.7rem] uppercase tracking-[0.16em]">
+    <button id="menu-close" type="button" class="flex items-center gap-2 text-[0.7rem] uppercase tracking-[0.16em]">
       {t('nav.close')} <Icon name="lucide:x" class="size-5" />
     </button>
   </div>
@@ -107,7 +107,7 @@ const switchHref = current ? sectionUrl(otherLang, current) : homeUrl(otherLang)
       {sections.map((id, i) => (
         <li>
           <a href={sectionUrl(lang, id)} class="menu-link group flex items-baseline gap-4 py-1">
-            <span class="font-mono text-xs text-accent">{String(i + 1).padStart(2, '0')}</span>
+            <span class="text-xs text-accent">{String(i + 1).padStart(2, '0')}</span>
             <span class="display text-5xl text-ink transition-colors group-hover:text-accent sm:text-6xl">{t(`nav.${id}`)}</span>
           </a>
         </li>

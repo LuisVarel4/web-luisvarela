@@ -1,5 +1,6 @@
 ---
 // A single section rendered as its own page (/projects, /es/contact, ...), for SEO and deep links.
+import { Icon } from 'astro-icon/components';
 import Base from '../layouts/Base.astro';
 import Header from './Header.astro';
 import About from './About.astro';
@@ -11,11 +12,11 @@ import Education from './Education.astro';
 import Hobbies from './Hobbies.astro';
 import Contact from './Contact.astro';
 import Footer from './Footer.astro';
-import { sections, type Lang, type SectionId } from '../i18n/ui';
+import { homeUrl, useTranslations, type Lang, type SectionId } from '../i18n/ui';
 
 interface Props { lang: Lang; section: SectionId }
 const { lang, section } = Astro.props;
-const index = sections.indexOf(section) + 1;
+const t = useTranslations(lang);
 const components = { about: About, experience: Experience, projects: Projects, stack: Stack, certifications: Certifications, education: Education, hobbies: Hobbies, contact: Contact };
 const Content = components[section];
 ---
@@ -23,7 +24,13 @@ const Content = components[section];
 <Base lang={lang} section={section}>
   <Header lang={lang} current={section} />
   <main class="pt-16 lg:pt-20">
-    <Content lang={lang} index={index} />
+    <div class="mx-auto -mb-10 w-full max-w-7xl px-4 pt-8 sm:px-6 md:-mb-16 lg:px-10">
+      <a href={homeUrl(lang)} class="btn btn-ghost relative z-10">
+        <Icon name="lucide:arrow-left" class="size-4" aria-hidden="true" />
+        {t('nav.home')}
+      </a>
+    </div>
+    <Content lang={lang} />
   </main>
   <Footer lang={lang} />
 </Base>
