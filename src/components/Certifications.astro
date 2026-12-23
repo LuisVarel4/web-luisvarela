@@ -4,6 +4,7 @@ import Section from './ui/Section.astro';
 import SectionHeader from './ui/SectionHeader.astro';
 import { contact } from '../data/shared';
 import { dust, mulberry32 } from '../scripts/ascii';
+import { asteroid } from '../scripts/asteroid';
 import { profiles, useTranslations, type Lang } from '../i18n/ui';
 
 interface Props { lang: Lang }
@@ -21,27 +22,11 @@ const formatDate = (d?: string) =>
       })
     : '';
 
-/** Each certification IS a wide, lumpy asteroid (deterministic, so the build is stable). */
-const rocks = p.certifications.map((_, i) => {
-  const rnd = mulberry32(i * 7919 + 13);
-  const n = 16;
-  const points = Array.from({ length: n }, (_, k) => {
-    const a = (k / n) * Math.PI * 2 + rnd() * 0.12;
-    const f = 0.9 + rnd() * 0.1;
-    return `${(100 + Math.cos(a) * 97 * f).toFixed(1)},${(65 + Math.sin(a) * 61 * f).toFixed(1)}`;
-  }).join(' ');
-  const craters = Array.from({ length: 4 }, (_, k) => {
-    const a = ((k + rnd() * 0.7) / 4) * Math.PI * 2 + 0.4;
-    const d = 0.62 + rnd() * 0.2;
-    return {
-      cx: (100 + Math.cos(a) * 97 * d).toFixed(1),
-      cy: (65 + Math.sin(a) * 61 * d).toFixed(1),
-      rx: (4 + rnd() * 6).toFixed(1),
-      ry: (3 + rnd() * 4).toFixed(1),
-    };
-  });
-  return { points, craters, bob: (rnd() * -6).toFixed(2) };
-});
+/** Each certification IS a low-poly asteroid (deterministic, so the build is stable). */
+const rocks = p.certifications.map((_, i) => ({
+  ...asteroid(i * 7919 + 13),
+  bob: (mulberry32(i + 1)() * -6).toFixed(2),
+}));
 
 /** Two ASCII dust layers behind the carousel. */
 const dustFine = dust(11, 34, 190, '/{}<>|01.:_\\/{}<>|', 0.55);
@@ -84,10 +69,18 @@ const dustBold = dust(29, 18, 64, '/{}<>|01.:_#+', 0.13);
       {p.certifications.map((c, i) => (
         <li class="dust-slide" style={`--bob:${rocks[i].bob}s`}>
           <article class="dust-card">
-            <svg viewBox="0 0 200 130" preserveAspectRatio="none" aria-hidden="true" class="rock">
-              <polygon class="rock-body" points={rocks[i].points} />
-              {rocks[i].craters.map((k) => <ellipse class="rock-crater" cx={k.cx} cy={k.cy} rx={k.rx} ry={k.ry} />)}
-            </svg>
+            <div class="rock" aria-hidden="true">
+              <svg viewBox="0 0 200 130" preserveAspectRatio="none">
+                {rocks[i].shades.map((f) => <path class="rock-facet" style={`--lit:${f.lit}%;--glow:${f.glow}%`} d={f.d} />)}
+                {rocks[i].craters.map((k) => (
+                  <>
+                    <path class="rock-rim" d={k.rim} />
+                    <path class="rock-crater" d={k.bowl} />
+                  </>
+                ))}
+                <path class="rock-outline" d={rocks[i].outline} />
+              </svg>
+            </div>
             <div class="dust-content">
               <div class="flex items-center justify-center gap-3">
                 <Icon name={c.icon} class="rock-icon" aria-hidden="true" />
