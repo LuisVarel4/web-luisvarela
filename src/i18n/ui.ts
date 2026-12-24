@@ -99,6 +99,13 @@ const strings = {
       "Get in touch with Luis Varela, software engineer in Medellín, Colombia, for projects and collaborations.",
     'footer.rights': 'All rights reserved',
     'footer.top': 'Back to top',
+    'footer.cookies': 'Cookies',
+    'consent.title': 'Permission to transmit?',
+    'consent.text':
+      'I’d like to use Google Analytics cookies to see how people use this site. They load only if you accept, and you can change your mind under “Cookies” in the footer.',
+    'consent.more': 'How Google uses this data',
+    'consent.accept': 'Accept',
+    'consent.decline': 'Decline',
   },
   es: {
     'meta.title': 'Luis Varela · Ingeniero de Software',
@@ -179,6 +186,13 @@ const strings = {
       "Contacta a Luis Varela, ingeniero de software en Medellín, Colombia, para proyectos y colaboraciones.",
     'footer.rights': 'Todos los derechos reservados',
     'footer.top': 'Volver arriba',
+    'footer.cookies': 'Cookies',
+    'consent.title': '¿Permiso para transmitir?',
+    'consent.text':
+      'Me gustaría usar cookies de Google Analytics para ver cómo se usa este sitio. Solo se cargan si aceptas, y puedes cambiar de opinión en “Cookies”, al pie de la página.',
+    'consent.more': 'Cómo usa Google estos datos',
+    'consent.accept': 'Aceptar',
+    'consent.decline': 'Rechazar',
   },
 } as const;
 

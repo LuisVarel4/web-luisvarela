@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import ConsentBanner from '../components/ConsentBanner.astro';
 import { contact } from '../data/shared';
 import { defaultLang, homeUrl, languages, profiles, sectionUrl, useTranslations, type Lang, type SectionId } from '../i18n/ui';
 
@@ -59,22 +60,14 @@ const jsonLd = {
 
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     <script is:inline>document.documentElement.classList.remove('no-js');</script>
-    {/* Google Analytics (G-4C3PLSPMX1). The GTM container already configures that ID, so adding a gtag config call would double-count. */}
-    {import.meta.env.PROD && (
-      <Fragment>
-        <script is:inline async src="https://www.googletagmanager.com/gtm.js?id=GTM-KLQF3LWG"></script>
-        <script is:inline>
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-        </script>
-      </Fragment>
-    )}
   </head>
   <body class="min-h-dvh">
+    {/* Hidden pages don't ask: the banner would cover their subtitles */}
+    {!hidden && <ConsentBanner lang={lang} />}
     <slot />
     <script>
       import '../scripts/reveal';
+      import '../scripts/consent';
     </script>
   </body>
 </html>
