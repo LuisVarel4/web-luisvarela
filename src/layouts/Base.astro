@@ -59,6 +59,17 @@ const jsonLd = {
 
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     <script is:inline>document.documentElement.classList.remove('no-js');</script>
+    {/* Google Analytics (G-4C3PLSPMX1). The GTM container already configures that ID, so adding a gtag config call would double-count. */}
+    {import.meta.env.PROD && (
+      <Fragment>
+        <script is:inline async src="https://www.googletagmanager.com/gtm.js?id=GTM-KLQF3LWG"></script>
+        <script is:inline>
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+        </script>
+      </Fragment>
+    )}
   </head>
   <body class="min-h-dvh">
     <slot />
