@@ -34,14 +34,16 @@ const p = profiles[lang];
       <div class="relative pl-5">
         <Icon name="lucide:plus" class="absolute -top-2 left-0 size-3.5 text-accent" aria-hidden="true" />
         <p class="text-xs uppercase leading-relaxed tracking-[0.16em] text-muted">
-          {t('hero.eyebrow2')}<br />{p.location}
+          {t('hero.eyebrow2')}<br />{p.location} · {t('hero.remote')}
         </p>
       </div>
     </div>
 
     <div class="grid flex-1 items-center gap-12 py-10 lg:grid-cols-[minmax(0,1fr)_17rem] lg:py-12">
       <div>
-        <h1 aria-label={p.name} class="display whitespace-nowrap text-[clamp(3.5rem,21vw,11rem)] leading-[0.86] lg:text-[clamp(9rem,15vw,13rem)] text-ink">
+        <h1 class="display whitespace-nowrap text-[clamp(3.5rem,21vw,11rem)] leading-[0.86] lg:text-[clamp(9rem,15vw,13rem)] text-ink">
+          {/* Real text for search engines and screen readers: Glyphs draws the A as a flipped V */}
+          <span class="sr-only">{p.name}, {p.role}, {p.location}</span>
           <span class="block" aria-hidden="true"><Glyphs text={p.firstName} /></span>
           <span class="block" aria-hidden="true"><Glyphs text={p.lastName} /></span>
         </h1>

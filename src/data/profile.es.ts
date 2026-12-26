@@ -12,7 +12,7 @@ export const profile: Profile = {
     'Construyo productos móviles y web de punta a punta: desde contratos de API y modelos de datos hasta clientes en Flutter, Vue y React en producción.',
   availability: 'Abierto a oportunidades',
   about: [
-    'Soy ingeniero de software en Medellín, Colombia, con más de 3 años de experiencia técnica, y estudiante de último semestre de Ingeniería de Sistemas e Informática en la Universidad Nacional de Colombia.',
+    'Soy ingeniero de software en Medellín, Colombia, disponible para trabajar en remoto con cualquier país, con más de 3 años de experiencia técnica, y estudiante de último semestre de Ingeniería de Sistemas e Informática en la Universidad Nacional de Colombia.',
     'Entrego funcionalidades desde los requerimientos hasta el soporte en producción, con arquitectura limpia, diseño de APIs y bases de datos, y flujos asíncronos orientados a eventos en clientes web y móviles. Participo en la planeación y el refinamiento de requerimientos para convertir problemas de negocio en soluciones técnicas.',
     'En infraestructura trabajo con Linux, Docker, Kubernetes, CI/CD, AWS y observabilidad con Prometheus y Grafana, respaldado por certificaciones de Fortinet y AWS Academy en ciberseguridad y seguridad en la nube.',
   ],
@@ -85,6 +85,7 @@ export const profile: Profile = {
   ],
   projects: [
     {
+      id: 'sigap',
       title: 'SIGAP',
       kind: 'Aplicación web · PWA',
       description:
@@ -96,20 +97,22 @@ export const profile: Profile = {
       images: sigapImages('es'),
     },
     {
+      id: 'pounce',
       title: 'Pounce',
       kind: 'App móvil · PWA',
       description:
-        'Medidor de salto vertical que funciona por completo en el navegador. Grabas un salto o importas un clip en cámara lenta, marcas el despegue y el aterrizaje cuadro a cuadro, y Pounce calcula la altura a partir del tiempo de vuelo, con cerca de ±1 cm a 240 fps. Funciona sin conexión, sin cuenta ni backend: el historial, los rangos animales, los récords y las estadísticas se quedan en el dispositivo, con exportación a JSON/CSV. El análisis automático con detección de pose en el dispositivo está en desarrollo.',
+        'Medidor de salto vertical que funciona por completo en el navegador. Grabas un salto o importas un clip en cámara lenta, marcas el despegue y el aterrizaje cuadro a cuadro, y Pounce calcula la altura a partir del tiempo de vuelo, con cerca de ±1 cm a 240 fps. Funciona sin conexión, sin cuenta ni backend: el historial, los rangos animales, los récords y las estadísticas se quedan en el dispositivo, con exportación a JSON/CSV. También puede encontrar el despegue y el aterrizaje por ti con detección de pose en el dispositivo.',
       tech: ['Astro', 'Svelte', 'TypeScript', 'Tailwind CSS', 'PWA', 'Dexie / IndexedDB', 'MediaPipe', 'Vitest', 'Cloudflare Pages'],
       live: 'https://pounce.luisvarela.dev/',
       icon: 'lucide:paw-print',
       images: pounceImages('es'),
     },
     {
+      id: 'hydrodrag',
       title: 'Hydrodrag',
       kind: 'App de escritorio · Simulación',
       description:
-        'Visualizador de resistencia al nado y analizador de brazada para Windows, Linux y macOS. Modela al nadador con 15 segmentos corporales y estima en tiempo real la resistencia de forma, de ola y de fricción, con mapas de calor y flechas de fuerza. Entrenadores y atletas pueden comparar posiciones, reproducir y editar ciclos completos de nado y ver de dónde viene la resistencia sin una simulación CFD completa.',
+        'Visualizador de resistencia al nado y analizador de brazada para Windows, Linux y macOS. Modela al nadador con 16 segmentos corporales y estima en tiempo real la resistencia de forma, de ola y de fricción, con mapas de calor y flechas de fuerza. Entrenadores y atletas pueden comparar posiciones, reproducir y editar ciclos completos de nado y ver de dónde viene la resistencia sin una simulación CFD completa.',
       tech: ['Rust', 'Bevy', 'egui', 'Astro', 'TypeScript', 'GitHub Actions', 'Cloudflare Pages'],
       repo: 'https://github.com/LuisVarel4/Hydrodrag',
       live: 'https://hydrodrag.luisvarela.dev/',

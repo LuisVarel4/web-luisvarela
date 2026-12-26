@@ -1,11 +1,16 @@
 ---
+import { homeUrl } from '../../i18n/ui';
+
 interface Props {
   title: string;
 }
 const { title } = Astro.props;
+// The home page's h1 is the name in the hero. On a section's own page this title is the h1.
+const path = Astro.url.pathname.replace(/\/?$/, '/');
+const Heading = path === homeUrl('en') || path === homeUrl('es') ? 'h2' : 'h1';
 ---
 
 <header class="reveal mb-12 grid gap-6 md:mb-16 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
-  <h2 class="display text-[clamp(2.25rem,5.5vw,4.5rem)] text-ink">{title}</h2>
+  <Heading class="display text-[clamp(2.25rem,5.5vw,4.5rem)] text-ink">{title}</Heading>
   <span class="hidden h-1 w-10 bg-accent md:block" aria-hidden="true"></span>
 </header>

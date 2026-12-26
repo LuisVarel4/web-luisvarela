@@ -2,7 +2,7 @@
 /**
  * Renders a word in uppercase, drawing every "A" as an upside-down "V" (Λ),
  * like the "GRΛVITY" lettering in the design references. Decorative only:
- * give the parent an aria-label with the real text.
+ * hide it with aria-hidden and put the real text next to it in an sr-only element.
  */
 interface Props {
   text: string;

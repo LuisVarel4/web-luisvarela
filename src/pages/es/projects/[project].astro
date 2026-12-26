@@ -1,0 +1,9 @@
+---
+import ProjectPage from '../../../components/ProjectPage.astro';
+import { projectIds } from '../../../data/types';
+
+export const getStaticPaths = () => projectIds.map((project) => ({ params: { project }, props: { project } }));
+const { project } = Astro.props;
+---
+
+<ProjectPage lang="es" project={project} />

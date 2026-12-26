@@ -1,11 +1,15 @@
 import { profile as en } from '../data/profile.en';
 import { profile as es } from '../data/profile.es';
+import { projectDetails as detailsEn } from '../data/projects.en';
+import { projectDetails as detailsEs } from '../data/projects.es';
+import type { ProjectId } from '../data/types';
 
 export const languages = { en: 'English', es: 'Español' } as const;
 export type Lang = keyof typeof languages;
 export const defaultLang: Lang = 'en';
 
 export const profiles = { en, es };
+export const projectDetails = { en: detailsEn, es: detailsEs };
 
 export const sections = [
   'about',
@@ -21,9 +25,10 @@ export type SectionId = (typeof sections)[number];
 
 const strings = {
   en: {
-    'meta.title': 'Luis Varela · Software Engineer',
+    'meta.title':
+      'Luis Varela · Software Engineer in Medellín · Full-Stack, Mobile, DevOps',
     'meta.description':
-      'Luis Varela, software engineer in Medellín, Colombia. Full-stack and mobile development with Flutter, Vue and React, DevOps and cybersecurity.',
+      'Luis Varela, software engineer in Medellín, Colombia, available remotely worldwide. Full-stack web, Flutter and React mobile apps, DevOps and AWS.',
     'nav.about': 'About',
     'nav.experience': 'Experience',
     'nav.projects': 'Projects',
@@ -37,6 +42,7 @@ const strings = {
     'nav.home': 'Back to home',
     'hero.eyebrow1': 'Software engineer',
     'hero.eyebrow2': 'Full-stack · Mobile · DevOps',
+    'hero.remote': 'Remote worldwide',
     'hero.cta': 'Get in touch',
     'hero.cv': 'Download CV',
     'hero.work': 'See my work',
@@ -59,6 +65,18 @@ const strings = {
     'projects.prev': 'Previous screenshot',
     'projects.next': 'Next screenshot',
     'projects.close': 'Close',
+    'projects.more': 'More details',
+    'project.back': 'All projects',
+    'project.open': 'Open the app',
+    'project.site': 'Website and downloads',
+    'project.facts': 'At a glance',
+    'project.overview': 'Overview',
+    'project.features': 'What it does',
+    'project.how': 'How it works',
+    'project.decisions': 'Engineering decisions',
+    'project.stack': 'Built with',
+    'project.limits': 'Limits and next steps',
+    'project.others': 'Other projects',
     'stack.title': 'Tools of the trade',
     'certs.title': 'Credentials',
     'certs.verify': 'Verify',
@@ -81,22 +99,30 @@ const strings = {
     'contact.direct': 'Or reach me directly',
     'contact.cv': 'Download my CV',
     'contact.cvOther': 'Spanish version',
+    'title.about': 'About Luis Varela · Software Engineer in Medellín, Colombia',
+    'title.experience': 'Full-Stack & Mobile Engineering Experience · Luis Varela',
+    'title.projects': 'Web, Mobile & Desktop Software Projects · Luis Varela',
+    'title.stack': 'Tech Stack: Flutter, React, Vue, Docker, AWS · Luis Varela',
+    'title.certifications': 'AWS, Fortinet & Anthropic Certifications · Luis Varela',
+    'title.education': 'Education in Systems Engineering · Luis Varela',
+    'title.hobbies': 'Swimming, Chess & Competitive Programming · Luis Varela',
+    'title.contact': 'Contact a Remote Software Engineer in Medellín · Luis Varela',
     'desc.about':
-      "About Luis Varela: software engineer from Medellín, Colombia, focused on full-stack and mobile development, DevOps and cybersecurity.",
+      'About Luis Varela, a software engineer in Medellín, Colombia, who works remotely on full-stack web, mobile apps, DevOps and cybersecurity.',
     'desc.experience':
-      "Professional experience of Luis Varela as a software engineer: roles, responsibilities, achievements and technologies used.",
+      'Work experience of Luis Varela: full-stack web and mobile development with Flutter, Vue and React, from technical design to production support.',
     'desc.projects':
-      "Software projects by Luis Varela: full-stack, mobile and DevOps work, with the technologies behind each one.",
+      'Live projects by Luis Varela: SIGAP, a cafeteria PWA with QR tickets; Pounce, a vertical jump meter; and Hydrodrag, a swimming drag simulator in Rust.',
     'desc.stack':
-      "Technologies and tools Luis Varela works with: Flutter, Vue, React, backend, DevOps and cybersecurity.",
+      'What Luis Varela builds with: Flutter, React, Vue and TypeScript, Node.js, Laravel and Django, PostgreSQL, Docker, Kubernetes, AWS and GitHub Actions.',
     'desc.certifications':
-      "Certifications and courses completed by Luis Varela in software engineering, cloud, DevOps and security.",
+      'Certifications of Luis Varela, software engineer: AWS Academy cloud security, Fortinet cybersecurity and Anthropic AI courses.',
     'desc.education':
-      "Education and academic background of Luis Varela, software engineer.",
+      'Education of Luis Varela: Systems and Informatics Engineering at Universidad Nacional de Colombia in Medellín, plus data science and web development.',
     'desc.hobbies':
       "Beyond code: Luis Varela swims, plays water polo and chess, and competes in programming contests.",
     'desc.contact':
-      "Get in touch with Luis Varela, software engineer in Medellín, Colombia, for projects and collaborations.",
+      'Hire or contact Luis Varela, software engineer in Medellín, Colombia, for remote full-stack, mobile and DevOps roles and projects worldwide.',
     'footer.rights': 'All rights reserved',
     'footer.top': 'Back to top',
     'footer.cookies': 'Cookies',
@@ -108,9 +134,10 @@ const strings = {
     'consent.decline': 'Decline',
   },
   es: {
-    'meta.title': 'Luis Varela · Ingeniero de Software',
+    'meta.title':
+      'Luis Varela · Ingeniero de Software en Medellín · Full-Stack, Móvil, DevOps',
     'meta.description':
-      'Luis Varela, ingeniero de software en Medellín, Colombia. Desarrollo full-stack y móvil con Flutter, Vue y React, DevOps y ciberseguridad.',
+      'Luis Varela, ingeniero de software en Medellín, Colombia, disponible en remoto para todo el mundo. Web full-stack, apps móviles con Flutter y React, DevOps y AWS.',
     'nav.about': 'Sobre mí',
     'nav.experience': 'Experiencia',
     'nav.projects': 'Proyectos',
@@ -124,6 +151,7 @@ const strings = {
     'nav.home': 'Volver al inicio',
     'hero.eyebrow1': 'Ingeniero de software',
     'hero.eyebrow2': 'Full-stack · Móvil · DevOps',
+    'hero.remote': 'Remoto global',
     'hero.cta': 'Contáctame',
     'hero.cv': 'Descargar CV',
     'hero.work': 'Ver mi trabajo',
@@ -146,6 +174,18 @@ const strings = {
     'projects.prev': 'Captura anterior',
     'projects.next': 'Captura siguiente',
     'projects.close': 'Cerrar',
+    'projects.more': 'Más detalles',
+    'project.back': 'Todos los proyectos',
+    'project.open': 'Abrir la app',
+    'project.site': 'Sitio web y descargas',
+    'project.facts': 'En resumen',
+    'project.overview': 'Descripción',
+    'project.features': 'Qué hace',
+    'project.how': 'Cómo funciona',
+    'project.decisions': 'Decisiones de ingeniería',
+    'project.stack': 'Hecho con',
+    'project.limits': 'Límites y próximos pasos',
+    'project.others': 'Otros proyectos',
     'stack.title': 'Herramientas',
     'certs.title': 'Credenciales',
     'certs.verify': 'Verificar',
@@ -168,22 +208,30 @@ const strings = {
     'contact.direct': 'O escríbeme directamente',
     'contact.cv': 'Descarga mi CV',
     'contact.cvOther': 'Versión en inglés',
+    'title.about': 'Sobre Luis Varela · Ingeniero de Software en Medellín',
+    'title.experience': 'Experiencia en Desarrollo Full-Stack y Móvil · Luis Varela',
+    'title.projects': 'Proyectos de Software Web, Móvil y Escritorio · Luis Varela',
+    'title.stack': 'Tecnologías: Flutter, React, Vue, Docker, AWS · Luis Varela',
+    'title.certifications': 'Certificaciones de AWS, Fortinet y Anthropic · Luis Varela',
+    'title.education': 'Formación en Ingeniería de Sistemas · Luis Varela',
+    'title.hobbies': 'Natación, Ajedrez y Programación Competitiva · Luis Varela',
+    'title.contact': 'Contacta a un Ingeniero de Software en Medellín · Luis Varela',
     'desc.about':
-      "Sobre Luis Varela: ingeniero de software de Medellín, Colombia, enfocado en desarrollo full-stack y móvil, DevOps y ciberseguridad.",
+      'Sobre Luis Varela, ingeniero de software en Medellín, Colombia, que trabaja en remoto en web full-stack, apps móviles, DevOps y ciberseguridad.',
     'desc.experience':
-      "Experiencia profesional de Luis Varela como ingeniero de software: cargos, responsabilidades, logros y tecnologías.",
+      'Experiencia de Luis Varela: desarrollo web full-stack y móvil con Flutter, Vue y React, desde el diseño técnico hasta el soporte en producción.',
     'desc.projects':
-      "Proyectos de software de Luis Varela: desarrollo full-stack, móvil y DevOps, con las tecnologías de cada uno.",
+      'Proyectos en línea de Luis Varela: SIGAP, una PWA de almuerzos con tickets QR; Pounce, un medidor de salto; e Hydrodrag, un simulador de nado en Rust.',
     'desc.stack':
-      "Tecnologías y herramientas con las que trabaja Luis Varela: Flutter, Vue, React, backend, DevOps y ciberseguridad.",
+      'Con qué trabaja Luis Varela: Flutter, React, Vue y TypeScript, Node.js, Laravel y Django, PostgreSQL, Docker, Kubernetes, AWS y GitHub Actions.',
     'desc.certifications':
-      "Certificaciones y cursos de Luis Varela en ingeniería de software, nube, DevOps y seguridad.",
+      'Certificaciones de Luis Varela, ingeniero de software: seguridad en la nube de AWS Academy, ciberseguridad de Fortinet y cursos de IA de Anthropic.',
     'desc.education':
-      "Educación y formación académica de Luis Varela, ingeniero de software.",
+      'Formación de Luis Varela: Ingeniería de Sistemas e Informática en la Universidad Nacional de Colombia, sede Medellín, ciencia de datos y desarrollo web.',
     'desc.hobbies':
       "Más allá del código: Luis Varela nada, juega waterpolo y ajedrez, y compite en programación.",
     'desc.contact':
-      "Contacta a Luis Varela, ingeniero de software en Medellín, Colombia, para proyectos y colaboraciones.",
+      'Contacta a Luis Varela, ingeniero de software en Medellín, Colombia, para roles y proyectos remotos full-stack, móviles y DevOps en todo el mundo.',
     'footer.rights': 'Todos los derechos reservados',
     'footer.top': 'Volver arriba',
     'footer.cookies': 'Cookies',
@@ -213,12 +261,18 @@ export function homeUrl(lang: Lang): string {
   return lang === defaultLang ? withBase('/') : withBase(`/${lang}/`);
 }
 
-/** URL of a section's own page (e.g. /projects, /es/projects), respecting Astro's base path. */
+/** URL of a section's own page (e.g. /projects/, /es/projects/), respecting Astro's base path.
+ *  Keep the trailing slash: Cloudflare Pages redirects to it, and a canonical URL must not redirect. */
 export function sectionUrl(lang: Lang, id: SectionId): string {
-  return lang === defaultLang ? withBase(`/${id}`) : withBase(`/${lang}/${id}`);
+  return lang === defaultLang ? withBase(`/${id}/`) : withBase(`/${lang}/${id}/`);
+}
+
+/** URL of a project's own page (e.g. /projects/sigap/). */
+export function projectUrl(lang: Lang, id: ProjectId): string {
+  return `${sectionUrl(lang, 'projects')}${id}/`;
 }
 
 /** URL of a hidden page (see src/data/hidden.ts). */
 export function hiddenUrl(lang: Lang, id: string): string {
-  return lang === defaultLang ? withBase(`/${id}`) : withBase(`/${lang}/${id}`);
+  return lang === defaultLang ? withBase(`/${id}/`) : withBase(`/${lang}/${id}/`);
 }

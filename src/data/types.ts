@@ -20,7 +20,12 @@ export interface Experience {
   current?: boolean;
 }
 
+/** Projects with their own page (/projects/<id>/). Texts live in projects.en.ts and projects.es.ts. */
+export const projectIds = ['sigap', 'pounce', 'hydrodrag'] as const;
+export type ProjectId = (typeof projectIds)[number];
+
 export interface Project {
+  id: ProjectId;
   title: string;
   kind: string;
   description: string;
@@ -42,6 +47,39 @@ export interface ProjectImage {
   height: number;
   /** "mobile" shots are tall phone mockups and are shown narrower. */
   device: 'web' | 'mobile';
+}
+
+/** A box in a diagram */
+export interface DiagramNode {
+  title: string;
+  text: string;
+  icon?: IconName;
+}
+
+export type Diagram = { title: string; text?: string } & (
+  /** Numbered steps joined by arrows; `outcomes` are the possible results of the last one. */
+  | { type: 'steps'; steps: DiagramNode[]; outcomes?: { title: string; text: string; ok: boolean }[] }
+  /** Stacked layers; `link` names what goes from a layer to the next one. */
+  | { type: 'layers'; layers: { label: string; nodes: DiagramNode[]; link?: string }[] }
+  /** Pounce: the jump arc and what one frame of error costs at each frame rate */
+  | { type: 'jump'; labels: Record<'takeoff' | 'landing' | 'height' | 'airTime' | 'fps' | 'frames' | 'error' | 'example', string> }
+  /** Hydrodrag: drag of the same swimmer in different poses */
+  | { type: 'drag'; labels: Record<'form' | 'friction' | 'wave' | 'pose' | 'total' | 'table' | 'axis', string>; poses: string[] }
+);
+
+/** Everything on a project's own page that is not already on its card. */
+export interface ProjectDetail {
+  /** <title> and meta description */
+  metaTitle: string;
+  metaDescription: string;
+  tagline: string;
+  facts: { label: string; value: string }[];
+  overview: string[];
+  features: DiagramNode[];
+  diagrams: Diagram[];
+  decisions: { title: string; text: string }[];
+  /** What it doesn't do yet, or can't do */
+  limits: string[];
 }
 
 export interface TechGroup {

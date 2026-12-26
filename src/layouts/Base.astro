@@ -1,35 +1,89 @@
 ---
 import '../styles/global.css';
 import ConsentBanner from '../components/ConsentBanner.astro';
-import { contact } from '../data/shared';
-import { defaultLang, homeUrl, languages, profiles, sectionUrl, useTranslations, type Lang, type SectionId } from '../i18n/ui';
+import { contact, hobbyLinks } from '../data/shared';
+import type { ProjectId } from '../data/types';
+import { defaultLang, homeUrl, languages, profiles, projectDetails, projectUrl, sectionUrl, useTranslations, withBase, type Lang, type SectionId } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
   /** Set on a section's own page; omitted on the home page. */
   section?: SectionId;
+  /** Set on a project's own page. */
+  project?: ProjectId;
   /** Set on pages that search engines should not list. */
   hidden?: { title: string; description: string; url: (lang: Lang) => string };
 }
-const { lang, section, hidden } = Astro.props;
+const { lang, section, project, hidden } = Astro.props;
 const t = useTranslations(lang);
 const profile = profiles[lang];
-const urlFor = (l: Lang) => (hidden ? hidden.url(l) : section ? sectionUrl(l, section) : homeUrl(l));
+const urlFor = (l: Lang) => (hidden ? hidden.url(l) : project ? projectUrl(l, project) : section ? sectionUrl(l, section) : homeUrl(l));
 const canonical = new URL(urlFor(lang), Astro.site);
-const pageTitle = hidden ? `${hidden.title} · Luis Varela` : section ? `${t(`nav.${section}`)} · Luis Varela` : t('meta.title');
-const pageDesc = hidden ? hidden.description : section ? t(`desc.${section}`) : t('meta.description');
+const detail = project && projectDetails[lang][project];
+const pageTitle = hidden ? `${hidden.title} · Luis Varela` : detail ? detail.metaTitle : section ? t(`title.${section}`) : t('meta.title');
+const pageDesc = hidden ? hidden.description : detail ? detail.metaDescription : section ? t(`desc.${section}`) : t('meta.description');
 const ogImage = new URL(`${import.meta.env.BASE_URL.replace(/\/$/, '')}/og-image.png`, Astro.site);
 
+// Structured data. The @id values are the same on every page, so Google reads them as one person and one site.
+const siteUrl = new URL(homeUrl(defaultLang), Astro.site).href;
+const personId = `${siteUrl}#person`;
+const websiteId = `${siteUrl}#website`;
+const employer = profile.experience.find((job) => job.current)?.company;
+const card = project && profile.projects.find((x) => x.id === project);
+const projectNodes = card
+  ? [
+      {
+        '@type': 'CreativeWork',
+        '@id': `${canonical.href}#project`,
+        name: card.title,
+        description: card.description,
+        url: card.live,
+        image: card.images?.[0] && new URL(withBase(card.images[0].src), Astro.site).href,
+        author: { '@id': personId },
+        keywords: card.tech.join(', '),
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { name: profile.name, url: homeUrl(lang) },
+          { name: t('nav.projects'), url: sectionUrl(lang, 'projects') },
+          { name: card.title, url: projectUrl(lang, card.id) },
+        ].map(({ name, url }, i) => ({ '@type': 'ListItem', position: i + 1, name, item: new URL(url, Astro.site).href })),
+      },
+    ]
+  : [];
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: profile.name,
-  jobTitle: profile.role,
-  url: canonical.href,
-  email: `mailto:${contact.email}`,
-  address: { '@type': 'PostalAddress', addressLocality: 'Medellín', addressCountry: 'CO' },
-  sameAs: [contact.linkedin, contact.github].filter(Boolean),
-  knowsAbout: profile.tech.flatMap((g) => g.items.map((i) => i.name)),
+  '@graph': [
+    { '@type': 'WebSite', '@id': websiteId, url: siteUrl, name: profile.name, inLanguage: Object.keys(languages), publisher: { '@id': personId } },
+    {
+      '@type': section || project ? 'WebPage' : 'ProfilePage',
+      '@id': canonical.href,
+      url: canonical.href,
+      name: pageTitle,
+      description: pageDesc,
+      inLanguage: lang,
+      isPartOf: { '@id': websiteId },
+      ...(project
+        ? { mainEntity: { '@id': `${canonical.href}#project` } }
+        : { [section ? 'about' : 'mainEntity']: { '@id': personId } }),
+    },
+    {
+      '@type': 'Person',
+      '@id': personId,
+      name: profile.name,
+      jobTitle: profile.role,
+      description: t('meta.description'),
+      url: siteUrl,
+      email: `mailto:${contact.email}`,
+      address: { '@type': 'PostalAddress', addressLocality: 'Medellín', addressCountry: 'CO' },
+      worksFor: employer && { '@type': 'Organization', name: employer },
+      affiliation: { '@type': 'CollegeOrUniversity', name: 'Universidad Nacional de Colombia' },
+      sameAs: [contact.linkedin, contact.github, hobbyLinks.codeforces].filter(Boolean),
+      knowsAbout: ['Full-stack development', 'Mobile development', 'DevOps', ...profile.tech.flatMap((g) => g.items.map((i) => i.name))],
+    },
+    ...projectNodes,
+  ],
 };
 ---
 
@@ -50,7 +104,7 @@ const jsonLd = {
     <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/favicon.svg`} />
     <link rel="sitemap" href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/sitemap-index.xml`} />
 
-    <meta property="og:type" content="profile" />
+    <meta property="og:type" content={project ? 'article' : 'profile'} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={pageDesc} />
     <meta property="og:url" content={canonical} />
@@ -58,7 +112,7 @@ const jsonLd = {
     <meta property="og:locale" content={lang === 'es' ? 'es_CO' : 'en_US'} />
     <meta name="twitter:card" content="summary_large_image" />
 
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    {!hidden && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     <script is:inline>document.documentElement.classList.remove('no-js');</script>
   </head>
   <body class="min-h-dvh">

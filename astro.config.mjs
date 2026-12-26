@@ -4,8 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 import icon from 'astro-icon';
 
-// TODO: replace with your real domain once it is connected.
-const SITE_URL = process.env.SITE_URL || 'https://luisvarela.dev';
+const SITE_URL = process.env.SITE_URL || 'https://web.luisvarela.dev';
 
 export default defineConfig({
   site: SITE_URL,
@@ -21,7 +20,7 @@ export default defineConfig({
     icon(),
     sitemap({
       filter: (page) => !/\/(lonely|amaze|stay)\/?$/.test(page), // hidden pages
-      i18n: { defaultLocale: 'en', locales: { en: 'en-US', es: 'es-CO' } },
+      i18n: { defaultLocale: 'en', locales: { en: 'en', es: 'es' } },
     }),
   ],
   vite: { plugins: [tailwindcss()] },

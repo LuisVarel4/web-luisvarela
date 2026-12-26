@@ -1,0 +1,97 @@
+---
+// Screenshot gallery used by the project cards and the project pages. Without JS the rail links open each image file.
+// The page also needs one <Lightbox />, which holds the script.
+import { dust } from '../../scripts/ascii';
+import type { ProjectImage } from '../../data/types';
+import { useTranslations, withBase, type Lang } from '../../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  images: ProjectImage[];
+  /** Small text in the top left corner */
+  label?: string;
+  /** Load the first image right away (use it for galleries near the top) */
+  eager?: boolean;
+  class?: string;
+  /** Height of the main image */
+  stageClass: string;
+}
+const { lang, images, label, eager = false, class: className, stageClass } = Astro.props;
+const t = useTranslations(lang);
+
+/** /projects/sigap/web1.webp -> /projects/sigap/thumbs/web1.webp (see public/projects/<name>/thumbs) */
+const thumbOf = (src: string) => withBase(src.replace(/\/([^/]+)$/, '/thumbs/$1'));
+
+/** ASCII backdrop, the same for every card so it compresses to almost nothing after the first. */
+const dustFine = dust(47, 42, 165, '/{}<>|01.:_\\/{}<>|', 0.55);
+const dustBold = dust(83, 24, 60, '/{}<>|01.:_#+', 0.13);
+---
+
+<div
+  data-gallery
+  class:list={['relative flex flex-col isolate overflow-hidden border-line bg-surface-2', className]}
+>
+  <div class="dust-bg [mask-image:none]" aria-hidden="true">
+    <pre class="dust-layer dust-fine" set:html={dustFine} />
+    <pre class="dust-layer dust-bold" set:html={dustBold} />
+  </div>
+  <div
+    class="absolute left-1/2 top-1/2 size-72 -translate-1/2 rounded-full opacity-25 blur-3xl transition-opacity duration-500 group-hover:opacity-50"
+    style="background: radial-gradient(circle, var(--color-accent), transparent 70%)"
+    aria-hidden="true"
+  ></div>
+  <a
+    href={withBase(images[0].src)}
+    target="_blank"
+    rel="noopener"
+    data-stage
+    aria-label={t('projects.enlarge')}
+    class:list={['relative block cursor-zoom-in', stageClass]}
+  >
+    {images.map((img, k) => (
+      <img
+        src={withBase(img.src)}
+        alt={img.alt}
+        width={img.width}
+        height={img.height}
+        loading={eager && k === 0 ? 'eager' : 'lazy'}
+        decoding="async"
+        hidden={k !== 0}
+        data-shot={k}
+        class:list={[
+          'absolute inset-x-6 bottom-5 top-11 m-auto h-auto max-h-[calc(100%-4rem)] w-auto max-w-[calc(100%-3rem)]',
+          img.device === 'web' && 'rounded-sm shadow-2xl shadow-black/60 ring-1 ring-line-strong',
+        ]}
+      />
+    ))}
+  </a>
+  {label && <span class="label pointer-events-none absolute left-4 top-4">{label}</span>}
+  <ul
+    data-rail
+    class="relative flex gap-2 overflow-x-auto border-t border-line bg-bg/40 px-4 py-3 [scrollbar-width:thin]"
+    aria-label={t('projects.shots')}
+  >
+    {images.map((img, k) => (
+      <li class="shrink-0">
+        <a
+          href={withBase(img.src)}
+          target="_blank"
+          rel="noopener"
+          data-thumb={k}
+          aria-current={k === 0 ? 'true' : undefined}
+          class="block border border-line opacity-55 transition hover:opacity-100 aria-[current=true]:border-accent aria-[current=true]:opacity-100"
+        >
+          <img
+            src={thumbOf(img.src)}
+            alt={img.alt}
+            width={Math.round((img.width * 48) / img.height)}
+            height="48"
+            loading="lazy"
+            decoding="async"
+            class="block h-12 w-auto"
+          />
+        </a>
+      </li>
+    ))}
+  </ul>
+</div>

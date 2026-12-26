@@ -35,13 +35,17 @@
   --color-on-accent: #0a0a0b;   /* text on top of accent */
   --color-ok: #4ade80;          /* contact form success message */
 
+  /* Chart series after the accent (checked for color blindness on --color-surface) */
+  --color-chart-2: #3987e5;
+  --color-chart-3: #c98500;
+
   /* Fonts */
   --font-display: "Katagami Sans Variable", system-ui, sans-serif;
   --font-sans: "Katagami Sans Variable", system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace; /* ASCII art only: it needs fixed-width glyphs */
 }
 
-/* Hidden pages (/lonely, /amaze and /stay). `static` keeps them in the CSS: their canvas reads them from JS. */
+/* Hidden pages (/lonely, /amaze and /stay) and the 404 page. `static` keeps them in the CSS: their canvas reads them from JS. */
 @theme static {
   --color-holo-night: #0b0618;  /* sky, shadows */
   --color-holo-haze: #7d1f74;   /* smog, horizon glow */
@@ -62,6 +66,17 @@
   --color-garg-teal: #2fa7ad;    /* nebula, blue side */
   --color-garg-sea: #2c464b;     /* water planet */
   --color-garg-book: #6b3f22;    /* library */
+
+  /* 404 page: the Andromeda galaxy, M31 */
+  --color-m31-core: #ffbf9a;     /* old stars in the center */
+  --color-m31-arm: #8fb0e8;      /* spiral arms */
+  --color-m31-blue: #4da3ff;     /* young stars */
+  --color-m31-dust: #0d0908;     /* dark lanes */
+
+  --color-andromeda-core: #ffe3bf;  /* 404 galaxy: center */
+  --color-andromeda-amber: #e79a5b; /* inner stars */
+  --color-andromeda-arm: #8fb4ff;   /* blue outer arms */
+  --color-andromeda-dust: #1a0f0a;  /* dark dust lanes */
 }
 
 @layer base {
@@ -112,17 +127,17 @@
   }
 
   .btn {
-    @apply inline-flex items-center gap-3 px-5 py-3 text-xs uppercase tracking-[0.16em] transition-colors duration-200;
+    @apply inline-flex items-center gap-3 px-5 py-3 text-xs font-semibold uppercase tracking-[0.13em] transition-colors duration-200;
   }
   /* use as class="btn btn-primary" / class="btn btn-ghost" */
   .btn-primary {
-    @apply bg-accent text-on-accent hover:bg-accent-soft;
+    @apply bg-accent font-bold text-on-accent hover:bg-accent-soft;
   }
   .btn-ghost {
     @apply border border-line-strong text-ink hover:border-accent hover:text-accent;
   }
   .link-arrow {
-    @apply inline-flex items-center gap-4 border-b border-line-strong pb-2 text-xs uppercase tracking-[0.16em] text-accent transition-colors hover:border-accent;
+    @apply inline-flex items-center gap-4 border-b border-line-strong pb-2 text-xs font-semibold uppercase tracking-[0.13em] text-accent transition-colors hover:border-accent;
   }
 
   .chip {
@@ -189,6 +204,44 @@
 .bh-canvas { opacity: 0; transition: opacity 1.2s ease; }
 .bh-live .bh-canvas { opacity: 1; }
 .bh-live .bh-fallback { opacity: 0; }
+
+/* 404 page: giant number behind a galaxy (src/scripts/galaxy.ts adds .galaxy-live to the host) */
+.lost-number {
+  position: absolute;
+  left: 50%;
+  top: 43%;
+  z-index: -10;
+  translate: -50% -50%;
+  white-space: nowrap;
+  user-select: none;
+  font-size: min(48vw, 108svh);
+  line-height: 0.75;
+  color: transparent;
+  background: radial-gradient(ellipse 60% 85% at 50% 50%,
+    color-mix(in oklab, var(--color-accent) 62%, var(--color-bg)), color-mix(in oklab, var(--color-accent) 24%, var(--color-bg)) 100%);
+  background-clip: text;
+}
+.galaxy-fallback {
+  position: absolute;
+  left: 50%;
+  top: 43%;
+  z-index: -10;
+  width: max(94vw, 90svh);
+  aspect-ratio: 3.2;
+  translate: -50% -50%;
+  rotate: 24deg;
+  background: radial-gradient(closest-side,
+    color-mix(in oklab, var(--color-m31-core) 85%, transparent),
+    color-mix(in oklab, var(--color-m31-core) 25%, transparent) 25%,
+    color-mix(in oklab, var(--color-m31-arm) 16%, transparent) 55%, transparent);
+}
+.galaxy-canvas { opacity: 0; transition: opacity 1.2s ease; }
+.galaxy-live .galaxy-canvas { opacity: 1; }
+.galaxy-live .galaxy-fallback { display: none; }
+/* Keeps the text readable over the stars */
+.lost-shade {
+  background: linear-gradient(to top, color-mix(in oklab, var(--color-bg) 88%, transparent), transparent 48%);
+}
 
 /* Scroll reveal (activated by src/scripts/reveal.ts) */
 .reveal {

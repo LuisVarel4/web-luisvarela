@@ -1,0 +1,31 @@
+---
+// Cloudflare Pages serves this with a real 404 status. Without it, every unknown URL returns the home page with a 200.
+import Base from '../layouts/Base.astro';
+import { homeUrl, withBase } from '../i18n/ui';
+---
+
+<Base lang="en" hidden={{ title: 'Page not found', description: 'This page does not exist.', url: () => withBase('/404') }}>
+  <main id="lost" class="relative isolate flex min-h-dvh flex-col justify-end overflow-hidden">
+    {/* Behind everything: the giant 404, lit from its center by the galaxy (src/scripts/galaxy.ts) */}
+    <p class="lost-number display" aria-hidden="true">4<span data-core>0</span>4</p>
+    <div class="galaxy-fallback" aria-hidden="true"></div>
+    <canvas id="galaxy" class="galaxy-canvas pointer-events-none absolute inset-0 -z-10 size-full" aria-hidden="true"></canvas>
+    <div class="lost-shade pointer-events-none absolute inset-0 -z-10" aria-hidden="true"></div>
+
+    <div class="mx-auto flex w-full max-w-7xl flex-col items-start gap-6 px-4 pb-14 sm:px-6 md:pb-20 lg:px-10">
+      <h1 class="display text-[clamp(2.75rem,7vw,6rem)] text-ink">Lost in space</h1>
+      <p class="text-lg text-ink/80">This page does not exist. <span lang="es">Esta página no existe.</span></p>
+      <div class="flex flex-wrap gap-4">
+        <a href={homeUrl('en')} class="btn btn-primary">Back to home</a>
+        <a href={homeUrl('es')} class="btn btn-ghost bg-bg/60" lang="es" hreflang="es">Volver al inicio</a>
+      </div>
+    </div>
+  </main>
+</Base>
+
+<script>
+  import { initGalaxy } from '../scripts/galaxy';
+
+  const host = document.getElementById('lost')!;
+  initGalaxy(host, document.getElementById('galaxy') as HTMLCanvasElement, host.querySelector<HTMLElement>('[data-core]')!);
+</script>

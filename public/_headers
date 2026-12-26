@@ -1,0 +1,10 @@
+# Cloudflare Pages response headers.
+# The CVs stay downloadable but out of search results: they contain a phone number.
+/cv/*
+  X-Robots-Tag: noindex
+
+# Only the real domain should be indexed, not the *.pages.dev copies.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex

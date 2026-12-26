@@ -1,0 +1,35 @@
+---
+// Architecture diagram: layers of boxes, with what travels between them on the arrows.
+import { Icon } from 'astro-icon/components';
+import type { Diagram } from '../../data/types';
+
+interface Props { diagram: Extract<Diagram, { type: 'layers' }> }
+const { layers } = Astro.props.diagram;
+---
+
+<div>
+  {layers.map((layer) => (
+    <>
+      <div class="grid gap-4 border border-line-strong bg-surface p-5 md:grid-cols-[8rem_minmax(0,1fr)] md:items-center">
+        <h4 class="label !text-muted">{layer.label}</h4>
+        <ul class:list={['grid gap-3', layer.nodes.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2']}>
+          {layer.nodes.map((node) => (
+            <li class="flex items-start gap-3 border border-line bg-surface-2 p-4">
+              {node.icon && <Icon name={node.icon} class="mt-0.5 size-5 shrink-0 text-accent" aria-hidden="true" />}
+              <span class="text-sm">
+                <strong class="block font-semibold text-ink">{node.title}</strong>
+                <span class="leading-relaxed text-muted">{node.text}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      {layer.link && (
+        <p class="flex items-center justify-center gap-3 py-3 text-sm text-muted">
+          <Icon name="lucide:arrow-up-down" class="size-4 shrink-0 text-accent" aria-hidden="true" />
+          {layer.link}
+        </p>
+      )}
+    </>
+  ))}
+</div>

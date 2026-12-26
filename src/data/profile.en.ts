@@ -12,7 +12,7 @@ export const profile: Profile = {
     'I build mobile and web products end to end, from API contracts and data models to Flutter, Vue and React clients running in production.',
   availability: 'Open to opportunities',
   about: [
-    'I’m a software engineer based in Medellín, Colombia, with 3+ years of technical experience, and a final-semester Systems and Informatics Engineering student at Universidad Nacional de Colombia.',
+    'I’m a software engineer based in Medellín, Colombia, available for remote work worldwide, with 3+ years of technical experience, and a final-semester Systems and Informatics Engineering student at Universidad Nacional de Colombia.',
     'I deliver features from requirements through production support, using clean architecture, API and database design, and asynchronous event-driven workflows across web and mobile clients. I join planning and requirements refinement to turn business problems into technical solutions.',
     'On the infrastructure side I work with Linux, Docker, Kubernetes, CI/CD, AWS and observability with Prometheus and Grafana, backed by Fortinet and AWS Academy certifications in cybersecurity and cloud security.',
   ],
@@ -85,6 +85,7 @@ export const profile: Profile = {
   ],
   projects: [
     {
+      id: 'sigap',
       title: 'SIGAP',
       kind: 'Web app · PWA',
       description:
@@ -96,20 +97,22 @@ export const profile: Profile = {
       images: sigapImages('en'),
     },
     {
+      id: 'pounce',
       title: 'Pounce',
       kind: 'Mobile app · PWA',
       description:
-        'Vertical jump meter that runs entirely in the browser. Record a jump or import a slow-motion clip, mark takeoff and landing frame by frame, and Pounce works out the height from the flight time, to about ±1 cm at 240 fps. It works offline with no account or backend: history, animal ranks, personal records and stats stay on the device, with JSON/CSV export. Automatic analysis with on-device pose detection is in progress.',
+        'Vertical jump meter that runs entirely in the browser. Record a jump or import a slow-motion clip, mark takeoff and landing frame by frame, and Pounce works out the height from the flight time, to about ±1 cm at 240 fps. It works offline with no account or backend: history, animal ranks, personal records and stats stay on the device, with JSON/CSV export. It can also find the takeoff and landing for you with on-device pose detection.',
       tech: ['Astro', 'Svelte', 'TypeScript', 'Tailwind CSS', 'PWA', 'Dexie / IndexedDB', 'MediaPipe', 'Vitest', 'Cloudflare Pages'],
       live: 'https://pounce.luisvarela.dev/',
       icon: 'lucide:paw-print',
       images: pounceImages('en'),
     },
     {
+      id: 'hydrodrag',
       title: 'Hydrodrag',
       kind: 'Desktop app · Simulation',
       description:
-        'Swimming drag visualizer and stroke analyzer for Windows, Linux and macOS. It models the swimmer as 15 body segments and estimates form, wave and skin-friction drag in real time, with surface heatmaps and force arrows. Coaches and athletes can compare positions, play and edit full stroke cycles, and see where the resistance comes from without a full CFD run.',
+        'Swimming drag visualizer and stroke analyzer for Windows, Linux and macOS. It models the swimmer as 16 body segments and estimates form, wave and skin-friction drag in real time, with surface heatmaps and force arrows. Coaches and athletes can compare positions, play and edit full stroke cycles, and see where the resistance comes from without a full CFD run.',
       tech: ['Rust', 'Bevy', 'egui', 'Astro', 'TypeScript', 'GitHub Actions', 'Cloudflare Pages'],
       repo: 'https://github.com/LuisVarel4/Hydrodrag',
       live: 'https://hydrodrag.luisvarela.dev/',

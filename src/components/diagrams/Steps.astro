@@ -1,0 +1,41 @@
+---
+// Numbered steps joined by arrows: side by side on desktop, stacked on phones.
+import { Icon } from 'astro-icon/components';
+import type { Diagram } from '../../data/types';
+
+interface Props { diagram: Extract<Diagram, { type: 'steps' }> }
+const { steps, outcomes } = Astro.props.diagram;
+---
+
+<ol class:list={['grid gap-8 lg:gap-7', steps.length === 5 ? 'lg:grid-cols-5' : 'lg:grid-cols-4']}>
+  {steps.map((step, i) => (
+    <li class="relative border border-line-strong bg-surface p-5">
+      <span class="text-xs text-accent" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+      <h4 class="mt-2 font-semibold text-ink">{step.title}</h4>
+      <p class="mt-2 text-sm leading-relaxed text-muted">{step.text}</p>
+      {(i < steps.length - 1 || outcomes) && (
+        <Icon
+          name="lucide:arrow-down"
+          class:list={[
+            'absolute -bottom-[1.6rem] left-1/2 size-5 -translate-x-1/2 text-accent',
+            i < steps.length - 1 && 'lg:bottom-auto lg:left-auto lg:-right-6 lg:top-1/2 lg:-translate-y-1/2 lg:translate-x-0 lg:-rotate-90',
+          ]}
+          aria-hidden="true"
+        />
+      )}
+    </li>
+  ))}
+</ol>
+{outcomes && (
+  <ul class="mt-8 grid gap-px border border-line-strong bg-line sm:grid-cols-2 lg:grid-cols-5">
+    {outcomes.map((o) => (
+      <li class:list={['flex items-start gap-3 bg-surface p-4', o.ok && 'sm:max-lg:col-span-2']}>
+        <Icon name={o.ok ? 'lucide:circle-check' : 'lucide:circle-x'} class:list={['mt-0.5 size-4 shrink-0', o.ok ? 'text-ok' : 'text-faint']} aria-hidden="true" />
+        <span class="text-sm">
+          <strong class="block font-semibold text-ink">{o.title}</strong>
+          <span class="text-muted">{o.text}</span>
+        </span>
+      </li>
+    ))}
+  </ul>
+)}

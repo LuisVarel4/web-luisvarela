@@ -1,0 +1,54 @@
+---
+// Pounce: the arc of a jump, one dot per frame, and the cost of being one frame off.
+import type { Diagram } from '../../data/types';
+import type { Lang } from '../../i18n/ui';
+
+interface Props { diagram: Extract<Diagram, { type: 'jump' }>; lang: Lang }
+const { diagram: { labels }, lang } = Astro.props;
+
+const X0 = 60, X1 = 300, GROUND = 168, RISE = 128;
+const dots = Array.from({ length: 13 }, (_, i) => i / 12).map((t) => ({ x: X0 + (X1 - X0) * t, y: GROUND - 4 * RISE * t * (1 - t) }));
+
+const T = 0.5; // seconds in the air
+const number = (n: number, digits: number) => n.toLocaleString(lang === 'es' ? 'es-CO' : 'en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+/** Same formula as the app: dh = g·t/4 per frame */
+const rows = [30, 60, 120, 240].map((fps) => ({ fps, frames: fps * T, error: ((9.81 * T) / 4 / fps) * 100 }));
+---
+
+<div class="grid items-center gap-8 border border-line-strong bg-surface p-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-12 lg:p-8">
+  <svg viewBox="0 0 360 212" class="w-full" role="img" aria-label={`${labels.takeoff}, ${labels.height}, ${labels.landing}. h = g · t² / 8`}>
+    <line x1="16" x2="344" y1={GROUND} y2={GROUND} class="stroke-line-strong" />
+    <line x1="180" x2="180" y1={GROUND - RISE + 8} y2={GROUND} class="stroke-muted" stroke-dasharray="4 4" />
+    <path d={`M${X0} ${GROUND} Q180 ${GROUND - 2 * RISE} ${X1} ${GROUND}`} fill="none" class="stroke-accent" stroke-width="1.5" opacity="0.45" />
+    {dots.map((d, i) => (
+      <circle cx={d.x} cy={d.y} r={i === 0 || i === 12 ? 5.5 : 3} class:list={[i === 0 || i === 12 ? 'fill-ink' : 'fill-accent']} />
+    ))}
+    <text x="188" y="112" class="fill-ink" font-size="12">{labels.height} (h)</text>
+    <text x={X0} y="153" text-anchor="end" dx="-6" class="fill-ink" font-size="11">{labels.takeoff}</text>
+    <text x={X1} y="153" text-anchor="start" dx="4" class="fill-ink" font-size="11">{labels.landing}</text>
+    <path d={`M${X0} 180 v6 H${X1} v-6`} fill="none" class="stroke-muted" />
+    <text x="180" y="204" text-anchor="middle" class="fill-ink" font-size="12">{labels.airTime} (t)</text>
+  </svg>
+  <div>
+    <p class="text-2xl font-semibold text-ink">h = g · t² / 8</p>
+    <p class="mt-2 text-sm text-muted">{labels.example}</p>
+    <table class="mt-6 w-full text-left text-sm tabular-nums">
+      <thead class="text-muted">
+        <tr class="border-b border-line-strong align-bottom">
+          <th class="py-2 pr-3 font-normal">{labels.fps}</th>
+          <th class="py-2 pr-3 font-normal">{labels.frames}</th>
+          <th class="py-2 font-normal">{labels.error}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr class="border-b border-line">
+            <td class="py-2 pr-3 text-ink">{r.fps}</td>
+            <td class="py-2 pr-3 text-ink">{r.frames}</td>
+            <td class="py-2 text-ink">± {number(r.error, 1)} cm</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</div>

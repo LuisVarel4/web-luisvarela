@@ -1,0 +1,157 @@
+---
+// Full-screen viewer shared by every <Gallery /> on the page, plus the script that runs the galleries.
+import { Icon } from 'astro-icon/components';
+import { useTranslations, type Lang } from '../../i18n/ui';
+
+interface Props { lang: Lang }
+const t = useTranslations(Astro.props.lang);
+---
+
+<dialog
+  data-lightbox
+  class="m-auto max-h-none max-w-none bg-transparent p-0 text-ink backdrop:bg-bg/90 backdrop:backdrop-blur-sm"
+  aria-label={t('projects.shots')}
+>
+  <div class="flex h-dvh w-screen flex-col items-center justify-center gap-4 p-4 sm:p-8" data-lb-backdrop>
+    <figure class="flex min-h-0 flex-1 flex-col items-center justify-center gap-3">
+      <img data-lb-img alt="" class="min-h-0 max-w-full flex-1 object-contain" />
+      <figcaption data-lb-caption class="max-w-2xl text-center text-sm text-muted"></figcaption>
+    </figure>
+    <div class="flex items-center gap-3">
+      <button type="button" data-lb-prev class="btn btn-ghost px-3" aria-label={t('projects.prev')}>
+        <Icon name="lucide:arrow-left" class="size-4" />
+      </button>
+      <span data-lb-count class="label w-16 text-center"></span>
+      <button type="button" data-lb-next class="btn btn-ghost px-3" aria-label={t('projects.next')}>
+        <Icon name="lucide:arrow-right" class="size-4" />
+      </button>
+      <button type="button" data-lb-close class="btn btn-ghost ml-4 px-3" aria-label={t('projects.close')}>
+        <Icon name="lucide:x" class="size-4" />
+      </button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('[data-lightbox]');
+
+  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((gallery) => {
+    const shots = [...gallery.querySelectorAll<HTMLImageElement>('[data-shot]')];
+    const thumbs = [...gallery.querySelectorAll<HTMLAnchorElement>('[data-thumb]')];
+    const stage = gallery.querySelector<HTMLAnchorElement>('[data-stage]')!;
+    const rail = gallery.querySelector<HTMLElement>('[data-rail]')!;
+    let current = 0;
+
+    // Only animate the ASCII backdrop while the card is on screen
+    new IntersectionObserver(([entry]) => gallery.classList.toggle('is-paused', !entry.isIntersecting)).observe(gallery);
+
+    const show = (k: number, animate = true) => {
+      current = (k + shots.length) % shots.length;
+      shots.forEach((img, n) => {
+        img.hidden = n !== current;
+        img.classList.toggle('shot-in', animate && n === current);
+      });
+      thumbs.forEach((a, n) => (n === current ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+      stage.href = shots[current].src;
+      // Keep the active thumbnail in view without scrolling the page
+      const thumb = thumbs[current];
+      rail.scrollTo({ left: thumb.offsetLeft - rail.clientWidth / 2 + thumb.offsetWidth / 2, behavior: 'smooth' });
+    };
+
+    // Autoplay: only while on screen, not hovered/focused, not right after a manual pick.
+    // Off for reduced motion and Save-Data (it would download every screenshot).
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
+    const INTERVAL = 4000;
+    let visible = false;
+    let hovering = false;
+    let nextAt = Infinity;
+    const hold = (ms = 10000) => (nextAt = performance.now() + ms);
+
+    if (!reduceMotion && !saveData && shots.length > 1) {
+      gallery.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hovering = true; });
+      gallery.addEventListener('pointerleave', () => {
+        hovering = false;
+        nextAt = Math.max(nextAt, performance.now() + 1500);
+      });
+      new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible) nextAt = Math.max(Math.min(nextAt, performance.now() + INTERVAL), performance.now() + 2000);
+      }, { threshold: 0.4 }).observe(gallery);
+      setInterval(() => {
+        const now = performance.now();
+        if (!visible || hovering || dialog?.open || gallery.querySelector(':focus-visible') || now < nextAt) return;
+        show(current + 1);
+        nextAt = now + INTERVAL;
+        // Warm up the following screenshot so it is ready on the next step
+        const upcoming = shots[(current + 1) % shots.length];
+        if (upcoming.loading === 'lazy') new Image().src = upcoming.currentSrc || upcoming.src;
+      }, 250);
+    }
+
+    thumbs.forEach((a, k) =>
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        hold();
+        show(k);
+      }),
+    );
+    // Arrow keys move through the screenshots while the gallery has focus
+    gallery.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      hold();
+      show(current + (e.key === 'ArrowRight' ? 1 : -1));
+      thumbs[current].focus();
+    });
+
+    if (!dialog) return;
+    stage.addEventListener('click', (e) => {
+      e.preventDefault();
+      hold();
+      openLightbox(shots, current, (k) => show(k, false));
+    });
+    dialog.addEventListener('close', () => hold(5000));
+  });
+
+  function openLightbox(shots: HTMLImageElement[], start: number, sync: (k: number) => void) {
+    const img = dialog!.querySelector<HTMLImageElement>('[data-lb-img]')!;
+    const caption = dialog!.querySelector<HTMLElement>('[data-lb-caption]')!;
+    const count = dialog!.querySelector<HTMLElement>('[data-lb-count]')!;
+    let k = start;
+
+    const render = () => {
+      img.src = shots[k].src;
+      img.alt = shots[k].alt;
+      caption.textContent = shots[k].alt;
+      count.textContent = `${String(k + 1).padStart(2, '0')} / ${String(shots.length).padStart(2, '0')}`;
+      sync(k);
+    };
+    const step = (d: number) => {
+      k = (k + d + shots.length) % shots.length;
+      render();
+    };
+
+    const ctl = new AbortController();
+    const on = (sel: string, fn: () => void) =>
+      dialog!.querySelector(sel)!.addEventListener('click', (e) => {
+        e.stopPropagation();
+        fn();
+      }, { signal: ctl.signal });
+    on('[data-lb-prev]', () => step(-1));
+    on('[data-lb-next]', () => step(1));
+    on('[data-lb-close]', () => dialog!.close());
+    // Clicking the dark area around the picture closes it
+    dialog!.querySelector('[data-lb-backdrop]')!.addEventListener('click', (e) => {
+      if (e.target === e.currentTarget || (e.target as HTMLElement).tagName === 'FIGURE') dialog!.close();
+    }, { signal: ctl.signal });
+    dialog!.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') step(-1);
+      if (e.key === 'ArrowRight') step(1);
+    }, { signal: ctl.signal });
+    dialog!.addEventListener('close', () => ctl.abort(), { once: true });
+
+    render();
+    dialog!.showModal();
+  }
+</script>

@@ -1,19 +1,22 @@
 ---
 import { Icon } from 'astro-icon/components';
 import Logo from './ui/Logo.astro';
-import { homeUrl, languages, profiles, sectionUrl, sections, useTranslations, withBase, type Lang, type SectionId } from '../i18n/ui';
+import type { ProjectId } from '../data/types';
+import { homeUrl, languages, profiles, projectUrl, sectionUrl, sections, useTranslations, withBase, type Lang, type SectionId } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
   /** Section whose own page is being shown (undefined on the home page). */
   current?: SectionId;
+  /** Project whose own page is being shown. */
+  project?: ProjectId;
 }
-const { lang, current } = Astro.props;
+const { lang, current, project } = Astro.props;
 const t = useTranslations(lang);
 const { cvUrl } = profiles[lang];
 const navIds = sections.filter((s) => s !== 'hobbies');
 const otherLang: Lang = lang === 'en' ? 'es' : 'en';
-const switchHref = current ? sectionUrl(otherLang, current) : homeUrl(otherLang);
+const switchHref = project ? projectUrl(otherLang, project) : current ? sectionUrl(otherLang, current) : homeUrl(otherLang);
 ---
 
 <header
@@ -34,7 +37,7 @@ const switchHref = current ? sectionUrl(otherLang, current) : homeUrl(otherLang)
       <ul class="flex items-center gap-4 xl:gap-7">
         {navIds.map((id) => (
           <li>
-            <a href={sectionUrl(lang, id)} data-section={id} aria-current={current === id ? 'page' : undefined} class:list={['nav-link whitespace-nowrap text-[0.7rem] uppercase tracking-[0.08em] xl:tracking-[0.16em] text-muted transition-colors hover:text-ink', current === id && '!text-accent']}>
+            <a href={sectionUrl(lang, id)} data-section={id} aria-current={current === id ? (project ? 'true' : 'page') : undefined} class:list={['nav-link whitespace-nowrap text-[0.7rem] uppercase tracking-[0.08em] xl:tracking-[0.16em] text-muted transition-colors hover:text-ink', current === id && '!text-accent']}>
               {t(`nav.${id}`)}
             </a>
           </li>
@@ -60,7 +63,7 @@ const switchHref = current ? sectionUrl(otherLang, current) : homeUrl(otherLang)
           href={withBase(cvUrl)}
           download={cvUrl.split('/').pop()}
           type="application/pdf"
-          class="flex items-center gap-1.5 border border-line-strong px-2.5 py-1.5 text-[0.7rem] uppercase tracking-[0.16em] text-ink transition-colors hover:border-accent hover:text-accent"
+          class="flex items-center gap-1.5 border border-line-strong px-2.5 py-1.5 text-[0.7rem] font-semibold uppercase tracking-[0.13em] text-ink transition-colors hover:border-accent hover:text-accent"
           aria-label={t('hero.cv')}
         >
           {t('nav.cv')}

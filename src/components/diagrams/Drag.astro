@@ -1,0 +1,73 @@
+---
+// Hydrodrag: stacked bars of real solver output, from landing/src/data/drag-curves.json
+// in the Hydrodrag repository (v0.2.1, 1.85 m, 78 kg, 2.0 m/s). Same order as `poses` in the texts.
+import type { Diagram } from '../../data/types';
+import type { Lang } from '../../i18n/ui';
+
+interface Props { diagram: Extract<Diagram, { type: 'drag' }>; lang: Lang }
+const { diagram: { labels, poses }, lang } = Astro.props;
+
+const data = [
+  { form: 36.6, friction: 18.4, wave: 1.9, total: 56.9 },
+  { form: 36.6, friction: 18.4, wave: 18.2, total: 73.2 },
+  { form: 70.0, friction: 18.2, wave: 5.0, total: 93.1 },
+  { form: 85.4, friction: 18.1, wave: 4.7, total: 108.2 },
+  { form: 132.9, friction: 16.7, wave: 12.4, total: 162.0 },
+];
+const series = [
+  { key: 'form', color: 'bg-accent' },
+  { key: 'friction', color: 'bg-chart-2' },
+  { key: 'wave', color: 'bg-chart-3' },
+] as const;
+const MAX = 162;
+const number = (n: number, digits = 1) => n.toLocaleString(lang === 'es' ? 'es-CO' : 'en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+---
+
+<div class="border border-line-strong bg-surface p-5 lg:p-8">
+  <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 text-sm text-muted">
+    <p>{labels.axis}</p>
+    <ul class="flex flex-wrap gap-x-5 gap-y-2">
+      {series.map((s) => (
+        <li class="flex items-center gap-2"><span class:list={['size-2.5', s.color]} aria-hidden="true"></span>{labels[s.key]}</li>
+      ))}
+    </ul>
+  </div>
+  {/* The table below has the same numbers for screen readers */}
+  <div class="mt-6 space-y-4" aria-hidden="true">
+    {data.map((d, i) => (
+      <div class="group/bar relative grid gap-x-5 gap-y-1.5 sm:grid-cols-[11rem_minmax(0,1fr)] sm:items-center">
+        <span class="text-sm text-ink">{poses[i]}</span>
+        <div class="flex items-center gap-3 pr-12">
+          <div class="flex h-5 gap-0.5" style={`width:${(d.total / MAX) * 100}%`}>
+            {series.map((s) => <span class:list={[s.color, 'min-w-px last:rounded-r-sm']} style={`flex:${d[s.key]} 0 0`}></span>)}
+          </div>
+          <span class="-mr-12 w-9 shrink-0 text-sm font-semibold tabular-nums text-ink">{number(d.total, 0)}</span>
+        </div>
+        <div class="pointer-events-none absolute bottom-full left-0 z-10 mb-1 hidden border border-line-strong bg-surface-2 px-3 py-2 text-sm text-ink group-hover/bar:block sm:left-[12.25rem]">
+          {series.map((s) => `${labels[s.key]} ${number(d[s.key])}`).join(' · ')}
+        </div>
+      </div>
+    ))}
+  </div>
+  <details class="mt-6 text-sm">
+    <summary class="cursor-pointer text-muted transition-colors hover:text-accent">{labels.table}</summary>
+    <div class="overflow-x-auto">
+      <table class="mt-4 w-full min-w-[26rem] text-left tabular-nums">
+        <thead class="text-muted">
+          <tr class="border-b border-line-strong">
+            {[labels.pose, ...series.map((s) => labels[s.key]), labels.total].map((h) => <th class="py-2 pr-3 font-normal">{h}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {data.map((d, i) => (
+            <tr class="border-b border-line text-ink">
+              <th class="py-2 pr-3 font-normal">{poses[i]}</th>
+              {series.map((s) => <td class="py-2 pr-3">{number(d[s.key])}</td>)}
+              <td class="py-2 font-semibold">{number(d.total)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </details>
+</div>
