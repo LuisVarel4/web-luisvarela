@@ -1,0 +1,56 @@
+---
+/**
+ * An app's logo with a small moon in orbit, like the planet in the site's own logo.
+ * The orbit is drawn twice: the back half under the logo and the front half over it.
+ * The moon moves only while a parent with data-fx is on screen. Size it with `class`.
+ */
+import { withBase } from '../../i18n/ui';
+
+interface Props {
+  src: string;
+  class?: string;
+}
+const { src, class: className } = Astro.props;
+---
+
+<span class:list={['emblem', className]} aria-hidden="true">
+  <svg viewBox="0 0 100 100" fill="none">
+    <path class="orbit" d="M3 50a47 35 0 0 1 94 0" />
+    <circle class="moon" r="2.8" />
+  </svg>
+  <img src={withBase(src)} alt="" width="96" height="96" decoding="async" />
+  <svg viewBox="0 0 100 100" fill="none">
+    <path class="orbit orbit-front" d="M3 50a47 35 0 0 0 94 0" />
+    <circle class="moon moon-front" r="2.8" />
+  </svg>
+</span>
+
+<style>
+  .emblem { position: relative; display: grid; place-items: center; flex-shrink: 0; aspect-ratio: 1; }
+  .emblem::before {
+    content: ''; position: absolute; inset: -20%; border-radius: 50%;
+    background: radial-gradient(closest-side, color-mix(in oklab, var(--color-accent) 32%, transparent), transparent);
+  }
+  .emblem svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; rotate: -24deg; }
+  .emblem img { position: relative; width: 52%; height: 52%; object-fit: contain; transition: scale 0.5s cubic-bezier(.2,.7,.2,1); }
+  :global(.group:hover) .emblem img { scale: 1.08; }
+  .orbit { stroke: var(--color-line-strong); stroke-width: 1; }
+  .orbit-front { stroke: color-mix(in oklab, var(--color-accent) 65%, transparent); stroke-width: 1.4; }
+
+  /* The path starts at the left end and crosses the front half first (0-50%) */
+  .moon {
+    fill: var(--color-accent-soft);
+    offset-path: path('M3 50a47 35 0 0 0 94 0a47 35 0 0 0 -94 0');
+    offset-distance: 34%;
+    filter: drop-shadow(0 0 3px var(--color-accent));
+    animation: orbit 11s linear infinite paused;
+  }
+  .moon-front { animation-name: orbit, orbit-front; }
+  :global([data-fx].is-on) .moon { animation-play-state: running; }
+  @keyframes orbit { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+  @keyframes orbit-front { 0%, 49.9% { opacity: 1; } 50%, 100% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .moon { animation: none; }
+    .emblem img { transition: none; }
+  }
+</style>

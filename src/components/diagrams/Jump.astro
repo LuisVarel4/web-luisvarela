@@ -1,5 +1,6 @@
 ---
 // Pounce: the arc of a jump, one dot per frame, and the cost of being one frame off.
+// While on screen, a ball repeats the jump in slow motion.
 import type { Diagram } from '../../data/types';
 import type { Lang } from '../../i18n/ui';
 
@@ -23,6 +24,8 @@ const rows = [30, 60, 120, 240].map((fps) => ({ fps, frames: fps * T, error: ((9
     {dots.map((d, i) => (
       <circle cx={d.x} cy={d.y} r={i === 0 || i === 12 ? 5.5 : 3} class:list={[i === 0 || i === 12 ? 'fill-ink' : 'fill-accent']} />
     ))}
+    {/* Two nested moves: steady sideways, and up and down under gravity */}
+    <g class="fly-x"><circle class="fly-y" cx={X0} cy={GROUND} r="7" /></g>
     <text x="188" y="112" class="fill-ink" font-size="12">{labels.height} (h)</text>
     <text x={X0} y="153" text-anchor="end" dx="-6" class="fill-ink" font-size="11">{labels.takeoff}</text>
     <text x={X1} y="153" text-anchor="start" dx="4" class="fill-ink" font-size="11">{labels.landing}</text>
@@ -52,3 +55,26 @@ const rows = [30, 60, 120, 240].map((fps) => ({ fps, frames: fps * T, error: ((9
     </table>
   </div>
 </div>
+
+<style define:vars={{ dx: `${X1 - X0}px`, dy: `${-RISE}px` }}>
+  .fly-y { fill: var(--color-accent); stroke: var(--color-ink); stroke-width: 1.5; filter: drop-shadow(0 0 6px var(--color-accent)); }
+  .fly-x { opacity: 0; }
+  :global([data-fx].is-on) .fly-x { animation: fly-x 3.6s linear infinite; }
+  :global([data-fx].is-on) .fly-y { animation: fly-y 3.6s infinite; }
+  /* In the air from 15% to 75% of each turn */
+  @keyframes fly-x {
+    0% { transform: none; opacity: 0; }
+    8%, 15% { transform: none; opacity: 1; }
+    75%, 90% { transform: translateX(var(--dx)); opacity: 1; }
+    100% { transform: translateX(var(--dx)); opacity: 0; }
+  }
+  /* These curves are exact parabolas, so the ball stays on the arc */
+  @keyframes fly-y {
+    0%, 15% { transform: none; animation-timing-function: cubic-bezier(0.3333, 0.6667, 0.6667, 1); }
+    45% { transform: translateY(var(--dy)); animation-timing-function: cubic-bezier(0.3333, 0, 0.6667, 0.3333); }
+    75%, 100% { transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global([data-fx].is-on) .fly-x, :global([data-fx].is-on) .fly-y { animation: none; }
+  }
+</style>

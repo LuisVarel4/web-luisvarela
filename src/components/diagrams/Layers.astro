@@ -1,5 +1,6 @@
 ---
 // Architecture diagram: layers of boxes, with what travels between them on the arrows.
+// While on screen, requests go down each wire and answers come back up.
 import { Icon } from 'astro-icon/components';
 import type { Diagram } from '../../data/types';
 
@@ -25,11 +26,35 @@ const { layers } = Astro.props.diagram;
         </ul>
       </div>
       {layer.link && (
-        <p class="flex items-center justify-center gap-3 py-3 text-sm text-muted">
-          <Icon name="lucide:arrow-up-down" class="size-4 shrink-0 text-accent" aria-hidden="true" />
+        <p class="flex items-center justify-center gap-3 text-sm text-muted">
+          <span class="wire" aria-hidden="true">
+            <Icon name="lucide:arrow-up-down" class="relative size-4 bg-bg text-accent" />
+          </span>
           {layer.link}
         </p>
       )}
     </>
   ))}
 </div>
+
+<style>
+  .wire {
+    position: relative; display: grid; place-items: center; flex-shrink: 0; width: 1rem; height: 4rem;
+    background: linear-gradient(var(--color-line-strong), var(--color-line-strong)) center / 1px 100% no-repeat;
+  }
+  .wire::before, .wire::after {
+    content: ''; position: absolute; left: calc(50% - 1.5px); top: 0; width: 3px; height: 10px; opacity: 0;
+    background: var(--color-accent); box-shadow: 0 0 8px var(--color-accent);
+  }
+  .wire::after { background: var(--color-ink); }
+  :global([data-fx].is-on) .wire::before { animation: packet 2.6s ease-in-out infinite; }
+  :global([data-fx].is-on) .wire::after { animation: packet 2.6s ease-in-out 1.3s infinite reverse backwards; }
+  @keyframes packet {
+    0% { transform: translateY(0); opacity: 0; }
+    8%, 38% { opacity: 1; }
+    46%, 100% { transform: translateY(calc(4rem - 10px)); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global([data-fx].is-on) .wire::before, :global([data-fx].is-on) .wire::after { animation: none; }
+  }
+</style>

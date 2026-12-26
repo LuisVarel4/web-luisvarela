@@ -35,6 +35,8 @@ export interface Project {
   /** Second live link, e.g. an admin panel */
   admin?: string;
   icon: IconName;
+  /** The app's own logo, under public/ (copied from the app's repository) */
+  logo: string;
   /** Screenshots shown in the card's gallery; the first one is the cover. */
   images?: ProjectImage[];
 }

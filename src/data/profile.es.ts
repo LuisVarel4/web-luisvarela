@@ -94,6 +94,7 @@ export const profile: Profile = {
       live: 'https://app-sigap.luisvarela.dev/',
       admin: 'https://admin-sigap.luisvarela.dev/dashboard',
       icon: 'lucide:layout-dashboard',
+      logo: '/projects/sigap/logo.svg',
       images: sigapImages('es'),
     },
     {
@@ -105,6 +106,7 @@ export const profile: Profile = {
       tech: ['Astro', 'Svelte', 'TypeScript', 'Tailwind CSS', 'PWA', 'Dexie / IndexedDB', 'MediaPipe', 'Vitest', 'Cloudflare Pages'],
       live: 'https://pounce.luisvarela.dev/',
       icon: 'lucide:paw-print',
+      logo: '/projects/pounce/logo.svg',
       images: pounceImages('es'),
     },
     {
@@ -117,6 +119,7 @@ export const profile: Profile = {
       repo: 'https://github.com/LuisVarel4/Hydrodrag',
       live: 'https://hydrodrag.luisvarela.dev/',
       icon: 'lucide:waves',
+      logo: '/projects/hydrodrag/logo.svg',
       images: hydrodragImages('es'),
     },
   ],
