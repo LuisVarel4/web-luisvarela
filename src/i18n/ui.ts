@@ -38,6 +38,7 @@ const strings = {
     'nav.education': 'Education',
     'nav.hobbies': 'Hobbies',
     'nav.contact': 'Contact',
+    'nav.blog': 'Blog',
     'nav.menu': 'Menu',
     'nav.close': 'Close',
     'nav.home': 'Back to home',
@@ -124,6 +125,22 @@ const strings = {
       "Beyond code: Luis Varela swims, plays water polo and chess, and competes in programming contests.",
     'desc.contact':
       'Hire or contact Luis Varela, software engineer in Medellín, Colombia, for remote full-stack, mobile and DevOps roles and projects worldwide.',
+    'blog.title': 'Blog',
+    'blog.intro': 'How things I build work, explained with the numbers and the trade-offs.',
+    'blog.metaTitle': 'Blog: Web, Mobile & Software Engineering · Luis Varela',
+    'blog.metaDescription':
+      'Articles by Luis Varela, software engineer in Medellín: practical guides and explanations drawn from real web, mobile and desktop projects.',
+    'blog.empty': 'The first article is on its way.',
+    'blog.back': 'All articles',
+    'blog.minutes': 'min read',
+    'blog.updated': 'Updated',
+    'blog.toc': 'In this article',
+    'blog.project': 'About the project',
+    'blog.contactTitle': 'Questions or corrections?',
+    'blog.contactText': 'Tell me what you tried and what happened. I read every message.',
+    'blog.more': 'More articles',
+    'theme.toLight': 'Switch to light theme',
+    'theme.toDark': 'Switch to dark theme',
     'footer.rights': 'All rights reserved',
     'footer.top': 'Back to top',
     'footer.cookies': 'Cookies',
@@ -148,6 +165,7 @@ const strings = {
     'nav.education': 'Educación',
     'nav.hobbies': 'Hobbies',
     'nav.contact': 'Contacto',
+    'nav.blog': 'Blog',
     'nav.menu': 'Menú',
     'nav.close': 'Cerrar',
     'nav.home': 'Volver al inicio',
@@ -234,6 +252,22 @@ const strings = {
       "Más allá del código: Luis Varela nada, juega waterpolo y ajedrez, y compite en programación.",
     'desc.contact':
       'Contacta a Luis Varela, ingeniero de software en Medellín, Colombia, para roles y proyectos remotos full-stack, móviles y DevOps en todo el mundo.',
+    'blog.title': 'Blog',
+    'blog.intro': 'Cómo funcionan las cosas que construyo, explicado con números y con sus límites.',
+    'blog.metaTitle': 'Blog: Web, Móvil e Ingeniería de Software · Luis Varela',
+    'blog.metaDescription':
+      'Artículos de Luis Varela, ingeniero de software en Medellín: guías prácticas y explicaciones basadas en proyectos reales web, móviles y de escritorio.',
+    'blog.empty': 'El primer artículo viene en camino.',
+    'blog.back': 'Todos los artículos',
+    'blog.minutes': 'min de lectura',
+    'blog.updated': 'Actualizado',
+    'blog.toc': 'En este artículo',
+    'blog.project': 'Sobre el proyecto',
+    'blog.contactTitle': '¿Preguntas o correcciones?',
+    'blog.contactText': 'Cuéntame qué probaste y qué pasó. Leo todos los mensajes.',
+    'blog.more': 'Más artículos',
+    'theme.toLight': 'Cambiar a tema claro',
+    'theme.toDark': 'Cambiar a tema oscuro',
     'footer.rights': 'Todos los derechos reservados',
     'footer.top': 'Volver arriba',
     'footer.cookies': 'Cookies',
@@ -272,6 +306,11 @@ export function sectionUrl(lang: Lang, id: SectionId): string {
 /** URL of a project's own page (e.g. /projects/sigap/). */
 export function projectUrl(lang: Lang, id: ProjectId): string {
   return `${sectionUrl(lang, 'projects')}${id}/`;
+}
+
+/** URL of the article list, or of one article (e.g. /blog/, /es/blog/my-article/). */
+export function blogUrl(lang: Lang, slug?: string): string {
+  return withBase(`${lang === defaultLang ? '' : `/${lang}`}/blog/${slug ? `${slug}/` : ''}`);
 }
 
 /** URL of a hidden page (see src/data/hidden.ts). */

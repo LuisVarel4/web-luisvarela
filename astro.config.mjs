@@ -23,5 +23,7 @@ export default defineConfig({
       i18n: { defaultLocale: 'en', locales: { en: 'en', es: 'es' } },
     }),
   ],
+  // Both code themes are written as CSS variables; src/styles/blog.css picks one
+  markdown: { shikiConfig: { themes: { light: 'github-light', dark: 'github-dark' }, defaultColor: false } },
   vite: { plugins: [tailwindcss()] },
 });

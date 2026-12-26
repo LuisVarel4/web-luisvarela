@@ -3,7 +3,7 @@ import '../styles/global.css';
 import ConsentBanner from '../components/ConsentBanner.astro';
 import { contact, hobbyLinks } from '../data/shared';
 import type { ProjectId } from '../data/types';
-import { defaultLang, homeUrl, languages, profiles, projectDetails, projectUrl, sectionUrl, useTranslations, withBase, type Lang, type SectionId } from '../i18n/ui';
+import { blogUrl, defaultLang, homeUrl, languages, profiles, projectDetails, projectUrl, sectionUrl, useTranslations, withBase, type Lang, type SectionId } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
@@ -13,15 +13,25 @@ interface Props {
   project?: ProjectId;
   /** Set on pages that search engines should not list. */
   hidden?: { title: string; description: string; url: (lang: Lang) => string };
+  /** Set on blog pages, which also have a light theme. Without `post`, it is the article list. */
+  blog?: {
+    title: string;
+    description: string;
+    /** Languages the page exists in */
+    langs: Lang[];
+    post?: { slug: string; headline: string; date: Date; updated?: Date; tags: string[] };
+  };
 }
-const { lang, section, project, hidden } = Astro.props;
+const { lang, section, project, hidden, blog } = Astro.props;
+const post = blog?.post;
+const pageLangs = blog?.langs ?? (Object.keys(languages) as Lang[]);
 const t = useTranslations(lang);
 const profile = profiles[lang];
-const urlFor = (l: Lang) => (hidden ? hidden.url(l) : project ? projectUrl(l, project) : section ? sectionUrl(l, section) : homeUrl(l));
+const urlFor = (l: Lang) => (hidden ? hidden.url(l) : blog ? blogUrl(l, post?.slug) : project ? projectUrl(l, project) : section ? sectionUrl(l, section) : homeUrl(l));
 const canonical = new URL(urlFor(lang), Astro.site);
 const detail = project && projectDetails[lang][project];
-const pageTitle = hidden ? `${hidden.title} · Luis Varela` : detail ? detail.metaTitle : section ? t(`title.${section}`) : t('meta.title');
-const pageDesc = hidden ? hidden.description : detail ? detail.metaDescription : section ? t(`desc.${section}`) : t('meta.description');
+const pageTitle = hidden ? `${hidden.title} · Luis Varela` : blog ? blog.title : detail ? detail.metaTitle : section ? t(`title.${section}`) : t('meta.title');
+const pageDesc = hidden ? hidden.description : blog ? blog.description : detail ? detail.metaDescription : section ? t(`desc.${section}`) : t('meta.description');
 const ogImage = new URL(`${import.meta.env.BASE_URL.replace(/\/$/, '')}/og/${lang}.png`, Astro.site);
 
 // Structured data. The @id values are the same on every page, so Google reads them as one person and one site.
@@ -29,6 +39,33 @@ const siteUrl = new URL(homeUrl(defaultLang), Astro.site).href;
 const personId = `${siteUrl}#person`;
 const websiteId = `${siteUrl}#website`;
 const employer = profile.experience.find((job) => job.current)?.company;
+const breadcrumbs = (items: { name: string; url: string }[]) => ({
+  '@type': 'BreadcrumbList',
+  itemListElement: items.map(({ name, url }, i) => ({ '@type': 'ListItem', position: i + 1, name, item: new URL(url, Astro.site).href })),
+});
+const postNodes = post
+  ? [
+      {
+        '@type': 'BlogPosting',
+        '@id': `${canonical.href}#article`,
+        headline: post.headline,
+        description: pageDesc,
+        image: ogImage.href,
+        datePublished: post.date.toISOString(),
+        dateModified: (post.updated ?? post.date).toISOString(),
+        inLanguage: lang,
+        keywords: post.tags.join(', '),
+        author: { '@id': personId },
+        publisher: { '@id': personId },
+        mainEntityOfPage: { '@id': canonical.href },
+      },
+      breadcrumbs([
+        { name: profile.name, url: homeUrl(lang) },
+        { name: t('nav.blog'), url: blogUrl(lang) },
+        { name: post.headline, url: blogUrl(lang, post.slug) },
+      ]),
+    ]
+  : [];
 const card = project && profile.projects.find((x) => x.id === project);
 const projectNodes = card
   ? [
@@ -42,14 +79,11 @@ const projectNodes = card
         author: { '@id': personId },
         keywords: card.tech.join(', '),
       },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { name: profile.name, url: homeUrl(lang) },
-          { name: t('nav.projects'), url: sectionUrl(lang, 'projects') },
-          { name: card.title, url: projectUrl(lang, card.id) },
-        ].map(({ name, url }, i) => ({ '@type': 'ListItem', position: i + 1, name, item: new URL(url, Astro.site).href })),
-      },
+      breadcrumbs([
+        { name: profile.name, url: homeUrl(lang) },
+        { name: t('nav.projects'), url: sectionUrl(lang, 'projects') },
+        { name: card.title, url: projectUrl(lang, card.id) },
+      ]),
     ]
   : [];
 const jsonLd = {
@@ -57,7 +91,7 @@ const jsonLd = {
   '@graph': [
     { '@type': 'WebSite', '@id': websiteId, url: siteUrl, name: profile.name, inLanguage: Object.keys(languages), publisher: { '@id': personId } },
     {
-      '@type': section || project ? 'WebPage' : 'ProfilePage',
+      '@type': blog && !post ? 'CollectionPage' : section || project || post ? 'WebPage' : 'ProfilePage',
       '@id': canonical.href,
       url: canonical.href,
       name: pageTitle,
@@ -66,7 +100,9 @@ const jsonLd = {
       isPartOf: { '@id': websiteId },
       ...(project
         ? { mainEntity: { '@id': `${canonical.href}#project` } }
-        : { [section ? 'about' : 'mainEntity']: { '@id': personId } }),
+        : post
+          ? { mainEntity: { '@id': `${canonical.href}#article` } }
+          : { [section || blog ? 'about' : 'mainEntity']: { '@id': personId } }),
     },
     {
       '@type': 'Person',
@@ -83,6 +119,7 @@ const jsonLd = {
       knowsAbout: ['Full-stack development', 'Mobile development', 'DevOps', ...profile.tech.flatMap((g) => g.items.map((i) => i.name))],
     },
     ...projectNodes,
+    ...postNodes,
   ],
 };
 ---
@@ -97,15 +134,17 @@ const jsonLd = {
     <meta name="theme-color" content="#0a0a0b" />
     {hidden && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
-    {(Object.keys(languages) as Lang[]).map((l) => (
+    {pageLangs.map((l) => (
       <link rel="alternate" hreflang={l} href={new URL(urlFor(l), Astro.site)} />
     ))}
-    <link rel="alternate" hreflang="x-default" href={new URL(urlFor(defaultLang), Astro.site)} />
+    <link rel="alternate" hreflang="x-default" href={new URL(urlFor(pageLangs.includes(defaultLang) ? defaultLang : lang), Astro.site)} />
     <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/favicon.svg`} />
     <link rel="sitemap" href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/sitemap-index.xml`} />
 
     <meta property="og:site_name" content={profile.name} />
-    <meta property="og:type" content={project ? 'article' : 'profile'} />
+    <meta property="og:type" content={project || post ? 'article' : blog ? 'website' : 'profile'} />
+    {post && <meta property="article:published_time" content={post.date.toISOString()} />}
+    {post?.updated && <meta property="article:modified_time" content={post.updated.toISOString()} />}
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={pageDesc} />
     <meta property="og:url" content={canonical} />
@@ -115,11 +154,22 @@ const jsonLd = {
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={t('meta.imageAlt')} />
     <meta property="og:locale" content={lang === 'es' ? 'es_CO' : 'en_US'} />
-    <meta property="og:locale:alternate" content={lang === 'es' ? 'en_US' : 'es_CO'} />
+    {pageLangs.length > 1 && <meta property="og:locale:alternate" content={lang === 'es' ? 'en_US' : 'es_CO'} />}
     <meta name="twitter:card" content="summary_large_image" />
 
     {!hidden && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     <script is:inline>document.documentElement.classList.remove('no-js');</script>
+    {/* Runs before the first paint, so the page never flashes in the wrong theme */}
+    {blog && (
+      <script is:inline>
+        (() => {
+          let theme;
+          try { theme = localStorage.getItem('lv:blog-theme'); } catch {}
+          if (theme !== 'light' && theme !== 'dark') theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+          document.documentElement.dataset.theme = theme;
+        })();
+      </script>
+    )}
   </head>
   <body class="min-h-dvh">
     {/* Hidden pages don't ask: the banner would cover their subtitles */}

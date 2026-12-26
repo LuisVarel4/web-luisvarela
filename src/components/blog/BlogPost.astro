@@ -1,0 +1,108 @@
+---
+// One article (/blog/<slug>/, /es/blog/<slug>/). Texts: src/content/blog/<lang>/<slug>.md
+import '../../styles/blog.css';
+import { render } from 'astro:content';
+import { Icon } from 'astro-icon/components';
+import Base from '../../layouts/Base.astro';
+import Header from '../Header.astro';
+import Footer from '../Footer.astro';
+import AppEmblem from '../ui/AppEmblem.astro';
+import Jump from '../diagrams/Jump.astro';
+import Drag from '../diagrams/Drag.astro';
+import PostRow from './PostRow.astro';
+import { formatDate, getPosts, postLangs, readingMinutes, slugOf, type Post } from '../../data/blog';
+import { blogUrl, profiles, projectDetails, projectUrl, sectionUrl, useTranslations, type Lang } from '../../i18n/ui';
+
+interface Props { lang: Lang; post: Post }
+const { lang, post } = Astro.props;
+const t = useTranslations(lang);
+const { title, metaTitle, description, date, updated, tags, project, diagram } = post.data;
+const slug = slugOf(post);
+const langs = await postLangs(slug);
+const { Content, headings } = await render(post);
+const toc = headings.filter((h) => h.depth === 2);
+const card = project && profiles[lang].projects.find((x) => x.id === project);
+const figure = project && projectDetails[lang][project].diagrams.find((g) => g.type === diagram);
+const more = (await getPosts(lang)).filter((p) => p.id !== post.id).slice(0, 3);
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+---
+
+<Base lang={lang} blog={{ title: metaTitle ?? `${title} · Luis Varela`, description, langs, post: { slug, headline: title, date, updated, tags } }}>
+  <Header lang={lang} current="blog" post={{ slug, langs }} />
+  <main class="mx-auto w-full max-w-7xl px-4 pb-24 pt-24 sm:px-6 md:pb-32 lg:px-10 lg:pt-28">
+    <a href={blogUrl(lang)} class="btn btn-ghost">
+      <Icon name="lucide:arrow-left" class="size-4" aria-hidden="true" />
+      {t('blog.back')}
+    </a>
+
+    <article>
+      <header class="mt-12 md:mt-16">
+        <h1 class="max-w-5xl text-balance text-[clamp(2.25rem,6vw,4.75rem)] font-extrabold leading-[1.02] tracking-tight text-ink">{title}</h1>
+        <p class="mt-6 max-w-2xl text-pretty text-lg leading-relaxed text-muted md:text-xl">{description}</p>
+        <p class="mt-6 text-sm text-muted">
+          <time datetime={iso(date)}>{formatDate(date, lang)}</time>
+          {updated && <> · {t('blog.updated')} <time datetime={iso(updated)}>{formatDate(updated, lang)}</time></>}
+          {' '}· {readingMinutes(post)} {t('blog.minutes')}
+        </p>
+      </header>
+
+      {figure && (
+        <div class="mt-12 md:mt-16" data-fx="loop">
+          {figure.type === 'jump' && <Jump diagram={figure} lang={lang} />}
+          {figure.type === 'drag' && <Drag diagram={figure} lang={lang} />}
+        </div>
+      )}
+
+      <div class="mt-12 grid gap-12 md:mt-16 lg:grid-cols-[13rem_minmax(0,42rem)] lg:gap-16 xl:gap-28">
+        {toc.length > 2 && (
+          <nav class="hidden lg:block" aria-labelledby="toc-title">
+            <div class="sticky top-28">
+              <h2 id="toc-title" class="text-sm font-semibold text-ink">{t('blog.toc')}</h2>
+              <ol class="mt-4 space-y-3 text-sm leading-snug text-muted">
+                {toc.map((h) => <li><a href={`#${h.slug}`} class="transition-colors hover:text-accent">{h.text}</a></li>)}
+              </ol>
+            </div>
+          </nav>
+        )}
+        <div class="prose min-w-0 lg:col-start-2"><Content /></div>
+      </div>
+    </article>
+
+    <div class="mt-20 grid gap-4 md:mt-28 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      {card && (
+        <section class="panel flex flex-col gap-8 p-6 sm:flex-row sm:items-center sm:p-8" data-fx="loop" aria-labelledby="post-project">
+          <AppEmblem src={card.logo} class="w-32" />
+          <div>
+            <h2 id="post-project" class="text-2xl font-bold text-ink">{card.title}</h2>
+            <p class="mt-3 leading-relaxed text-muted">{projectDetails[lang][card.id].tagline}</p>
+            <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4">
+              {card.live && (
+                <a href={card.live} target="_blank" rel="noopener" class="btn btn-primary">
+                  {t(card.id === 'hydrodrag' ? 'project.site' : 'project.open')} <Icon name="lucide:arrow-up-right" class="size-4" aria-hidden="true" />
+                </a>
+              )}
+              <a href={projectUrl(lang, card.id)} class="link-arrow">{t('blog.project')} <Icon name="lucide:arrow-right" class="size-4" aria-hidden="true" /></a>
+            </div>
+          </div>
+        </section>
+      )}
+      <section class="panel flex flex-col items-start justify-center p-6 sm:p-8" aria-labelledby="post-contact">
+        <h2 id="post-contact" class="text-2xl font-bold text-ink">{t('blog.contactTitle')}</h2>
+        <p class="mt-3 leading-relaxed text-muted">{t('blog.contactText')}</p>
+        <a href={sectionUrl(lang, 'contact')} class="link-arrow mt-6">{t('contact.send')} <Icon name="lucide:arrow-right" class="size-4" aria-hidden="true" /></a>
+      </section>
+    </div>
+
+    {more.length > 0 && (
+      <section class="mt-20 md:mt-28" aria-labelledby="more-posts">
+        <h2 id="more-posts" class="mb-8 text-3xl font-bold text-ink">{t('blog.more')}</h2>
+        {more.map((p) => <PostRow lang={lang} post={p} heading="h3" />)}
+      </section>
+    )}
+  </main>
+  <Footer lang={lang} />
+</Base>
+
+<script>
+  import '../../scripts/fx';
+</script>

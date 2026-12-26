@@ -1,22 +1,35 @@
 ---
 import { Icon } from 'astro-icon/components';
 import Logo from './ui/Logo.astro';
+import ThemeToggle from './blog/ThemeToggle.astro';
 import type { ProjectId } from '../data/types';
-import { homeUrl, languages, profiles, projectUrl, sectionUrl, sections, useTranslations, withBase, type Lang, type SectionId } from '../i18n/ui';
+import { blogUrl, homeUrl, languages, profiles, projectUrl, sectionUrl, sections, useTranslations, withBase, type Lang, type SectionId } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
   /** Section whose own page is being shown (undefined on the home page). */
-  current?: SectionId;
+  current?: SectionId | 'blog';
   /** Project whose own page is being shown. */
   project?: ProjectId;
+  /** Article being shown, and the languages it is written in. */
+  post?: { slug: string; langs: Lang[] };
 }
-const { lang, current, project } = Astro.props;
+const { lang, current, project, post } = Astro.props;
 const t = useTranslations(lang);
 const { cvUrl } = profiles[lang];
-const navIds = sections.filter((s) => s !== 'hobbies');
+const linkUrl = (l: Lang, id: SectionId | 'blog') => (id === 'blog' ? blogUrl(l) : sectionUrl(l, id));
+// The blog is not a section of the home page, so it is added here, before the contact link
+const menuIds = sections.flatMap((s) => (s === 'contact' ? (['blog', s] as const) : [s]));
+const navIds = menuIds.filter((s) => s !== 'hobbies');
 const otherLang: Lang = lang === 'en' ? 'es' : 'en';
-const switchHref = project ? projectUrl(otherLang, project) : current ? sectionUrl(otherLang, current) : homeUrl(otherLang);
+// An article without a translation switches to the other language's article list
+const switchHref = project
+  ? projectUrl(otherLang, project)
+  : post?.langs.includes(otherLang)
+    ? blogUrl(otherLang, post.slug)
+    : current
+      ? linkUrl(otherLang, current)
+      : homeUrl(otherLang);
 ---
 
 <header
@@ -28,16 +41,16 @@ const switchHref = project ? projectUrl(otherLang, project) : current ? sectionU
       <Logo class="size-9 shrink-0" />
       <span class="display text-3xl leading-none text-accent max-[359px]:hidden">LV</span>
       <span class="hidden h-6 w-px bg-line-strong sm:block lg:hidden xl:block" aria-hidden="true"></span>
-      <span class="hidden text-xs uppercase tracking-[0.2em] text-ink sm:block lg:hidden xl:block">
+      <span class="hidden text-xs uppercase tracking-[0.2em] whitespace-nowrap text-ink sm:block lg:hidden xl:block">
         Luis Varela<sup class="text-accent">™</sup>
       </span>
     </a>
 
     <nav class="hidden lg:block" aria-label="Main">
-      <ul class="flex items-center gap-4 xl:gap-7">
+      <ul class="flex items-center gap-3 xl:gap-5">
         {navIds.map((id) => (
           <li>
-            <a href={sectionUrl(lang, id)} data-section={id} aria-current={current === id ? (project ? 'true' : 'page') : undefined} class:list={['nav-link whitespace-nowrap text-[0.7rem] uppercase tracking-[0.08em] xl:tracking-[0.16em] text-muted transition-colors hover:text-ink', current === id && '!text-accent']}>
+            <a href={linkUrl(lang, id)} data-section={id} aria-current={current === id ? (project || post ? 'true' : 'page') : undefined} class:list={['nav-link whitespace-nowrap text-[0.7rem] uppercase tracking-[0.04em] xl:tracking-[0.1em] text-muted transition-colors hover:text-ink', current === id && '!text-accent']}>
               {t(`nav.${id}`)}
             </a>
           </li>
@@ -45,7 +58,8 @@ const switchHref = project ? projectUrl(otherLang, project) : current ? sectionU
       </ul>
     </nav>
 
-    <div class="flex items-center gap-2.5 sm:gap-4">
+    <div class="flex items-center gap-1.5 min-[390px]:gap-2.5 sm:gap-4">
+      {current === 'blog' && <ThemeToggle lang={lang} />}
       <a
         href={switchHref}
         hreflang={otherLang}
@@ -107,11 +121,11 @@ const switchHref = project ? projectUrl(otherLang, project) : current ? sectionU
   </div>
   <nav class="flex flex-1 flex-col justify-center px-6" aria-label="Mobile">
     <ul class="space-y-2">
-      {sections.map((id, i) => (
+      {menuIds.map((id, i) => (
         <li>
-          <a href={sectionUrl(lang, id)} class="menu-link group flex items-baseline gap-4 py-1">
+          <a href={linkUrl(lang, id)} class="menu-link group flex items-baseline gap-4 py-1">
             <span class="text-xs text-accent">{String(i + 1).padStart(2, '0')}</span>
-            <span class="display text-5xl text-ink transition-colors group-hover:text-accent sm:text-6xl">{t(`nav.${id}`)}</span>
+            <span class="display text-[min(3rem,6.5svh,8.7vw)] text-ink transition-colors group-hover:text-accent sm:text-[min(3.75rem,6.5svh)]">{t(`nav.${id}`)}</span>
           </a>
         </li>
       ))}

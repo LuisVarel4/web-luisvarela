@@ -1,0 +1,40 @@
+---
+// Light/dark switch for the blog. Base.astro sets the first theme: the saved choice, or the system's.
+import { Icon } from 'astro-icon/components';
+import { useTranslations, type Lang } from '../../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<button type="button" class="theme-toggle" data-theme-toggle data-to-light={t('theme.toLight')} data-to-dark={t('theme.toDark')} aria-label={t('theme.toLight')}>
+  <Icon name="lucide:sun" class="to-light size-4" aria-hidden="true" />
+  <Icon name="lucide:moon" class="to-dark size-4" aria-hidden="true" />
+</button>
+
+<style>
+  .theme-toggle { display: grid; place-items: center; width: 2rem; height: 2rem; cursor: pointer; color: var(--color-muted); transition: color 0.2s; }
+  .theme-toggle:hover { color: var(--color-accent); }
+  .to-dark, :global([data-theme='light']) .to-light { display: none; }
+  :global([data-theme='light']) .to-dark { display: block; }
+  :global(.no-js) .theme-toggle { display: none; }
+</style>
+
+<script>
+  const root = document.documentElement;
+  const button = document.querySelector<HTMLButtonElement>('[data-theme-toggle]')!;
+  const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+
+  const sync = () => {
+    button.setAttribute('aria-label', (root.dataset.theme === 'light' ? button.dataset.toDark : button.dataset.toLight)!);
+    // The browser's own bar follows the page background
+    if (themeColor) themeColor.content = getComputedStyle(root).getPropertyValue('--color-bg').trim();
+  };
+  sync();
+  button.addEventListener('click', () => {
+    root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+    try { localStorage.setItem('lv:blog-theme', root.dataset.theme); } catch {}
+    sync();
+  });
+</script>

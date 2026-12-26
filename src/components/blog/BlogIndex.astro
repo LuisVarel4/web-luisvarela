@@ -1,0 +1,32 @@
+---
+// The article list (/blog/, /es/blog/)
+import '../../styles/blog.css';
+import Base from '../../layouts/Base.astro';
+import Header from '../Header.astro';
+import Footer from '../Footer.astro';
+import PostRow from './PostRow.astro';
+import { getPosts } from '../../data/blog';
+import { languages, useTranslations, type Lang } from '../../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const posts = await getPosts(lang);
+---
+
+<Base lang={lang} blog={{ title: t('blog.metaTitle'), description: t('blog.metaDescription'), langs: Object.keys(languages) as Lang[] }}>
+  <Header lang={lang} current="blog" />
+  <main class="mx-auto min-h-[70svh] w-full max-w-7xl px-4 pb-24 pt-32 sm:px-6 md:pb-32 lg:px-10 lg:pt-40">
+    <h1 class="display text-[clamp(3.5rem,11vw,8rem)] text-ink">{t('blog.title')}</h1>
+    <p class="mt-6 max-w-xl text-balance text-lg leading-relaxed text-muted">{t('blog.intro')}</p>
+    <div class="mt-14 border-b border-line md:mt-20">
+      {posts.map((post) => <PostRow lang={lang} post={post} />)}
+      {!posts.length && <p class="border-t border-line py-12 text-muted">{t('blog.empty')}</p>}
+    </div>
+  </main>
+  <Footer lang={lang} />
+</Base>
+
+<script>
+  import '../../scripts/fx';
+</script>
