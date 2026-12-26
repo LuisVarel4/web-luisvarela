@@ -29,6 +29,7 @@ const strings = {
       'Luis Varela · Software Engineer in Medellín · Full-Stack, Mobile, DevOps',
     'meta.description':
       'Luis Varela, software engineer in Medellín, Colombia, available remotely worldwide. Full-stack web, Flutter and React mobile apps, DevOps and AWS.',
+    'meta.imageAlt': 'Luis Varela, software engineer in Medellín, next to a glowing orange black hole',
     'nav.about': 'About',
     'nav.experience': 'Experience',
     'nav.projects': 'Projects',
@@ -138,6 +139,7 @@ const strings = {
       'Luis Varela · Ingeniero de Software en Medellín · Full-Stack, Móvil, DevOps',
     'meta.description':
       'Luis Varela, ingeniero de software en Medellín, Colombia, disponible en remoto para todo el mundo. Web full-stack, apps móviles con Flutter y React, DevOps y AWS.',
+    'meta.imageAlt': 'Luis Varela, ingeniero de software en Medellín, junto a un agujero negro naranja brillante',
     'nav.about': 'Sobre mí',
     'nav.experience': 'Experiencia',
     'nav.projects': 'Proyectos',

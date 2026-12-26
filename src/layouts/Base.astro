@@ -22,7 +22,7 @@ const canonical = new URL(urlFor(lang), Astro.site);
 const detail = project && projectDetails[lang][project];
 const pageTitle = hidden ? `${hidden.title} · Luis Varela` : detail ? detail.metaTitle : section ? t(`title.${section}`) : t('meta.title');
 const pageDesc = hidden ? hidden.description : detail ? detail.metaDescription : section ? t(`desc.${section}`) : t('meta.description');
-const ogImage = new URL(`${import.meta.env.BASE_URL.replace(/\/$/, '')}/og-image.png`, Astro.site);
+const ogImage = new URL(`${import.meta.env.BASE_URL.replace(/\/$/, '')}/og/${lang}.png`, Astro.site);
 
 // Structured data. The @id values are the same on every page, so Google reads them as one person and one site.
 const siteUrl = new URL(homeUrl(defaultLang), Astro.site).href;
@@ -104,12 +104,18 @@ const jsonLd = {
     <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/favicon.svg`} />
     <link rel="sitemap" href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/sitemap-index.xml`} />
 
+    <meta property="og:site_name" content={profile.name} />
     <meta property="og:type" content={project ? 'article' : 'profile'} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={pageDesc} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={t('meta.imageAlt')} />
     <meta property="og:locale" content={lang === 'es' ? 'es_CO' : 'en_US'} />
+    <meta property="og:locale:alternate" content={lang === 'es' ? 'en_US' : 'es_CO'} />
     <meta name="twitter:card" content="summary_large_image" />
 
     {!hidden && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
