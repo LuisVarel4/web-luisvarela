@@ -4,29 +4,36 @@ import '../../styles/blog.css';
 import Base from '../../layouts/Base.astro';
 import Header from '../Header.astro';
 import Footer from '../Footer.astro';
-import PostRow from './PostRow.astro';
-import { getPosts } from '../../data/blog';
+import PostCard from './PostCard.astro';
+import PostSearch from './PostSearch.astro';
+import { getPosts, topicsOf } from '../../data/blog';
 import { languages, useTranslations, type Lang } from '../../i18n/ui';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const posts = await getPosts(lang);
+const [latest, ...older] = posts;
 ---
 
 <Base lang={lang} blog={{ title: t('blog.metaTitle'), description: t('blog.metaDescription'), langs: Object.keys(languages) as Lang[] }}>
   <Header lang={lang} current="blog" />
-  <main class="mx-auto min-h-[70svh] w-full max-w-7xl px-4 pb-24 pt-32 sm:px-6 md:pb-32 lg:px-10 lg:pt-40">
-    <h1 class="display text-[clamp(3.5rem,11vw,8rem)] text-ink">{t('blog.title')}</h1>
+  <main class="blog-sky mx-auto min-h-[70svh] w-full max-w-7xl px-4 pb-24 pt-28 sm:px-6 md:pb-32 lg:px-10 lg:pt-36">
+    <h1 class="display text-[clamp(3.25rem,8vw,6rem)] text-ink">{t('blog.title')}</h1>
     <p class="mt-6 max-w-xl text-balance text-lg leading-relaxed text-muted">{t('blog.intro')}</p>
-    <div class="mt-14 border-b border-line md:mt-20">
-      {posts.map((post) => <PostRow lang={lang} post={post} />)}
-      {!posts.length && <p class="border-t border-line py-12 text-muted">{t('blog.empty')}</p>}
+    {posts.length > 1 && <div class="mt-10 md:mt-12"><PostSearch lang={lang} topics={topicsOf(posts)} /></div>}
+    <div data-posts class="mt-10 border-t border-line pt-10 md:mt-12 md:pt-12">
+      {latest ? <PostCard lang={lang} post={latest} featured searchable /> : <p class="text-muted">{t('blog.empty')}</p>}
+    </div>
+    {older.length > 0 && (
+      <div data-posts class="mt-16 grid gap-x-10 gap-y-14 border-t border-line pt-12 md:mt-20 md:grid-cols-2 md:pt-16">
+        {older.map((post) => <PostCard lang={lang} post={post} searchable />)}
+      </div>
+    )}
+    <div data-no-results class="mt-10 border-t border-line pt-12 md:mt-12" hidden>
+      <p class="text-lg text-ink">{t('blog.none')}</p>
+      <button type="button" class="btn btn-ghost mt-6 cursor-pointer">{t('blog.clear')}</button>
     </div>
   </main>
   <Footer lang={lang} />
 </Base>
-
-<script>
-  import '../../scripts/fx';
-</script>

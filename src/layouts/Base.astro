@@ -13,26 +13,30 @@ interface Props {
   project?: ProjectId;
   /** Set on pages that search engines should not list. */
   hidden?: { title: string; description: string; url: (lang: Lang) => string };
+  /** Set on other pages that search engines may list, such as a privacy policy. */
+  page?: { title: string; description: string; url: (lang: Lang) => string };
   /** Set on blog pages, which also have a light theme. Without `post`, it is the article list. */
   blog?: {
     title: string;
     description: string;
     /** Languages the page exists in */
     langs: Lang[];
-    post?: { slug: string; headline: string; date: Date; updated?: Date; tags: string[] };
+    post?: { slug: string; headline: string; date: Date; updated?: Date; tags: string[]; cover?: string };
   };
 }
-const { lang, section, project, hidden, blog } = Astro.props;
+const { lang, section, project, hidden, page, blog } = Astro.props;
+const custom = hidden ?? page;
 const post = blog?.post;
 const pageLangs = blog?.langs ?? (Object.keys(languages) as Lang[]);
 const t = useTranslations(lang);
 const profile = profiles[lang];
-const urlFor = (l: Lang) => (hidden ? hidden.url(l) : blog ? blogUrl(l, post?.slug) : project ? projectUrl(l, project) : section ? sectionUrl(l, section) : homeUrl(l));
+const urlFor = (l: Lang) => (custom ? custom.url(l) : blog ? blogUrl(l, post?.slug) : project ? projectUrl(l, project) : section ? sectionUrl(l, section) : homeUrl(l));
 const canonical = new URL(urlFor(lang), Astro.site);
 const detail = project && projectDetails[lang][project];
-const pageTitle = hidden ? `${hidden.title} · Luis Varela` : blog ? blog.title : detail ? detail.metaTitle : section ? t(`title.${section}`) : t('meta.title');
-const pageDesc = hidden ? hidden.description : blog ? blog.description : detail ? detail.metaDescription : section ? t(`desc.${section}`) : t('meta.description');
-const ogImage = new URL(`${import.meta.env.BASE_URL.replace(/\/$/, '')}/og/${lang}.png`, Astro.site);
+const pageTitle = hidden ? `${hidden.title} · Luis Varela` : page ? page.title : blog ? blog.title : detail ? detail.metaTitle : section ? t(`title.${section}`) : t('meta.title');
+const pageDesc = custom ? custom.description : blog ? blog.description : detail ? detail.metaDescription : section ? t(`desc.${section}`) : t('meta.description');
+// Articles with a cover have their own share image, with the title on it
+const ogImage = new URL(withBase(post?.cover ? `/og/blog/${post.slug}-${lang}.jpg` : `/og/${lang}.png`), Astro.site);
 
 // Structured data. The @id values are the same on every page, so Google reads them as one person and one site.
 const siteUrl = new URL(homeUrl(defaultLang), Astro.site).href;
@@ -91,7 +95,7 @@ const jsonLd = {
   '@graph': [
     { '@type': 'WebSite', '@id': websiteId, url: siteUrl, name: profile.name, inLanguage: Object.keys(languages), publisher: { '@id': personId } },
     {
-      '@type': blog && !post ? 'CollectionPage' : section || project || post ? 'WebPage' : 'ProfilePage',
+      '@type': blog && !post ? 'CollectionPage' : section || project || post || page ? 'WebPage' : 'ProfilePage',
       '@id': canonical.href,
       url: canonical.href,
       name: pageTitle,
@@ -102,7 +106,7 @@ const jsonLd = {
         ? { mainEntity: { '@id': `${canonical.href}#project` } }
         : post
           ? { mainEntity: { '@id': `${canonical.href}#article` } }
-          : { [section || blog ? 'about' : 'mainEntity']: { '@id': personId } }),
+          : { [section || blog || page ? 'about' : 'mainEntity']: { '@id': personId } }),
     },
     {
       '@type': 'Person',
@@ -142,17 +146,17 @@ const jsonLd = {
     <link rel="sitemap" href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/sitemap-index.xml`} />
 
     <meta property="og:site_name" content={profile.name} />
-    <meta property="og:type" content={project || post ? 'article' : blog ? 'website' : 'profile'} />
+    <meta property="og:type" content={project || post ? 'article' : blog || page ? 'website' : 'profile'} />
     {post && <meta property="article:published_time" content={post.date.toISOString()} />}
     {post?.updated && <meta property="article:modified_time" content={post.updated.toISOString()} />}
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={pageDesc} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
-    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:type" content={post?.cover ? 'image/jpeg' : 'image/png'} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={t('meta.imageAlt')} />
+    <meta property="og:image:alt" content={post?.cover ?? t('meta.imageAlt')} />
     <meta property="og:locale" content={lang === 'es' ? 'es_CO' : 'en_US'} />
     {pageLangs.length > 1 && <meta property="og:locale:alternate" content={lang === 'es' ? 'en_US' : 'es_CO'} />}
     <meta name="twitter:card" content="summary_large_image" />

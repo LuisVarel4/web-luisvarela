@@ -1,0 +1,71 @@
+---
+// An app's privacy policy (/projects/qr-fast/privacy/). Texts: src/data/privacy.ts.
+import { Icon } from 'astro-icon/components';
+import Base from '../layouts/Base.astro';
+import Header from './Header.astro';
+import Footer from './Footer.astro';
+import type { ProjectId } from '../data/types';
+import { formatDate } from '../data/blog';
+import { privacyPolicies } from '../data/privacy';
+import { contact } from '../data/shared';
+import { privacyUrl, profiles, projectUrl, useTranslations, withBase, type Lang } from '../i18n/ui';
+
+interface Props { lang: Lang; project: ProjectId }
+const { lang, project } = Astro.props;
+const t = useTranslations(lang);
+const card = profiles[lang].projects.find((x) => x.id === project)!;
+const policy = privacyPolicies[project]!;
+const { metaTitle, metaDescription, summary, sections } = policy[lang];
+const h2 = 'text-xl font-semibold text-ink md:text-2xl';
+const row = 'grid gap-5 border-t border-line py-10 md:grid-cols-[14rem_minmax(0,1fr)] md:gap-12';
+---
+
+<Base lang={lang} page={{ title: metaTitle, description: metaDescription, url: (l) => privacyUrl(l, project) }}>
+  <Header lang={lang} current="projects" project={project} switchTo={(l) => privacyUrl(l, project)} />
+  <main class="relative isolate pt-16 lg:pt-20">
+    <div class="bg-space absolute inset-x-0 top-0 -z-10 h-[36rem] opacity-60 [mask-image:linear-gradient(black,transparent)]" aria-hidden="true"></div>
+    <div class="mx-auto w-full max-w-4xl px-4 pb-24 pt-8 sm:px-6 md:pb-32">
+      <a href={projectUrl(lang, project)} class="btn btn-ghost">
+        <Icon name="lucide:arrow-left" class="size-4" aria-hidden="true" />
+        {card.title}
+      </a>
+
+      <header class="mt-12 flex items-center gap-5 sm:gap-7">
+        <img src={withBase(card.logo)} alt="" width="96" height="96" class="size-16 shrink-0 sm:size-20" />
+        <div>
+          <h1 class="text-3xl font-extrabold leading-tight tracking-tight text-ink md:text-5xl">{t('privacy.title')}</h1>
+          <p class="mt-2 text-muted">{card.title} · {t('privacy.updated')} <time datetime={policy.updated.toISOString().slice(0, 10)}>{formatDate(policy.updated, lang)}</time></p>
+        </div>
+      </header>
+
+      <p class="panel panel-marks mb-14 mt-10 p-6 text-lg leading-relaxed text-ink md:p-8 md:text-xl">{summary}</p>
+
+      {sections.map((s) => (
+        <section class={row}>
+          <h2 class={h2}>{s.title}</h2>
+          <div class="space-y-5 leading-relaxed text-muted">
+            {s.text?.map((x) => <p>{x}</p>)}
+            {s.items && (
+              <dl class="space-y-5">
+                {s.items.map((x) => (
+                  <div>
+                    <dt class="font-semibold text-ink">{x.term}</dt>
+                    <dd class="mt-1">{x.text}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </div>
+        </section>
+      ))}
+      <section class={row}>
+        <h2 class={h2}>{t('privacy.contact')}</h2>
+        <p class="leading-relaxed text-muted">
+          {t('privacy.contactText')}{' '}
+          <a href={`mailto:${contact.email}?subject=${encodeURIComponent(card.title)}`} class="text-ink underline decoration-accent decoration-2 underline-offset-4 transition-colors hover:text-accent">{contact.email}</a>
+        </p>
+      </section>
+    </div>
+  </main>
+  <Footer lang={lang} />
+</Base>

@@ -13,8 +13,10 @@ interface Props {
   project?: ProjectId;
   /** Article being shown, and the languages it is written in. */
   post?: { slug: string; langs: Lang[] };
+  /** This page in another language, when it is none of the above. */
+  switchTo?: (lang: Lang) => string;
 }
-const { lang, current, project, post } = Astro.props;
+const { lang, current, project, post, switchTo } = Astro.props;
 const t = useTranslations(lang);
 const { cvUrl } = profiles[lang];
 const linkUrl = (l: Lang, id: SectionId | 'blog') => (id === 'blog' ? blogUrl(l) : sectionUrl(l, id));
@@ -23,7 +25,9 @@ const menuIds = sections.flatMap((s) => (s === 'contact' ? (['blog', s] as const
 const navIds = menuIds.filter((s) => s !== 'hobbies');
 const otherLang: Lang = lang === 'en' ? 'es' : 'en';
 // An article without a translation switches to the other language's article list
-const switchHref = project
+const switchHref = switchTo
+  ? switchTo(otherLang)
+  : project
   ? projectUrl(otherLang, project)
   : post?.langs.includes(otherLang)
     ? blogUrl(otherLang, post.slug)

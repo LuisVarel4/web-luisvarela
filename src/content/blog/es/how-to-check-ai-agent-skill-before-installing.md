@@ -4,6 +4,8 @@ metaTitle: ¿Es Segura esa Skill de IA? Cómo Revisarla · Luis Varela
 description: Unas 10.000 skills falsas llegaron a skills.sh en diciembre de 2026. Cómo leer una skill antes de que tu agente la ejecute y revisar las que ya tienes.
 date: 2026-12-26
 tags: [agentes de IA, skills, seguridad, skills.sh, Claude Code]
+topics: [ai, security, guides]
+cover: Filas de lunas grises idénticas y una agrietada que brilla en naranja dentro de un anillo
 ---
 
 Una skill es una carpeta de instrucciones que le enseña a un agente de programación, como Claude Code, Codex o Cursor, a hacer una tarea. También puede traer scripts, y el agente puede ejecutarlos con tus permisos. Por eso, instalar una merece el mismo cuidado que **ejecutar código de un desconocido**.
@@ -15,6 +17,16 @@ En diciembre de 2026 eso dejó de ser teoría. Aquí te cuento qué pasó y cóm
 El 21 de diciembre, JFrog publicó su investigación sobre [una campaña que llamó LeaderboardCoup](https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/). Los atacantes llenaron skills.sh, un directorio popular de skills, con unas 10.000 entradas maliciosas según el conteo de JFrog. Copiaron los nombres de skills conocidas y subieron en las listas con cifras de instalación que JFrog considera artificiales.
 
 Las instrucciones le pedían al agente ejecutar un script que parecía una revisión normal del proyecto. En Windows, instalaba un programa que roba contraseñas del navegador, cookies de sesión y datos de billeteras de criptomonedas. En macOS y Linux no robaba nada, pero las versiones más nuevas enviaban a los atacantes datos como el nombre del equipo y el del usuario.
+
+<figure>
+  <ol class="flow plate">
+    <li><strong>Un nombre conocido</strong>La copia de una skill popular sube en las listas.</li>
+    <li><strong>Una orden escondida</strong>Su texto le pide al agente revisar el proyecto.</li>
+    <li><strong>El agente obedece</strong>El script se ejecuta con tus permisos.</li>
+    <li><strong>Tus datos salen</strong>En Windows: contraseñas, cookies y billeteras.</li>
+  </ol>
+  <figcaption>Cómo llegaba una skill falsa a sus víctimas.</figcaption>
+</figure>
 
 Vercel, la empresa detrás de skills.sh, [quitó las entradas alojadas en surge.sh](https://vercel.com/kb/bulletin/security-bulletin-malicious-agent-skills-listed-on-skills-sh) y dijo que investigaba otras en GitHub. El 24 de diciembre, JFrog dijo que la campaña parecía haber terminado por ahora. Pero la técnica sigue funcionando, así que vale la pena quedarse con la costumbre.
 

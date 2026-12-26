@@ -1,0 +1,53 @@
+---
+// Search box and topic filter over the article list. Behavior lives in src/scripts/search.ts.
+import { Icon } from 'astro-icon/components';
+import { useTranslations, type Lang } from '../../i18n/ui';
+import type { Topic } from '../../data/blog';
+
+interface Props { lang: Lang; topics: Topic[] }
+const { lang, topics } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<search class="post-search" data-post-search data-one={t('blog.foundOne')} data-many={t('blog.foundMany')}>
+  <div class="field">
+    <Icon name="lucide:search" class="size-5" aria-hidden="true" />
+    <input type="search" aria-label={t('blog.search')} placeholder={t('blog.search')} autocomplete="off" spellcheck="false" enterkeyhint="search" />
+  </div>
+  <fieldset>
+    <legend class="sr-only">{t('blog.filter')}</legend>
+    <label><input type="radio" name="topic" value="" checked /><span>{t('blog.all')}</span></label>
+    {topics.map((topic) => <label><input type="radio" name="topic" value={topic} /><span>{t(`topic.${topic}`)}</span></label>)}
+  </fieldset>
+  <p class="count" role="status"></p>
+</search>
+{/* It filters in the browser, so there is nothing to offer without JavaScript */}
+<noscript><style is:inline>.post-search { display: none !important; }</style></noscript>
+
+<style>
+  .post-search { display: grid; gap: 1.25rem 2rem; align-items: center; }
+  @media (min-width: 1024px) { .post-search { grid-template-columns: minmax(0, 26rem) minmax(0, 1fr) auto; } }
+  .field { position: relative; color: var(--color-muted); }
+  .field svg { position: absolute; top: 50%; left: 1rem; translate: 0 -50%; pointer-events: none; }
+  .field input {
+    width: 100%; height: 3.25rem; padding: 0 1rem 0 3rem; font-size: 1rem; /* smaller makes iPhones zoom in */
+    border: 1px solid var(--color-line-strong); background: var(--color-surface); color: var(--color-ink); accent-color: var(--color-accent);
+    transition: border-color 0.2s;
+  }
+  .field input::placeholder { color: var(--color-muted); opacity: 1; }
+  .field input:hover { border-color: var(--color-muted); }
+  .field input:focus { border-color: var(--color-accent); outline: 1px solid var(--color-accent); outline-offset: 0; }
+  fieldset { display: flex; flex-wrap: wrap; gap: 0.5rem; min-width: 0; }
+  label { position: relative; cursor: pointer; }
+  label input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  label span { display: flex; align-items: center; height: 2.75rem; padding: 0 1rem; border: 1px solid var(--color-line-strong); font-size: 0.875rem; color: var(--color-muted); transition: color 0.2s, border-color 0.2s, background-color 0.2s; }
+  label:hover span { border-color: var(--color-accent); color: var(--color-accent); }
+  label input:checked + span { border-color: var(--color-accent); background: var(--color-accent); font-weight: 650; color: var(--color-on-accent); }
+  label input:focus-visible + span { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+  .count { font-size: 0.875rem; color: var(--color-muted); }
+  .count:empty { display: none; }
+</style>
+
+<script>
+  import '../../scripts/search';
+</script>

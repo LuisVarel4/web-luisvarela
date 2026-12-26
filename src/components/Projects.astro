@@ -85,6 +85,9 @@ const wide = (i: number) => i === 0 || (i === last && last % 2 === 1);
                 {t('projects.live')} <Icon name="lucide:arrow-up-right" class="size-4" />
               </a>
             )}
+            {!proj.live && proj.soon && (
+              <span class="inline-flex items-center gap-2 text-sm text-muted"><Icon name="lucide:clock" class="size-4 text-accent" aria-hidden="true" />{proj.soon}</span>
+            )}
             {proj.admin && (
               <a href={proj.admin} target="_blank" rel="noopener" class="link-arrow">
                 {t('projects.admin')} <Icon name="lucide:arrow-up-right" class="size-4" />

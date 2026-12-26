@@ -4,6 +4,8 @@ metaTitle: Cómo Medir tu Salto Vertical con el Celular · Luis Varela
 description: Graba un salto en cámara lenta, cuenta los cuadros que pasas en el aire y convierte ese tiempo en altura. Los pasos, la fórmula y los errores comunes.
 date: 2026-12-26
 tags: [salto vertical, tiempo de vuelo, cámara lenta, Pounce]
+topics: [guides]
+cover: El logo de Pounce, un puma sobre un resorte, en lo más alto de un salto punteado sobre el borde de un planeta
 project: pounce
 diagram: jump
 ---

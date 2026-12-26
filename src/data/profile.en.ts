@@ -1,5 +1,5 @@
 import type { Profile } from './types';
-import { certifications, cv, hobbyLinks, hydrodragImages, pounceImages, sigapImages, techItems } from './shared';
+import { certifications, cv, hobbyLinks, hydrodragImages, pounceImages, qrFastImages, qrFastStore, sigapImages, techItems } from './shared';
 
 export const profile: Profile = {
   name: 'Luis Varela',
@@ -121,6 +121,19 @@ export const profile: Profile = {
       icon: 'lucide:waves',
       logo: '/projects/hydrodrag/logo.svg',
       images: hydrodragImages('en'),
+    },
+    {
+      id: 'qr-fast',
+      title: 'QR fast',
+      kind: 'Chrome extension',
+      description:
+        'Chrome extension that makes a QR code from any page and gives it a style: 16 looks, your logo in the middle, your colors and 6 animations. Every change is test-scanned, so you know the code can be read before you print it. It also scans codes from a page, an image or the camera, makes up to 500 at once, and does it all on your device, with no account or tracking.',
+      tech: ['JavaScript', 'Chrome Extension (MV3)', 'Canvas', 'SVG', 'Service Worker', 'Playwright', 'ZXing'],
+      live: qrFastStore || undefined,
+      soon: 'Coming soon to the Chrome Web Store',
+      icon: 'lucide:qr-code',
+      logo: '/projects/qr-fast/logo.webp',
+      images: qrFastImages('en'),
     },
   ],
   tech: [

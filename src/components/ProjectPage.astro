@@ -13,7 +13,8 @@ import Jump from './diagrams/Jump.astro';
 import Drag from './diagrams/Drag.astro';
 import { dust } from '../scripts/ascii';
 import type { ProjectId } from '../data/types';
-import { profiles, projectDetails, projectUrl, sectionUrl, useTranslations, type Lang } from '../i18n/ui';
+import { privacyIds } from '../data/privacy';
+import { openLabel, privacyUrl, profiles, projectDetails, projectUrl, sectionUrl, useTranslations, type Lang } from '../i18n/ui';
 
 interface Props { lang: Lang; project: ProjectId }
 const { lang, project } = Astro.props;
@@ -61,8 +62,11 @@ const dustBold = dust(83, 10, 24, '/{}<>|01.:_#+', 0.13);
           <div class="rise mt-8 flex flex-wrap items-center gap-x-6 gap-y-5" style="--d:0.24s">
             {card.live && (
               <a href={card.live} target="_blank" rel="noopener" class="btn btn-primary">
-                {t(project === 'hydrodrag' ? 'project.site' : 'project.open')} <Icon name="lucide:arrow-up-right" class="size-4" aria-hidden="true" />
+                {t(openLabel(project))} <Icon name="lucide:arrow-up-right" class="size-4" aria-hidden="true" />
               </a>
+            )}
+            {!card.live && card.soon && (
+              <span class="inline-flex items-center gap-2 text-sm text-muted"><Icon name="lucide:clock" class="size-4 text-accent" aria-hidden="true" />{card.soon}</span>
             )}
             {card.admin && (
               <a href={card.admin} target="_blank" rel="noopener" class="link-arrow">
@@ -72,6 +76,11 @@ const dustBold = dust(83, 10, 24, '/{}<>|01.:_#+', 0.13);
             {card.repo && (
               <a href={card.repo} target="_blank" rel="noopener" class="link-arrow">
                 {t('projects.repo')} <Icon name="lucide:arrow-up-right" class="size-4" aria-hidden="true" />
+              </a>
+            )}
+            {privacyIds.includes(project) && (
+              <a href={privacyUrl(lang, project)} class="link-arrow">
+                {t('privacy.title')} <Icon name="lucide:arrow-right" class="size-4" aria-hidden="true" />
               </a>
             )}
           </div>
@@ -170,8 +179,8 @@ const dustBold = dust(83, 10, 24, '/{}<>|01.:_#+', 0.13);
       <div class={wrap}>
         <h2 id="other-projects" class={h2}>{t('project.others')}</h2>
         <div class="mt-10 grid gap-4 md:grid-cols-2">
-          {others.map((o) => (
-            <a href={projectUrl(lang, o.id)} data-fx="loop" class="panel group flex flex-col overflow-hidden transition-colors hover:border-accent/50 sm:flex-row">
+          {others.map((o, i) => (
+            <a href={projectUrl(lang, o.id)} data-fx="loop" class:list={['panel group flex flex-col overflow-hidden transition-colors hover:border-accent/50 sm:flex-row', others.length % 2 === 1 && i === others.length - 1 && 'md:col-span-2']}>
               <span class="relative isolate flex shrink-0 items-center justify-center overflow-hidden border-b border-line bg-surface-2 py-6 sm:w-48 sm:border-b-0 sm:border-r">
                 <span class="dust-bg [mask-image:none]" aria-hidden="true">
                   <span class="dust-layer dust-fine whitespace-pre" set:html={dustFine} />

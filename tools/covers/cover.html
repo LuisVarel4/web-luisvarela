@@ -1,0 +1,214 @@
+<!doctype html>
+<meta charset="utf-8" />
+<!-- Article covers, used by render.mjs. ?art=<scene> draws a cover, &share=1 moves it to the right
+     to leave room for the title, and ?bg=<image>&title=... puts the title over that image. -->
+<style>
+  @font-face { font-family: Katagami; font-weight: 400 800; src: url('../../src/assets/fonts/katagami-sans-latin.woff2') format('woff2'); }
+  * { margin: 0; box-sizing: border-box; }
+  html, body { width: 100vw; height: 100vh; overflow: hidden; background: #0a0a0b; }
+  canvas, svg.over, .card { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .card { display: none; padding: 64px 68px; color: #ecebe6; font-family: Katagami, sans-serif; background: linear-gradient(90deg, rgb(10 10 11 / 0.82) 0 32%, transparent 66%); }
+  .share .card { display: flex; flex-direction: column; }
+  .share canvas { display: none; }
+  .brand { display: flex; align-items: center; gap: 18px; font-size: 25px; font-weight: 600; letter-spacing: 0.04em; }
+  .brand svg { width: 50px; height: 50px; }
+  h1 { margin-top: auto; max-width: 690px; font-weight: 800; line-height: 1.02; letter-spacing: -0.02em; text-wrap: balance; }
+  hr { width: 44px; height: 5px; margin: 34px 0 0; border: 0; background: #ff5a1f; }
+</style>
+<canvas></canvas>
+<svg class="over" preserveAspectRatio="xMidYMid slice"></svg>
+<div class="card">
+  <div class="brand"><span id="mark"></span>web.luisvarela.dev</div>
+  <h1></h1>
+  <hr />
+</div>
+
+<script id="fs" type="x-shader">#version 300 es
+precision highp float;
+out vec4 O;
+uniform vec2 R; uniform float shift;
+
+const vec3 ACCENT = vec3(1.0, .102, .0137);   // --color-accent, linear
+const vec3 CREAM = vec3(.84, .72, .58);
+#define PI 3.14159265
+
+float h1(vec3 p){ p = fract(p*.3183099+.1); p *= 17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+vec2 h2(vec2 p){ return fract(sin(vec2(dot(p,vec2(127.1,311.7)), dot(p,vec2(269.5,183.3))))*43758.5453); }
+vec3 h3(vec3 p){ return fract(sin(vec3(dot(p,vec3(127.1,311.7,74.7)),dot(p,vec3(269.5,183.3,246.1)),dot(p,vec3(113.5,271.9,124.6))))*43758.5453); }
+float noise(vec3 x){ vec3 i=floor(x), f=fract(x); f=f*f*(3.-2.*f);
+  return mix(mix(mix(h1(i),h1(i+vec3(1,0,0)),f.x),mix(h1(i+vec3(0,1,0)),h1(i+vec3(1,1,0)),f.x),f.y),
+             mix(mix(h1(i+vec3(0,0,1)),h1(i+vec3(1,0,1)),f.x),mix(h1(i+vec3(0,1,1)),h1(i+vec3(1,1,1)),f.x),f.y),f.z); }
+float fbm(vec3 p){ float a=.5,s=0.; for(int i=0;i<6;i++){ s+=a*noise(p); p=p*2.03+7.1; a*=.5; } return s; }
+// distances to the two nearest cell points: cracks and craters
+vec2 voro(vec3 x){ vec3 n=floor(x), f=fract(x); vec2 d=vec2(8.);
+  for(int k=-1;k<=1;k++)for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){ vec3 g=vec3(i,j,k); vec3 r=g+h3(n+g)-f; float q=dot(r,r);
+    if(q<d.x){d.y=d.x;d.x=q;} else if(q<d.y)d.y=q; } return sqrt(d); }
+mat2 rot(float a){ float c=cos(a),s=sin(a); return mat2(c,-s,s,c); }
+
+vec3 stars(vec2 uv){ vec3 c=vec3(0);
+  for(int l=0;l<3;l++){ float s=9.+float(l)*9.; vec2 g=uv*s+float(l)*31.7, id=floor(g), r=h2(id);
+    float d=length(fract(g)-.2-.6*r)/s*20., b=pow(fract(r.x*91.7+r.y*37.3),20.);
+    c+=mix(vec3(1.,.62,.42),vec3(1.,.95,.88),fract(r.y*57.))*b*exp(-d*d*900./(1.+5.*b))*1.3; }
+  return c; }
+vec3 sky(vec2 uv, vec2 glow, float amt){
+  float n=fbm(vec3(uv*1.1,2.)), m=fbm(vec3(uv*2.4+n*1.6,9.));
+  vec3 c=vec3(.0030,.0030,.0034);
+  c+=vec3(1.,.17,.055)*amt*exp(-2.3*length((uv-glow)*vec2(.7,1.)))*(.25+1.5*m*n);
+  return c+stars(uv)*.75; }
+
+#if ART == 0
+/* ---- 0: a drop of liquid with a planet's ring ---- */
+vec3 Ldrop=normalize(vec3(-.75,.72,.62));
+float roundCone(vec3 p,float a,float b,float h){ vec2 q=vec2(length(p.xz),p.y); float k=(a-b)/h, e=sqrt(1.-k*k), t=dot(q,vec2(-k,e));
+  if(t<0.)return length(q)-a; if(t>e*h)return length(q-vec2(0,h))-b; return dot(q,vec2(e,k))-a; }
+float smin(float a,float b,float k){ float h=max(k-abs(a-b),0.)/k; return min(a,b)-h*h*h*k/6.; }
+float drop(vec3 p){
+  vec3 q=p; q.x-=.10*smoothstep(.4,2.3,p.y)*(p.y-.4);
+  float d=smin(roundCone(q,1.,.30,1.18),roundCone(q-vec3(0,1.05,0),.36,.035,1.0),.55);
+  d+=.016*sin(5.*p.y+3.*p.x+2.*noise(p*1.6))*smoothstep(1.3,-.6,p.y);
+  d=min(d,length(p-vec3(.33,2.62,.0))-.105);
+  d=min(d,length(p-vec3(.50,3.02,.1))-.05);
+  return d; }
+vec3 ndrop(vec3 p){ vec2 e=vec2(.0012,0); return normalize(vec3(drop(p+e.xyy)-drop(p-e.xyy),drop(p+e.yxy)-drop(p-e.yxy),drop(p+e.yyx)-drop(p-e.yyx))); }
+const vec3 RN=normalize(vec3(.10,1.,.36));
+float ringA(float r){ float b=noise(vec3(r*26.,3.,1.))*.6+noise(vec3(r*90.,7.,2.))*.4;
+  return smoothstep(1.42,1.50,r)*smoothstep(2.62,2.45,r)*(.25+.9*b)*(1.-.92*smoothstep(.035,.0,abs(r-2.06))); }
+vec3 env(vec3 d){ vec3 c=vec3(.012,.008,.007);
+  c+=vec3(1.,.90,.80)*3.2*smoothstep(.84,.965,dot(d,normalize(vec3(-.8,.62,.45))));
+  c+=vec3(1.,.75,.55)*1.1*smoothstep(.55,1.,dot(d,normalize(vec3(-.2,1.,-.2))));
+  c+=ACCENT*7.*smoothstep(.35,1.,dot(d,normalize(vec3(.95,-.05,-.55))));
+  c+=ACCENT*.8*smoothstep(-.1,-1.,d.y); return c; }
+vec3 sceneDrop(vec2 uv){
+  vec2 suv=uv; vec3 ro=vec3(0,.55,8.2), rd=normalize(vec3(uv.x,uv.y,-3.05)); ro.y+=.05;
+  ro.xy*=rot(.0);
+  mat2 T=rot(-.34); ro.xy=T*(ro.xy-vec2(0,.55))+vec2(0,.55); rd.xy=T*rd.xy;
+  vec3 L=Ldrop; L.xy=T*L.xy;
+  vec3 col=sky(suv,vec2(.15,-.05),.05);
+  float t=5.; bool hit=false;
+  for(int i=0;i<220;i++){ float d=drop(ro+rd*t); if(d<.0006*t){hit=true;break;} t+=d*.75; if(t>13.)break; }
+  if(hit){ vec3 p=ro+rd*t,n=ndrop(p),r=reflect(rd,n); float nv=max(dot(n,-rd),0.),nl=dot(n,L),fr=.035+.965*pow(1.-nv,5.);
+    float thick=pow(nv,1.6);
+    vec3 body=mix(ACCENT*1.0,vec3(.20,.006,.0015),smoothstep(0.,.95,thick));
+    float wrap=smoothstep(-.55,1.,nl);
+    float pr=dot(RN,L), tr=-dot(RN,p)/pr, sh=1.;
+    if(tr>0.) sh=1.-.72*clamp(ringA(length(p+L*tr)),0.,1.);
+    col=body*(.05+1.15*wrap*wrap*sh);
+    col+=ACCENT*.55*pow(max(dot(refract(rd,n,.75),-L*vec3(1,1,-.2)),0.),3.)*(1.-fr)*.6;
+    vec3 e=env(r); e*=mix(1.,.65+.35*sh,.8); col+=e*fr*1.15; col+=vec3(1.,.9,.8)*pow(max(dot(r,L),0.),900.)*9.*sh;
+    col+=ACCENT*.9*pow(1.-nv,3.)*smoothstep(-.2,.9,dot(n,normalize(vec3(.9,-.2,-.3)))); }
+  float tp=-dot(ro,RN)/dot(rd,RN);
+  if(tp>0.&&(!hit||tp<t)){ vec3 p=ro+rd*tp; float r=length(p), a=clamp(ringA(r),0.,1.);
+    float s=1.,tt=.05; for(int i=0;i<60;i++){ float d=drop(p+L*tt); s=min(s,12.*d/tt); tt+=clamp(d,.02,.3); if(s<.001||tt>5.)break; }
+    s=clamp(s,0.,1.); float grit=.7+.6*noise(vec3(p.xz*70.,p.y*70.));
+    vec3 c=mix(ACCENT*.85,CREAM*.75,smoothstep(1.45,2.5,r)*.75+.2*noise(vec3(r*40.,1.,1.)))*grit;
+    c*=.045+1.05*s; c+=ACCENT*.35*exp(-3.2*(r-1.40));
+    float A=a*.88; col=mix(col,c,A); }
+  col+=ACCENT*.022*exp(-1.6*length(suv-vec2(.05,-.1)));
+  return col; }
+
+#define SCENE(uv) sceneDrop(uv+vec2(.10,.0))
+#elif ART == 1
+/* ---- 1: rows of identical moons, one of them is not what it looks like ---- */
+const float SP=2.75; const vec2 HOT=vec2(0.);
+vec3 cellC(vec2 id){ return vec3(id.x*SP+ (mod(id.y,2.)==0.?0.:SP*.5),0.,id.y*SP*.9); }
+vec2 cellId(vec3 p){ float z=floor(p.z/(SP*.9)+.5); float off=mod(z,2.)==0.?0.:SP*.5; return vec2(floor((p.x-off)/SP+.5),z); }
+float moons(vec3 p){ return (length(p-cellC(cellId(p)))-.92)*.9; }
+float relief(vec3 q){ vec2 v=voro(q*2.6); float c=smoothstep(.44,.20,v.x)*-.42+smoothstep(.10,.0,abs(v.x-.44))*.10;
+  vec2 w=voro(q*6.+3.); c+=smoothstep(.40,.18,w.x)*-.13; return c+fbm(q*5.)*.55; }
+vec3 sceneMoons(vec2 uv){
+  vec3 ro=vec3(-1.1,8.3,17.6), ta=vec3(0.,.0,-.9), f=normalize(ta-ro), r=normalize(cross(f,vec3(0,1,0))), u=cross(r,f);
+  vec3 rd=normalize(uv.x*r+uv.y*u+3.9*f);
+  vec3 bg=sky(uv,vec2(.0,.9),.03), col=bg; vec3 L=normalize(vec3(-.80,.42,-.12));
+  float t=0.; bool hit=false;
+  for(int i=0;i<260;i++){ vec3 p=ro+rd*t; if(p.y>1.05&&rd.y<0.){ t+=(p.y-1.04)/-rd.y; p=ro+rd*t; } if(p.y>1.1||t>70.)break; float d=moons(p); if(d<.0005*t){hit=true;break;} t+=min(d,.9)*.9; if(p.y<-1.2)break; }
+  vec3 hc=cellC(HOT);
+  if(hit){ vec3 p=ro+rd*t; vec2 id=cellId(p); vec3 c=cellC(id), q=p-c; bool hot=id==HOT; vec3 seed=q+vec3(id*7.3,1.);
+    vec3 n=normalize(q); vec2 e=vec2(.006,0); float b0=relief(seed);
+    vec3 g=vec3(relief(seed+e.xyy)-b0,relief(seed+e.yxy)-b0,relief(seed+e.yyx)-b0)/e.x; vec3 bn=normalize(n-.075*(g-n*dot(g,n)));
+    float nl=max(dot(bn,L),0.)*smoothstep(-.05,.25,dot(n,L));
+    float alb=.10+.13*fbm(seed*3.+4.);
+    col=vec3(1.,.93,.86)*alb*pow(nl,1.25)*.80+alb*vec3(.012,.010,.010);
+    if(!hot){ vec3 lv=hc-p; float d2=dot(lv,lv); lv/=sqrt(d2); col+=ACCENT*alb*62.*max(dot(bn,lv),0.)*smoothstep(-.02,.2,dot(n,lv))/(d2+.4)*exp(-.10*d2);
+      col=mix(vec3(.0030),col,exp(-.0042*max(t-15.,0.)*max(t-15.,0.))); }
+    else { vec3 w=q*2.1+.5*fbm(q*4.); vec2 v=voro(w+2.7); float cr=v.y-v.x; float line=smoothstep(.085,.0,cr), soft=exp(-9.*cr);
+      float open=smoothstep(.30,.62,fbm(q*1.5+5.)+.12); col*=.55;
+      col+=(ACCENT*2.6*soft+vec3(1.,.42,.12)*5.5*line)*open; col+=ACCENT*.9*pow(1.-max(dot(n,-rd),0.),3.); } }
+  float tc=dot(hc-ro,rd); float dc=length(ro+rd*tc-hc); if(!hit||tc<t+1.) col+=ACCENT*(.05/(dc*dc+.12))*smoothstep(4.5,.9,dc);
+  // the ring that marks the odd one out
+  float tr=(-.0-ro.y)/rd.y; vec3 pr=ro+rd*tr; float rr=length(pr-hc);
+  if(tr>0.&&(!hit||tr<t)){ float a=atan(pr.z-hc.z,pr.x-hc.x); float w=.011;
+    float l=smoothstep(w*1.8,w*.6,abs(rr-1.36)); float tick=smoothstep(.055,.045,abs(rr-1.36))*smoothstep(.985,.99,abs(cos(a*2.))); col=mix(col,vec3(1.,.86,.72)*1.0,clamp(l*.9+tick*.9,0.,1.)); }
+  return col; }
+
+#define SCENE(uv) sceneMoons(uv)
+#else
+/* ---- 2: the edge of a planet; the jump itself is drawn on top as SVG ---- */
+vec3 sceneLimb(vec2 uv){
+  vec2 c=vec2(.0,-4.05); float r=3.45, d=length(uv-c)-r; float ang=(uv.x+.0)/1.9;
+  vec3 col=sky(uv,vec2(.0,-.55),.05);
+  float side=exp(-1.1*(uv.x-.25)*(uv.x-.25));
+  if(d<0.){ vec2 q=(uv-c)/r; float z=sqrt(max(1.-dot(q,q),0.)); vec3 n=vec3(q,z), s=n; s.yz*=rot(.7);
+    float a=fbm(s*7.), b=fbm(s*19.+a*3.); vec2 v=voro(s*24.); vec3 alb=mix(vec3(.05,.042,.038),vec3(.20,.13,.10),smoothstep(.3,.7,a*.6+b*.5));
+    alb*=.72+.28*smoothstep(.12,.4,v.x);
+    float li=exp(-z*8.5)*side; col=alb*(li*3.6*vec3(1.,.62,.42)+.018); col+=ACCENT*.9*exp(-z*17.)*side; }
+  else { col*=smoothstep(-.0,.35,d)*.6+.4; col+=ACCENT*(1.25*exp(-d*24.)+.11*exp(-d*5.2))*side; }
+  col+=vec3(1.,.70,.46)*1.7*exp(-abs(d)*190.)*side;
+  return col; }
+
+#define SCENE(uv) sceneLimb(uv)
+#endif
+
+vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
+void main(){
+  vec2 uv=(gl_FragCoord.xy*2.-R)/R.y; vec2 s=uv; uv.x-=shift;
+  vec3 c = SCENE(uv);
+  c*=1.-.16*dot(s*vec2(.5,.8),s*vec2(.5,.8));
+  c=pow(aces(c*1.15),vec3(1./2.2)); c=max(c,vec3(.036,.036,.040));
+  c+=(h1(vec3(gl_FragCoord.xy*.37,1.))-.5)*.012;
+  O=vec4(c,1); }
+</script>
+<script>
+  const q = new URLSearchParams(location.search);
+  const art = ['drop', 'moons', 'jump'].indexOf(q.get('art'));
+  const title = q.get('title');
+  const shift = !q.has('share') ? 0 : q.get('art') === 'drop' ? 0.98 : 0.72;
+  const W = innerWidth, H = innerHeight, S = q.has('draft') ? 1 : 2; // drawn at twice the size, for smooth edges
+  if (!title) {
+  const cv = document.querySelector('canvas'); cv.width = W * S; cv.height = H * S;
+  const gl = cv.getContext('webgl2', { preserveDrawingBuffer: true });
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src.trim()); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) document.title = 'ERR ' + gl.getShaderInfoLog(s); return s; };
+  const p = gl.createProgram();
+  gl.attachShader(p, sh(gl.VERTEX_SHADER, '#version 300 es\nvoid main(){vec2 v=vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.;gl_Position=vec4(v,0,1);}'));
+  gl.attachShader(p, sh(gl.FRAGMENT_SHADER, document.getElementById('fs').textContent.replace('precision', `#define ART ${art}\nprecision`)));
+  gl.linkProgram(p); gl.useProgram(p); gl.viewport(0, 0, cv.width, cv.height);
+  gl.uniform2f(gl.getUniformLocation(p, 'R'), cv.width, cv.height);
+  gl.uniform1f(gl.getUniformLocation(p, 'shift'), shift);
+  // In tiles, so one long draw never stalls the graphics card
+  gl.enable(gl.SCISSOR_TEST);
+  const N = 10, px = new Uint8Array(4), tw = Math.ceil(cv.width / N), th = Math.ceil(cv.height / N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { gl.scissor(x * tw, y * th, tw, th); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.readPixels(x * tw, y * th, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); }
+
+  if (art === 2) {
+    // One dot per frame, evenly spaced in time: a true parabola. Units match the shader (height = 2).
+    const over = document.querySelector('.over'), a = W / H;
+    over.setAttribute('viewBox', `${-a - shift} -1 ${2 * a} 2`);
+    const w = shift ? 0.62 : 0.98, top = -0.24, ground = (x) => 4.05 - Math.sqrt(3.45 ** 2 - x * x), g = ground(w);
+    let s = '';
+    const n = 24;
+    for (let i = 0; i <= n; i++) { const t = i / n, x = -w + 2 * w * t, y = g - 4 * (g - top) * t * (1 - t), end = i === 0 || i === n;
+      s += `<circle cx="${x}" cy="${y}" r="${end ? 0.016 : 0.0085}" fill="${end ? '#ecebe6' : '#ff7a45'}" opacity="${end ? 1 : 0.95}"/>`; }
+    s += `<g stroke="#ecebe6" stroke-opacity=".5" stroke-width=".004" stroke-dasharray=".016 .016"><path d="M0 ${top + 0.36}V${ground(0) - 0.01}"/></g>`;
+    const L = shift ? 0.78 : 0.86;
+    s += `<image href="../../public/projects/pounce/logo.svg" x="${-L / 2 + 0.01}" y="${top - L * 0.62}" width="${L}" height="${L}"/>`;
+    over.innerHTML = s;
+  }
+  }
+  if (title) {
+    document.body.classList.add('share');
+    document.body.style.background = `url("${q.get('bg')}") 0 0 / 100% 100%`;
+    const h = document.querySelector('h1'); h.textContent = title;
+    h.style.fontSize = title.length > 52 ? '60px' : '74px';
+    if (title.length > 52) h.style.maxWidth = '590px';
+    document.getElementById('mark').innerHTML = q.get('mark');
+  }
+</script>

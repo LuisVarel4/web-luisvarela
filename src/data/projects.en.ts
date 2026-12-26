@@ -1,3 +1,4 @@
+import { qrFastStore } from './shared';
 import type { ProjectDetail, ProjectId } from './types';
 
 /** Texts of each project's own page (/projects/<id>/). Keep projects.es.ts in step. */
@@ -276,6 +277,89 @@ export const projectDetails: Record<ProjectId, ProjectDetail> = {
       'It is not CFD. Use it to compare positions, not to read absolute values.',
       'The stroke model is not calibrated yet: it ignores vortices, so it undercounts the push of the kick. Read when drag and thrust happen, not their totals.',
       'The apps are not code-signed, so Windows and macOS show a warning the first time.',
+    ],
+  },
+
+  'qr-fast': {
+    metaTitle: 'QR fast: Styled QR Code Chrome Extension · Luis Varela',
+    metaDescription:
+      'How QR fast works: a Chrome extension that draws QR codes in 16 styles with your logo, test-scans every change and keeps everything on your device.',
+    tagline: 'Turn any page into a QR code in one click, give it your own look, and know that it scans before you print it.',
+    facts: [
+      { label: 'Type', value: 'Chrome extension' },
+      { label: 'Built', value: 'Dec 2026' },
+      { label: 'My part', value: 'Product, design and development' },
+      { label: 'Status', value: qrFastStore ? 'In the Chrome Web Store, in English and Spanish' : 'Version 1.0, coming soon to the Chrome Web Store' },
+    ],
+    overview: [
+      'Most QR code generators are websites. You leave the page you are on, paste its address and get a plain black square, and a nice design often costs a subscription. QR fast lives in the browser toolbar: it already knows the page you are on, and the code is ready when it opens.',
+      'The hard part of a styled code is that it still has to scan. Hearts instead of squares, a logo in the middle or soft colors can all break it. So QR fast reads every design back before you use it, and tells you when it is hard to read.',
+    ],
+    features: [
+      { title: '16 styles', text: 'Pixel art, retro, ASCII, neon, sketch, mosaic, hearts and more, with your own colors.', icon: 'lucide:palette' },
+      { title: 'Your logo', text: 'In the middle of the code, with the size and shape you choose.', icon: 'lucide:image' },
+      { title: 'Motion', text: '6 animations that work with every style, saved as GIF.', icon: 'lucide:sparkles' },
+      { title: 'More than links', text: 'Wi-Fi, contacts, WhatsApp, events, locations and other content, 12 kinds in total.', icon: 'lucide:layout-grid' },
+      { title: 'Scan', text: 'Read a code from the page, a selected area, an image or the camera.', icon: 'lucide:scan-line' },
+      { title: 'Save and share', text: 'PNG, JPG, SVG or GIF, copy, print, or up to 500 codes in one ZIP.', icon: 'lucide:download' },
+    ],
+    diagrams: [
+      {
+        type: 'steps',
+        title: 'The test scan',
+        text: 'It runs after every change, so you see the problem while you can still fix it.',
+        steps: [
+          { title: 'Change', text: 'You pick a style, a color, a logo or an animation.' },
+          { title: 'Draw', text: 'The whole code is drawn again, exactly as it will be saved.' },
+          { title: 'Read', text: 'A decoder reads it back at up to seven sizes. Looping animations are checked at four moments.' },
+          { title: 'Compare', text: 'The text it reads has to be identical to the original.' },
+        ],
+        outcomes: [
+          { title: 'Passed', text: 'Ready to use', ok: true },
+          { title: 'Passed, light on dark', text: 'Warns that some old scanners can’t read it', ok: true },
+          { title: 'Failed', text: 'Suggests what to change', ok: false },
+        ],
+      },
+      {
+        type: 'layers',
+        title: 'Architecture',
+        text: 'There is no server and no build step: Chrome loads the same files I write.',
+        layers: [
+          {
+            label: 'In Chrome',
+            nodes: [
+              { title: 'Popup and window', text: 'Editor, scanner, history and settings', icon: 'lucide:app-window' },
+              { title: 'Service worker', text: 'Right-click menus and screen capture', icon: 'lucide:cog' },
+              { title: 'Page overlay', text: 'Area selection and scan result', icon: 'lucide:square-dashed-mouse-pointer' },
+            ],
+            link: 'JavaScript modules',
+          },
+          {
+            label: 'Core',
+            nodes: [
+              { title: 'Drawing', text: 'Styles and motion, on canvas or as SVG', icon: 'lucide:brush' },
+              { title: 'Reader', text: 'Chrome’s own detector, or jsQR', icon: 'lucide:scan-qr-code' },
+              { title: 'Export', text: 'Images, GIF and ZIP', icon: 'lucide:package' },
+            ],
+            link: 'Saved on the device',
+          },
+          {
+            label: 'Storage',
+            nodes: [{ title: 'Chrome local storage', text: 'Settings, last design and optional history', icon: 'lucide:database' }],
+          },
+        ],
+      },
+    ],
+    decisions: [
+      { title: 'It asks for little', text: 'QR fast can only see a page when you use it there, instead of asking for access to every site you visit. Reading the clipboard is a separate permission, requested only if you use that feature.' },
+      { title: 'Checked by a second reader', text: 'The extension tests codes with jsQR. The automated tests also read every style with ZXing, an independent decoder, so a code isn’t approved only by the library that ships with it.' },
+      { title: 'One drawing for every format', text: 'A style is described once, as shapes. The same description paints the preview, the image files and the SVG, so what you see is what you save.' },
+      { title: 'Two ways to scan an image', text: 'Some websites don’t let an extension load their images. When that happens, QR fast finds the image on the screen and reads it from there.' },
+    ],
+    limits: [
+      'The test scan is done by software. Before printing many copies, try the code with a real phone.',
+      'Chrome doesn’t let extensions read some pages, such as its own settings or the Chrome Web Store, so codes there can’t be scanned.',
+      'The source code is private. I’m happy to walk through it on a call.',
     ],
   },
 };

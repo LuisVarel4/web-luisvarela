@@ -1,3 +1,4 @@
+import { qrFastStore } from './shared';
 import type { ProjectDetail, ProjectId } from './types';
 
 /** Textos de la página de cada proyecto (/es/projects/<id>/). Mantener al día con projects.en.ts. */
@@ -276,6 +277,89 @@ export const projectDetails: Record<ProjectId, ProjectDetail> = {
       'No es CFD. Sirve para comparar posiciones, no para leer valores absolutos.',
       'El modelo de brazadas aún no está calibrado: ignora los vórtices, así que subestima el empuje de la patada. Sirve para ver cuándo hay resistencia y empuje, no para leer los totales.',
       'Las apps no tienen firma de código, así que Windows y macOS muestran un aviso la primera vez.',
+    ],
+  },
+
+  'qr-fast': {
+    metaTitle: 'QR fast: Extensión de Chrome para Códigos QR · Luis Varela',
+    metaDescription:
+      'Cómo funciona QR fast: una extensión de Chrome que dibuja códigos QR en 16 estilos con tu logo, prueba cada cambio y guarda todo en tu dispositivo.',
+    tagline: 'Convierte cualquier página en un código QR con un clic, dale tu estilo y comprueba que se lee antes de imprimirlo.',
+    facts: [
+      { label: 'Tipo', value: 'Extensión de Chrome' },
+      { label: 'Desarrollo', value: 'Dic 2026' },
+      { label: 'Mi parte', value: 'Producto, diseño y desarrollo' },
+      { label: 'Estado', value: qrFastStore ? 'En Chrome Web Store, en inglés y español' : 'Versión 1.0, muy pronto en Chrome Web Store' },
+    ],
+    overview: [
+      'Casi todos los generadores de códigos QR son páginas web. Sales de donde estás, pegas la dirección y recibes un cuadrado negro sin gracia, y un buen diseño muchas veces cuesta una suscripción. QR fast vive en la barra del navegador: ya sabe en qué página estás, y el código está listo al abrirla.',
+      'Lo difícil de un código con estilo es que se siga leyendo. Unos corazones en vez de cuadros, un logo en el centro o unos colores suaves pueden dañarlo. Por eso QR fast vuelve a leer cada diseño antes de que lo uses y te avisa cuando es difícil de leer.',
+    ],
+    features: [
+      { title: '16 estilos', text: 'Pixel art, retro, ASCII, neón, boceto, mosaico, corazones y más, con tus propios colores.', icon: 'lucide:palette' },
+      { title: 'Tu logo', text: 'En el centro del código, con el tamaño y la forma que elijas.', icon: 'lucide:image' },
+      { title: 'Movimiento', text: '6 animaciones que funcionan con todos los estilos y se guardan como GIF.', icon: 'lucide:sparkles' },
+      { title: 'Más que enlaces', text: 'Wi-Fi, contactos, WhatsApp, eventos, ubicaciones y otros contenidos, 12 tipos en total.', icon: 'lucide:layout-grid' },
+      { title: 'Escanear', text: 'Lee un código de la página, de un área, de una imagen o con la cámara.', icon: 'lucide:scan-line' },
+      { title: 'Guardar y compartir', text: 'PNG, JPG, SVG o GIF, copiar, imprimir, o hasta 500 códigos en un ZIP.', icon: 'lucide:download' },
+    ],
+    diagrams: [
+      {
+        type: 'steps',
+        title: 'La prueba de lectura',
+        text: 'Se hace después de cada cambio, así ves el problema cuando todavía puedes arreglarlo.',
+        steps: [
+          { title: 'Cambiar', text: 'Eliges un estilo, un color, un logo o una animación.' },
+          { title: 'Dibujar', text: 'El código completo se vuelve a dibujar, tal como se va a guardar.' },
+          { title: 'Leer', text: 'Un lector lo lee hasta en siete tamaños. Las animaciones en bucle se revisan en cuatro momentos.' },
+          { title: 'Comparar', text: 'El texto leído tiene que ser idéntico al original.' },
+        ],
+        outcomes: [
+          { title: 'Superada', text: 'Listo para usar', ok: true },
+          { title: 'Superada, claro sobre oscuro', text: 'Avisa que algunos lectores antiguos no lo leen', ok: true },
+          { title: 'Falló', text: 'Sugiere qué cambiar', ok: false },
+        ],
+      },
+      {
+        type: 'layers',
+        title: 'Arquitectura',
+        text: 'No hay servidor ni paso de compilación: Chrome carga los mismos archivos que escribo.',
+        layers: [
+          {
+            label: 'En Chrome',
+            nodes: [
+              { title: 'Popup y ventana', text: 'Editor, escáner, historial y ajustes', icon: 'lucide:app-window' },
+              { title: 'Service worker', text: 'Menús del clic derecho y captura de pantalla', icon: 'lucide:cog' },
+              { title: 'Capa sobre la página', text: 'Selección de área y resultado', icon: 'lucide:square-dashed-mouse-pointer' },
+            ],
+            link: 'Módulos de JavaScript',
+          },
+          {
+            label: 'Núcleo',
+            nodes: [
+              { title: 'Dibujo', text: 'Estilos y movimiento, en canvas o SVG', icon: 'lucide:brush' },
+              { title: 'Lector', text: 'El detector de Chrome, o jsQR', icon: 'lucide:scan-qr-code' },
+              { title: 'Exportación', text: 'Imágenes, GIF y ZIP', icon: 'lucide:package' },
+            ],
+            link: 'Guardado en el dispositivo',
+          },
+          {
+            label: 'Datos',
+            nodes: [{ title: 'Almacenamiento local de Chrome', text: 'Ajustes, último diseño e historial opcional', icon: 'lucide:database' }],
+          },
+        ],
+      },
+    ],
+    decisions: [
+      { title: 'Pide lo mínimo', text: 'QR fast solo puede ver una página cuando la usas ahí, en vez de pedir acceso a todos los sitios que visitas. Leer el portapapeles es un permiso aparte, que solo pide si usas esa función.' },
+      { title: 'Revisado por un segundo lector', text: 'La extensión prueba los códigos con jsQR. Las pruebas automáticas también leen cada estilo con ZXing, un lector independiente, para que un código no lo apruebe solo la librería que viene incluida.' },
+      { title: 'Un solo dibujo para todos los formatos', text: 'Cada estilo se describe una vez, como figuras. Esa misma descripción pinta la vista previa, las imágenes y el SVG, así que guardas lo que ves.' },
+      { title: 'Dos formas de escanear una imagen', text: 'Algunos sitios no dejan que una extensión cargue sus imágenes. Cuando eso pasa, QR fast busca la imagen en la pantalla y la lee desde ahí.' },
+    ],
+    limits: [
+      'La prueba de lectura la hace un programa. Antes de imprimir muchas copias, prueba el código con un celular real.',
+      'Chrome no deja que las extensiones lean algunas páginas, como sus ajustes o Chrome Web Store, así que ahí no se pueden escanear códigos.',
+      'El código fuente es privado. Con gusto te lo muestro en una llamada.',
     ],
   },
 };

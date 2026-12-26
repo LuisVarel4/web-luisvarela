@@ -1,0 +1,9 @@
+---
+import PrivacyPage from '../../../../components/PrivacyPage.astro';
+import { privacyIds } from '../../../../data/privacy';
+
+export const getStaticPaths = () => privacyIds.map((project) => ({ params: { project }, props: { project } }));
+const { project } = Astro.props;
+---
+
+<PrivacyPage lang="es" project={project} />

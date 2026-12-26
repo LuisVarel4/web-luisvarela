@@ -1,0 +1,25 @@
+---
+// One article in a list: its cover and title. `featured` is the wide version, for the newest article.
+import Cover from './Cover.astro';
+import { formatDate, readingMinutes, searchText, slugOf, type Post } from '../../data/blog';
+import { blogUrl, useTranslations, type Lang } from '../../i18n/ui';
+
+interface Props { lang: Lang; post: Post; heading?: 'h2' | 'h3'; featured?: boolean; searchable?: boolean }
+const { lang, post, heading: Heading = 'h2', featured, searchable } = Astro.props;
+const t = useTranslations(lang);
+const { title, description, date } = post.data;
+---
+
+<article data-search={searchable && searchText(post)} data-topics={searchable && post.data.topics.join(' ')} class:list={['group relative', featured ? 'grid gap-7 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-center lg:gap-12' : 'flex flex-col gap-6']}>
+  <Cover post={post} decorative eager={featured} sizes={featured ? '(min-width: 1024px) 43rem, 100vw' : '(min-width: 768px) 36rem, 100vw'} class="transition-colors duration-300 group-hover:border-accent" />
+  <div class="min-w-0">
+    <p class="text-sm text-muted">
+      <time datetime={date.toISOString().slice(0, 10)}>{formatDate(date, lang)}</time> · {readingMinutes(post)} {t('blog.minutes')}
+    </p>
+    <Heading class:list={['mt-3 text-balance font-bold tracking-tight text-ink transition-colors group-hover:text-accent', featured ? 'text-3xl leading-[1.08] md:text-[2.6rem]' : 'text-2xl leading-tight']}>
+      {/* The link covers the whole card */}
+      <a href={blogUrl(lang, slugOf(post))} class="after:absolute after:inset-0">{title}</a>
+    </Heading>
+    <p class="mt-4 text-pretty leading-relaxed text-muted">{description}</p>
+  </div>
+</article>

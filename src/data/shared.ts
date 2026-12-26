@@ -238,3 +238,17 @@ const hydrodragShots: Shot[] = [
 ];
 
 export const hydrodragImages = (lang: 'en' | 'es') => localize(hydrodragShots, lang);
+
+/** QR fast's page in the Chrome Web Store. Empty until Google approves it: paste the link here and
+ *  the "coming soon" texts turn into an install button on the card, the project page and the articles. */
+export const qrFastStore: string = '';
+
+/** QR fast store images (public/projects/qr-fast/<lang>/, WebP), with the interface in each language. */
+export const qrFastImages = (lang: 'en' | 'es'): ProjectImage[] =>
+  [
+    { file: 'styles', en: 'Style tab: a pixel art code with a logo, its test scan passed, and the list of styles', es: 'Pestaña de estilo: un código pixel art con logo, su prueba de lectura superada y la lista de estilos' },
+    { file: 'themes', en: 'The same code in all 16 styles', es: 'El mismo código en los 16 estilos' },
+    { file: 'logo', en: 'Logo tab: a logo in the middle of the code, with its size and shape', es: 'Pestaña de logo: un logo en el centro del código, con su tamaño y su forma' },
+    { file: 'content', en: 'Content tab in the dark theme: a code for a calendar event', es: 'Pestaña de contenido en el tema oscuro: un código para un evento de calendario' },
+    { file: 'scan', en: 'Scanner: read a code from the page, an area, the camera or an image', es: 'Escáner: lee un código de la página, de un área, de la cámara o de una imagen' },
+  ].map((x) => ({ src: `/projects/qr-fast/${lang}/${x.file}.webp`, alt: x[lang], width: 1280, height: 800, device: 'web' }));

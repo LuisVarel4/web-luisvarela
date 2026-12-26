@@ -61,7 +61,7 @@ const strings = {
     'projects.repo': 'Code',
     'projects.live': 'Live',
     'projects.admin': 'Admin panel',
-    'projects.intro': 'Personal projects I designed and built end to end. All of them are live and fully functional.',
+    'projects.intro': 'Personal projects I designed and built end to end. All of them work, and you can try most of them right now.',
     'projects.shots': 'Screenshots',
     'projects.enlarge': 'Enlarge screenshot',
     'projects.prev': 'Previous screenshot',
@@ -71,6 +71,11 @@ const strings = {
     'project.back': 'All projects',
     'project.open': 'Open the app',
     'project.site': 'Website and downloads',
+    'project.store': 'Add to Chrome',
+    'privacy.title': 'Privacy policy',
+    'privacy.updated': 'Last updated:',
+    'privacy.contact': 'Contact',
+    'privacy.contactText': 'If you write to me, I use your address and message only to answer you:',
     'project.facts': 'At a glance',
     'project.overview': 'Overview',
     'project.features': 'What it does',
@@ -126,15 +131,32 @@ const strings = {
     'desc.contact':
       'Hire or contact Luis Varela, software engineer in Medellín, Colombia, for remote full-stack, mobile and DevOps roles and projects worldwide.',
     'blog.title': 'Blog',
-    'blog.intro': 'How things I build work, explained with the numbers and the trade-offs.',
+    'blog.intro': 'Tech news, tools and how things work, explained in plain words.',
     'blog.metaTitle': 'Blog: Web, Mobile & Software Engineering · Luis Varela',
     'blog.metaDescription':
-      'Articles by Luis Varela, software engineer in Medellín: practical guides and explanations drawn from real web, mobile and desktop projects.',
+      'Articles by Luis Varela, software engineer in Medellín: tech news, new tools, AI, security and programming, explained in plain words.',
     'blog.empty': 'The first article is on its way.',
+    'blog.search': 'Search articles',
+    'blog.filter': 'Filter by topic',
+    'blog.all': 'All',
+    'blog.foundOne': '1 article',
+    'blog.foundMany': '{n} articles',
+    'blog.none': 'No articles match your search.',
+    'blog.clear': 'Show all articles',
+    'topic.ai': 'AI',
+    'topic.security': 'Security',
+    'topic.programming': 'Programming',
+    'topic.guides': 'Guides',
     'blog.back': 'All articles',
     'blog.minutes': 'min read',
     'blog.updated': 'Updated',
     'blog.toc': 'In this article',
+    'blog.crumbs': 'Breadcrumb',
+    'blog.home': 'Home',
+    'blog.by': 'By',
+    'blog.tags': 'Topics',
+    'blog.copy': 'Copy',
+    'blog.copied': 'Copied',
     'blog.project': 'About the project',
     'blog.contactTitle': 'Questions or corrections?',
     'blog.contactText': 'Tell me what you tried and what happened. I read every message.',
@@ -188,7 +210,7 @@ const strings = {
     'projects.repo': 'Código',
     'projects.live': 'Demo',
     'projects.admin': 'Panel admin',
-    'projects.intro': 'Proyectos personales que diseñé y construí de principio a fin. Todos están en línea y son completamente funcionales.',
+    'projects.intro': 'Proyectos personales que diseñé y construí de principio a fin. Todos funcionan, y casi todos los puedes probar ya mismo.',
     'projects.shots': 'Capturas',
     'projects.enlarge': 'Ampliar captura',
     'projects.prev': 'Captura anterior',
@@ -198,6 +220,11 @@ const strings = {
     'project.back': 'Todos los proyectos',
     'project.open': 'Abrir la app',
     'project.site': 'Sitio web y descargas',
+    'project.store': 'Agregar a Chrome',
+    'privacy.title': 'Política de privacidad',
+    'privacy.updated': 'Última actualización:',
+    'privacy.contact': 'Contacto',
+    'privacy.contactText': 'Si me escribes, uso tu dirección y tu mensaje solo para responderte:',
     'project.facts': 'En resumen',
     'project.overview': 'Descripción',
     'project.features': 'Qué hace',
@@ -253,15 +280,32 @@ const strings = {
     'desc.contact':
       'Contacta a Luis Varela, ingeniero de software en Medellín, Colombia, para roles y proyectos remotos full-stack, móviles y DevOps en todo el mundo.',
     'blog.title': 'Blog',
-    'blog.intro': 'Cómo funcionan las cosas que construyo, explicado con números y con sus límites.',
+    'blog.intro': 'Noticias de tecnología, herramientas y cómo funcionan las cosas, en palabras sencillas.',
     'blog.metaTitle': 'Blog: Web, Móvil e Ingeniería de Software · Luis Varela',
     'blog.metaDescription':
-      'Artículos de Luis Varela, ingeniero de software en Medellín: guías prácticas y explicaciones basadas en proyectos reales web, móviles y de escritorio.',
+      'Artículos de Luis Varela, ingeniero de software en Medellín: noticias de tecnología, herramientas, IA, seguridad y programación en palabras sencillas.',
     'blog.empty': 'El primer artículo viene en camino.',
+    'blog.search': 'Buscar artículos',
+    'blog.filter': 'Filtrar por tema',
+    'blog.all': 'Todos',
+    'blog.foundOne': '1 artículo',
+    'blog.foundMany': '{n} artículos',
+    'blog.none': 'Ningún artículo coincide con tu búsqueda.',
+    'blog.clear': 'Ver todos los artículos',
+    'topic.ai': 'IA',
+    'topic.security': 'Seguridad',
+    'topic.programming': 'Programación',
+    'topic.guides': 'Guías',
     'blog.back': 'Todos los artículos',
     'blog.minutes': 'min de lectura',
     'blog.updated': 'Actualizado',
     'blog.toc': 'En este artículo',
+    'blog.crumbs': 'Ruta de navegación',
+    'blog.home': 'Inicio',
+    'blog.by': 'Por',
+    'blog.tags': 'Temas',
+    'blog.copy': 'Copiar',
+    'blog.copied': 'Copiado',
     'blog.project': 'Sobre el proyecto',
     'blog.contactTitle': '¿Preguntas o correcciones?',
     'blog.contactText': 'Cuéntame qué probaste y qué pasó. Leo todos los mensajes.',
@@ -306,6 +350,16 @@ export function sectionUrl(lang: Lang, id: SectionId): string {
 /** URL of a project's own page (e.g. /projects/sigap/). */
 export function projectUrl(lang: Lang, id: ProjectId): string {
   return `${sectionUrl(lang, 'projects')}${id}/`;
+}
+
+/** URL of an app's privacy policy (e.g. /projects/qr-fast/privacy/). */
+export function privacyUrl(lang: Lang, id: ProjectId): string {
+  return `${projectUrl(lang, id)}privacy/`;
+}
+
+/** Text of the button that opens a project. */
+export function openLabel(id: ProjectId): UiKey {
+  return id === 'hydrodrag' ? 'project.site' : id === 'qr-fast' ? 'project.store' : 'project.open';
 }
 
 /** URL of the article list, or of one article (e.g. /blog/, /es/blog/my-article/). */

@@ -4,6 +4,8 @@ metaTitle: How to Measure Your Vertical Jump with a Phone · Luis Varela
 description: Film a jump in slow motion, count the frames you spend in the air, and turn that time into a height. The steps, the formula and the errors to avoid.
 date: 2026-12-26
 tags: [vertical jump, flight time, slow motion, Pounce]
+topics: [guides]
+cover: The Pounce logo, a puma on a spring, at the top of a dotted jump over the edge of a planet
 project: pounce
 diagram: jump
 ---

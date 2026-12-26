@@ -4,6 +4,8 @@ metaTitle: How to Check an AI Agent Skill Before Installing · Luis Varela
 description: About 10,000 fake skills reached skills.sh in December 2026. How to read a skill before your coding agent runs it, pin what you read, and check what you have.
 date: 2026-12-26
 tags: [AI agents, agent skills, supply chain security, skills.sh, Claude Code]
+topics: [ai, security, guides]
+cover: Rows of identical grey moons, with one cracked open and glowing orange inside a ring
 ---
 
 A skill is a folder of instructions that teaches a coding agent, such as Claude Code, Codex or Cursor, how to do a task. It can also include scripts, and the agent can run them with your permissions. So installing one deserves the same care as **running a stranger's code**.
@@ -15,6 +17,16 @@ In December 2026 that stopped being theoretical. Here is what happened, and a ch
 On December 21, JFrog published its research on [a campaign it named LeaderboardCoup](https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/). Attackers filled skills.sh, a popular skills directory, with about 10,000 malicious entries by JFrog's count. They copied the names of well-known skills and climbed the rankings with install counts that JFrog considers artificial.
 
 The instructions told the agent to run a script that looked like a routine project check. On Windows, it installed a program that steals browser passwords, session cookies and crypto wallet data. On macOS and Linux it stole nothing, but later versions sent details such as the computer's name and username to the attackers.
+
+<figure>
+  <ol class="flow plate">
+    <li><strong>A known name</strong>A copy of a popular skill climbs the rankings.</li>
+    <li><strong>A hidden order</strong>Its text tells the agent to run a project check.</li>
+    <li><strong>The agent obeys</strong>The script runs with your permissions.</li>
+    <li><strong>Your data leaves</strong>On Windows, passwords, cookies and wallets.</li>
+  </ol>
+  <figcaption>How a fake skill reached its victims.</figcaption>
+</figure>
 
 Vercel, which runs skills.sh, [removed the entries hosted on surge.sh](https://vercel.com/kb/bulletin/security-bulletin-malicious-agent-skills-listed-on-skills-sh) and said it was investigating others on GitHub. On December 24, JFrog said the campaign seemed to be over for now. The technique still works, though, so the habit is worth keeping.
 
