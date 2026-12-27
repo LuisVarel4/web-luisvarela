@@ -241,7 +241,7 @@ export const hydrodragImages = (lang: 'en' | 'es') => localize(hydrodragShots, l
 
 /** QR fast's page in the Chrome Web Store. Empty until Google approves it: paste the link here and
  *  the "coming soon" texts turn into an install button on the card, the project page and the articles. */
-export const qrFastStore: string = '';
+export const qrFastStore: string = 'https://chromewebstore.google.com/detail/qr-fast/pobmaaghenjnleegcnoppbifgncnokle';
 
 /** QR fast store images (public/projects/qr-fast/<lang>/, WebP), with the interface in each language. */
 export const qrFastImages = (lang: 'en' | 'es'): ProjectImage[] =>

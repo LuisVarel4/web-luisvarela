@@ -23,7 +23,7 @@ export const chromeThemes: ChromeTheme[] = [
     id: 'lane-4',
     slug: 'swimming',
     title: 'Lane 4',
-    store: { light: '', dark: '' },
+    store: { light: 'https://chromewebstore.google.com/detail/lane-4-light/daefmdclcnlghlnjgofmnedbellkaedm', dark: '' },
     en: {
       text: 'For swimmers. Freestylers cross every new tab behind a lane rope, in pool blues by day and deep navy by night. In a final, lane 4 belongs to the fastest qualifier.',
       scene: 'swimmers and a lane rope along the bottom of a new tab',
@@ -37,7 +37,7 @@ export const chromeThemes: ChromeTheme[] = [
     id: 'ciudad-blanca',
     slug: 'campus',
     title: 'Ciudad Blanca',
-    store: { light: '', dark: '' },
+    store: { light: 'https://chromewebstore.google.com/detail/ciudad-blanca-light/hndgbbifmpbokpgpendcfamdjhdcbidm', dark: 'https://chromewebstore.google.com/detail/ciudad-blanca-dark/cfldkeadhipmpjchbjpeopbafienlcjh' },
     en: {
       text: 'A campus of white buildings and trees in the greens of the Universidad Nacional de Colombia, with a faint U and N behind the hills. In the dark version, some windows stay lit.',
       scene: 'white campus buildings, trees and green hills along the bottom of a new tab',
@@ -53,7 +53,7 @@ export const chromeThemes: ChromeTheme[] = [
     id: 'ciudad-blanca-wine',
     slug: 'campus-wine',
     title: 'Ciudad Blanca Wine',
-    store: { light: '', dark: '' },
+    store: { light: 'https://chromewebstore.google.com/detail/ciudad-blanca-wine-light/pfdnfihgnmmmhielkgcddbacpnajifjn', dark: 'https://chromewebstore.google.com/detail/ciudad-blanca-wine-dark/pkpfmbekanpajiaiglfldfpghfabdeaj' },
     en: {
       text: 'The same campus in the university’s wine red. The dark version keeps the red for the toolbar and the hills, and lights the windows in a warm yellow.',
       scene: 'white campus buildings, trees and wine red hills along the bottom of a new tab',
