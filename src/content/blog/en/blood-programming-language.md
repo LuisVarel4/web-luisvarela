@@ -12,6 +12,14 @@ Blood is a new systems programming language from Anomaly, the team behind the Op
 
 It's also **early pre-alpha**, and its own authors say not to use it in production. Here is what it offers, what BloodQL and Blood Browser are, and whether it's worth your time today. This comes from the official documentation and published tests, not from a project of my own.
 
+<figure>
+  <video controls playsinline preload="none" width="1600" height="900" poster="/blog/blood-title.webp" aria-label="Red liquid runs through carved stone and fills the word BLOOD while facts about the language appear: launched December 22, 2026; more than 13,700 stars on GitHub in four days; 3.6 million lines of code; 0.2 seconds to check a one-line change; no garbage collector">
+    <source src="/blog/blood-title-en.mp4" type="video/mp4" />
+    <a href="/blog/blood-title-en.mp4">Watch the video</a>
+  </video>
+  <figcaption>Blood in numbers, 20 seconds, with sound. Data: <a href="https://github.com/anomalyco/blood">official repository</a>, December 26, 2026.</figcaption>
+</figure>
+
 ## What Blood is
 
 Blood compiles to native code and WebAssembly, so it competes with Rust, Go, Zig and C++ more than with Python or JavaScript. It's open source under the MIT license, and its compiler is written in Blood.
