@@ -3,12 +3,12 @@ import { Icon } from 'astro-icon/components';
 import Logo from './ui/Logo.astro';
 import ThemeToggle from './blog/ThemeToggle.astro';
 import type { ProjectId } from '../data/types';
-import { blogUrl, homeUrl, languages, profiles, projectUrl, sectionUrl, sections, useTranslations, withBase, type Lang, type SectionId } from '../i18n/ui';
+import { blogUrl, donateUrl, homeUrl, languages, profiles, projectUrl, sectionUrl, sections, useTranslations, withBase, type Lang, type SectionId } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
   /** Section whose own page is being shown (undefined on the home page). */
-  current?: SectionId | 'blog';
+  current?: SectionId | 'blog' | 'donate';
   /** Project whose own page is being shown. */
   project?: ProjectId;
   /** Article being shown, and the languages it is written in. */
@@ -19,7 +19,7 @@ interface Props {
 const { lang, current, project, post, switchTo } = Astro.props;
 const t = useTranslations(lang);
 const { cvUrl } = profiles[lang];
-const linkUrl = (l: Lang, id: SectionId | 'blog') => (id === 'blog' ? blogUrl(l) : sectionUrl(l, id));
+const linkUrl = (l: Lang, id: SectionId | 'blog' | 'donate') => (id === 'blog' ? blogUrl(l) : id === 'donate' ? donateUrl(l) : sectionUrl(l, id));
 // The blog is not a section of the home page, so it is added here, before the contact link
 const menuIds = sections.flatMap((s) => (s === 'contact' ? (['blog', s] as const) : [s]));
 const navIds = menuIds.filter((s) => s !== 'hobbies');
@@ -64,6 +64,10 @@ const switchHref = switchTo
 
     <div class="flex items-center gap-1.5 min-[390px]:gap-2.5 sm:gap-4">
       {current === 'blog' && <ThemeToggle lang={lang} />}
+      {/* On phones it is at the bottom of the menu instead: the bar has no room left */}
+      <a href={donateUrl(lang)} aria-current={current === 'donate' ? 'page' : undefined} aria-label={t('nav.donate')} title={t('nav.donate')} class:list={['hidden p-1 transition-colors hover:text-accent lg:block', current === 'donate' ? 'text-accent' : 'text-muted']}>
+        <Icon name="lucide:heart" class="size-4.5" aria-hidden="true" />
+      </a>
       <a
         href={switchHref}
         hreflang={otherLang}
@@ -135,7 +139,13 @@ const switchHref = switchTo
       ))}
     </ul>
   </nav>
-  <p class="label px-6 pb-8">Medellín · CO</p>
+  <div class="flex items-center justify-between gap-4 px-6 pb-8">
+    <p class="label">Medellín · CO</p>
+    <a href={donateUrl(lang)} aria-current={current === 'donate' ? 'page' : undefined} class="menu-link btn btn-ghost">
+      <Icon name="lucide:heart" class="size-4 text-accent" aria-hidden="true" />
+      {t('nav.donate')}
+    </a>
+  </div>
 </div>
 
 <script>

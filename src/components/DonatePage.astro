@@ -1,0 +1,114 @@
+---
+// /donate/ and /es/donate/, linked only from the header. Payment details: src/data/donate.ts.
+import { Icon } from 'astro-icon/components';
+import Base from '../layouts/Base.astro';
+import Header from './Header.astro';
+import Footer from './Footer.astro';
+import Section from './ui/Section.astro';
+import SectionHeader from './ui/SectionHeader.astro';
+import { donate } from '../data/donate';
+import { donateUrl, homeUrl, sectionUrl, useTranslations, withBase, type Lang } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+// Readers in English are more likely to be outside Colombia
+const order = lang === 'en' ? ['card', 'local'] : ['local', 'card'];
+// Darker and more solid than other panels and without blur: the background moves behind the text
+const panel = 'reveal panel panel-marks !bg-bg/90 !backdrop-blur-none grid items-center gap-10 p-6 sm:grid-cols-[minmax(0,1fr)_auto] md:p-10 lg:gap-16';
+const h2 = 'text-2xl font-semibold text-ink md:text-3xl';
+---
+
+<Base lang={lang} page={{ title: t('donate.metaTitle'), description: t('donate.metaDescription'), url: donateUrl }}>
+  <Header lang={lang} current="donate" />
+  <main class="relative isolate pt-16 lg:pt-20">
+    {/* As tall as the screen and sticky, so the hearts rise from the bottom of what is on screen. Without JS: plain dots. */}
+    <div class="bg-space absolute inset-0 -z-10" data-sky aria-hidden="true">
+      <canvas class="sticky top-0 block h-lvh max-h-full w-full [image-rendering:pixelated]"></canvas>
+    </div>
+    <div class="mx-auto -mb-10 w-full max-w-7xl px-4 pt-8 sm:px-6 md:-mb-16 lg:px-10">
+      <a href={homeUrl(lang)} class="btn btn-ghost relative z-10">
+        <Icon name="lucide:arrow-left" class="size-4" aria-hidden="true" />
+        {t('nav.home')}
+      </a>
+    </div>
+
+    <Section id="donate" class="!border-t-0">
+      <SectionHeader title={t('donate.title')} />
+      <p class="reveal -mt-4 mb-12 max-w-2xl text-lg leading-relaxed text-ink/85 md:mb-16 md:text-xl">{t('donate.text')}</p>
+
+      <div class="grid gap-8">
+        {order.map((id) => id === 'local' ? (
+        <div class={panel}>
+          <div>
+            <h2 class={h2}>{t('donate.local')}</h2>
+            <p class="mt-3 max-w-xl leading-relaxed text-muted">{t('donate.localText')}</p>
+            <div class="my-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-y border-line py-5">
+              <p class="min-w-0">
+                <span class="block text-sm text-muted">Bre-B</span>
+                <span class="mt-1 block text-xl font-semibold text-ink select-all [overflow-wrap:anywhere] md:text-2xl">{donate.breb}</span>
+              </p>
+              <button type="button" class="btn btn-ghost cursor-pointer" data-copy-key={donate.breb} data-copied={t('donate.copied')} hidden>
+                <Icon name="lucide:copy" class="size-4" aria-hidden="true" />
+                <span>{t('donate.copy')}</span>
+              </button>
+            </div>
+            <p class="max-w-xl text-sm leading-relaxed text-muted">{t('donate.check')}</p>
+          </div>
+          {/* Hidden on phones, which can't scan their own screen. 243px is 3px per module, so the code stays sharp. */}
+          <figure class="hidden w-[243px] sm:block">
+            <img src={withBase(donate.brebQr)} alt={t('donate.qrAlt')} width="243" height="243" class="block" />
+            <figcaption class="mt-3 text-center text-sm text-balance text-muted">{t('donate.qr')}</figcaption>
+          </figure>
+        </div>
+        ) : (
+        <div class={panel}>
+          <div>
+            <h2 class={h2}>{t('donate.card')}</h2>
+            <p class="mt-3 max-w-xl leading-relaxed text-muted">{t('donate.cardText')}</p>
+            <a href={donate.wompi} target="_blank" rel="noopener" class="btn btn-primary my-8">
+              <Icon name="lucide:credit-card" class="size-4" aria-hidden="true" />
+              {t('donate.cardButton')}
+            </a>
+            <p class="max-w-xl text-sm leading-relaxed text-muted">{t('donate.cardCheck')}</p>
+          </div>
+          <figure class="hidden w-[243px] sm:block">
+            <img src={withBase(donate.wompiQr)} alt={t('donate.cardQrAlt')} width="243" height="243" class="block" />
+            <figcaption class="mt-3 text-center text-sm text-balance text-muted">{t('donate.cardQr')}</figcaption>
+          </figure>
+        </div>
+        ))}
+      </div>
+
+      <p class="reveal mt-12 max-w-2xl leading-relaxed text-ink/85">
+        {t('donate.other')}{' '}
+        <a href={sectionUrl(lang, 'contact')} class="text-ink underline decoration-accent decoration-2 underline-offset-4 transition-colors hover:text-accent">{t('donate.write')}</a>
+      </p>
+      <p class="sr-only" role="status" data-copy-status></p>
+    </Section>
+  </main>
+  <Footer lang={lang} />
+</Base>
+
+<script>
+  import { initHearts } from '../scripts/hearts';
+
+  const sky = document.querySelector<HTMLElement>('[data-sky]')!;
+  sky.classList.remove('bg-space');
+  initHearts(sky.querySelector('canvas')!);
+
+  const button = document.querySelector<HTMLButtonElement>('[data-copy-key]')!;
+  const status = document.querySelector<HTMLElement>('[data-copy-status]')!;
+  if (navigator.clipboard) {
+    const label = button.querySelector('span')!;
+    const text = label.textContent;
+    let timer = 0;
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(button.dataset.copyKey!); } catch { return; }
+      label.textContent = status.textContent = button.dataset.copied!;
+      clearTimeout(timer);
+      timer = window.setTimeout(() => { label.textContent = text; status.textContent = ''; }, 1600);
+    });
+  }
+</script>

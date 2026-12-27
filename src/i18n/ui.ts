@@ -40,6 +40,7 @@ const strings = {
     'nav.hobbies': 'Hobbies',
     'nav.contact': 'Contact',
     'nav.blog': 'Blog',
+    'nav.donate': 'Donate',
     'nav.menu': 'Menu',
     'nav.close': 'Close',
     'nav.home': 'Back to home',
@@ -170,6 +171,25 @@ const strings = {
     'blog.more': 'More articles',
     'theme.toLight': 'Switch to light theme',
     'theme.toDark': 'Switch to dark theme',
+    'donate.metaTitle': 'Donate · Luis Varela',
+    'donate.metaDescription': 'Support the articles and projects of Luis Varela with a tip, by card from any country or with Bre-B from Colombia.',
+    'donate.title': 'Fuel the mission',
+    'donate.text': 'The articles on this site are free to read. If one of them or one of my projects was useful to you, you can leave a tip of any amount.',
+    'donate.local': 'From Colombia',
+    'donate.localText': 'Send it to this key from Nequi, Bancolombia or any other app that works with Bre-\u2060B.',
+    'donate.copy': 'Copy',
+    'donate.copied': 'Copied',
+    'donate.qr': 'Or scan this code with your bank’s app',
+    'donate.qrAlt': 'Bre-B QR code to donate to Luis Varela',
+    'donate.check': 'Before you confirm, check that the name on your screen matches Luis Varela. Your bank may hide some of the letters.',
+    'donate.card': 'By card, from any country',
+    'donate.cardText': 'Pay with Visa, Mastercard or American Express on Wompi, the payment service of the Bancolombia group.',
+    'donate.cardButton': 'Donate by card',
+    'donate.cardCheck': 'The payment page is in Spanish and the amount is in Colombian pesos (COP). Check that it says “Pago a Luis Varela”, type the amount and choose “Tarjeta débito o crédito”.',
+    'donate.cardQrAlt': 'QR code of the Wompi payment page',
+    'donate.cardQr': 'Or scan this code to pay on your phone',
+    'donate.other': 'Telling me about a mistake or an idea helps too.',
+    'donate.write': 'Write to me',
     'footer.rights': 'All rights reserved',
     'footer.top': 'Back to top',
     'footer.cookies': 'Cookies',
@@ -195,6 +215,7 @@ const strings = {
     'nav.hobbies': 'Hobbies',
     'nav.contact': 'Contacto',
     'nav.blog': 'Blog',
+    'nav.donate': 'Donar',
     'nav.menu': 'Menú',
     'nav.close': 'Cerrar',
     'nav.home': 'Volver al inicio',
@@ -325,6 +346,25 @@ const strings = {
     'blog.more': 'Más artículos',
     'theme.toLight': 'Cambiar a tema claro',
     'theme.toDark': 'Cambiar a tema oscuro',
+    'donate.metaTitle': 'Donar · Luis Varela',
+    'donate.metaDescription': 'Apoya los artículos y proyectos de Luis Varela con una propina, por Bre-B desde Colombia o con tarjeta desde cualquier país.',
+    'donate.title': 'Apoya la misión',
+    'donate.text': 'Los artículos de este sitio son gratis. Si alguno de ellos o de mis proyectos te sirvió, puedes dejar una propina del valor que quieras.',
+    'donate.local': 'Desde Colombia',
+    'donate.localText': 'Envíala a esta llave desde Nequi, Bancolombia o cualquier otra app que funcione con Bre-\u2060B.',
+    'donate.copy': 'Copiar',
+    'donate.copied': 'Copiado',
+    'donate.qr': 'O escanea este código con la app de tu banco',
+    'donate.qrAlt': 'Código QR de Bre-B para donar a Luis Varela',
+    'donate.check': 'Antes de confirmar, revisa que el nombre en tu pantalla coincida con Luis Varela. Tu banco puede ocultar algunas letras.',
+    'donate.card': 'Con tarjeta, desde cualquier país',
+    'donate.cardText': 'Paga con Visa, Mastercard o American Express en Wompi, el servicio de pagos del grupo Bancolombia.',
+    'donate.cardButton': 'Donar con tarjeta',
+    'donate.cardCheck': 'El valor se escribe en pesos colombianos (COP). Revisa que la página diga “Pago a Luis Varela” antes de pagar.',
+    'donate.cardQrAlt': 'Código QR de la página de pago de Wompi',
+    'donate.cardQr': 'O escanea este código para pagar en tu celular',
+    'donate.other': 'Contarme de un error o una idea también ayuda.',
+    'donate.write': 'Escríbeme',
     'footer.rights': 'Todos los derechos reservados',
     'footer.top': 'Volver arriba',
     'footer.cookies': 'Cookies',
@@ -378,6 +418,11 @@ export function openLabel(id: ProjectId): UiKey {
 /** URL of the article list, or of one article (e.g. /blog/, /es/blog/my-article/). */
 export function blogUrl(lang: Lang, slug?: string): string {
   return withBase(`${lang === defaultLang ? '' : `/${lang}`}/blog/${slug ? `${slug}/` : ''}`);
+}
+
+/** URL of the donation page (/donate/, /es/donate/). */
+export function donateUrl(lang: Lang): string {
+  return withBase(lang === defaultLang ? '/donate/' : `/${lang}/donate/`);
 }
 
 /** URL of a hidden page (see src/data/hidden.ts). */
