@@ -5,6 +5,7 @@ import Base from '../layouts/Base.astro';
 import Header from './Header.astro';
 import Footer from './Footer.astro';
 import AppEmblem from './ui/AppEmblem.astro';
+import ThemeTabs from './ThemeTabs.astro';
 import Gallery from './ui/Gallery.astro';
 import Lightbox from './ui/Lightbox.astro';
 import Steps from './diagrams/Steps.astro';
@@ -13,8 +14,8 @@ import Jump from './diagrams/Jump.astro';
 import Drag from './diagrams/Drag.astro';
 import { dust } from '../scripts/ascii';
 import type { ProjectId } from '../data/types';
-import { privacyIds } from '../data/privacy';
-import { openLabel, privacyUrl, profiles, projectDetails, projectUrl, sectionUrl, useTranslations, type Lang } from '../i18n/ui';
+import { legalIdsOf } from '../data/legal';
+import { legalUrl, openLabel, profiles, projectDetails, projectUrl, sectionUrl, useTranslations, type Lang } from '../i18n/ui';
 
 interface Props { lang: Lang; project: ProjectId }
 const { lang, project } = Astro.props;
@@ -78,11 +79,11 @@ const dustBold = dust(83, 10, 24, '/{}<>|01.:_#+', 0.13);
                 {t('projects.repo')} <Icon name="lucide:arrow-up-right" class="size-4" aria-hidden="true" />
               </a>
             )}
-            {privacyIds.includes(project) && (
-              <a href={privacyUrl(lang, project)} class="link-arrow">
-                {t('privacy.title')} <Icon name="lucide:arrow-right" class="size-4" aria-hidden="true" />
+            {legalIdsOf(project).map((doc) => (
+              <a href={legalUrl(lang, project, doc)} class="link-arrow">
+                {t(`${doc}.title`)} <Icon name="lucide:arrow-right" class="size-4" aria-hidden="true" />
               </a>
-            )}
+            ))}
           </div>
         </header>
         <dl class="rise panel panel-marks divide-y divide-line px-6 py-2" aria-label={t('project.facts')} style="--d:0.32s">
@@ -95,7 +96,7 @@ const dustBold = dust(83, 10, 24, '/{}<>|01.:_#+', 0.13);
         </dl>
       </div>
 
-      {card.images?.length && (
+      {project === 'chrome-themes' ? <ThemeTabs lang={lang} /> : card.images?.length && (
         <Gallery lang={lang} images={card.images} eager class="group mt-12 border md:mt-16" stageClass="h-80 sm:h-[28rem] lg:h-[38rem]" />
       )}
     </div>

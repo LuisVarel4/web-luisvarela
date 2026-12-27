@@ -2,6 +2,7 @@ import { profile as en } from '../data/profile.en';
 import { profile as es } from '../data/profile.es';
 import { projectDetails as detailsEn } from '../data/projects.en';
 import { projectDetails as detailsEs } from '../data/projects.es';
+import type { LegalId } from '../data/legal';
 import type { ProjectId } from '../data/types';
 
 export const languages = { en: 'English', es: 'Español' } as const;
@@ -72,10 +73,16 @@ const strings = {
     'project.open': 'Open the app',
     'project.site': 'Website and downloads',
     'project.store': 'Add to Chrome',
+    'themes.title': 'The themes',
+    'themes.light': 'Light',
+    'themes.dark': 'Dark',
+    'themes.colors': 'Main colors',
+    'themes.soon': 'Coming soon to the Chrome Web Store',
     'privacy.title': 'Privacy policy',
-    'privacy.updated': 'Last updated:',
-    'privacy.contact': 'Contact',
-    'privacy.contactText': 'If you write to me, I use your address and message only to answer you:',
+    'terms.title': 'Terms and conditions',
+    'legal.updated': 'Last updated:',
+    'legal.contact': 'Contact',
+    'legal.contactText': 'If you write to me, I use your address and message only to answer you:',
     'project.facts': 'At a glance',
     'project.overview': 'Overview',
     'project.features': 'What it does',
@@ -210,7 +217,7 @@ const strings = {
     'projects.repo': 'Código',
     'projects.live': 'Demo',
     'projects.admin': 'Panel admin',
-    'projects.intro': 'Proyectos personales que diseñé y construí de principio a fin. Todos funcionan, y casi todos los puedes probar ya mismo.',
+    'projects.intro': 'Proyectos personales que diseñé y construí de principio a fin. Todos funcionan, y la mayoría los puedes probar ya mismo.',
     'projects.shots': 'Capturas',
     'projects.enlarge': 'Ampliar captura',
     'projects.prev': 'Captura anterior',
@@ -221,10 +228,16 @@ const strings = {
     'project.open': 'Abrir la app',
     'project.site': 'Sitio web y descargas',
     'project.store': 'Agregar a Chrome',
+    'themes.title': 'Los temas',
+    'themes.light': 'Claro',
+    'themes.dark': 'Oscuro',
+    'themes.colors': 'Colores principales',
+    'themes.soon': 'Muy pronto en Chrome Web Store',
     'privacy.title': 'Política de privacidad',
-    'privacy.updated': 'Última actualización:',
-    'privacy.contact': 'Contacto',
-    'privacy.contactText': 'Si me escribes, uso tu dirección y tu mensaje solo para responderte:',
+    'terms.title': 'Términos y condiciones',
+    'legal.updated': 'Última actualización:',
+    'legal.contact': 'Contacto',
+    'legal.contactText': 'Si me escribes, uso tu dirección y tu mensaje solo para responderte:',
     'project.facts': 'En resumen',
     'project.overview': 'Descripción',
     'project.features': 'Qué hace',
@@ -352,9 +365,9 @@ export function projectUrl(lang: Lang, id: ProjectId): string {
   return `${sectionUrl(lang, 'projects')}${id}/`;
 }
 
-/** URL of an app's privacy policy (e.g. /projects/qr-fast/privacy/). */
-export function privacyUrl(lang: Lang, id: ProjectId): string {
-  return `${projectUrl(lang, id)}privacy/`;
+/** URL of an app's privacy policy or terms (e.g. /projects/qr-fast/privacy/). */
+export function legalUrl(lang: Lang, id: ProjectId, doc: LegalId): string {
+  return `${projectUrl(lang, id)}${doc}/`;
 }
 
 /** Text of the button that opens a project. */

@@ -1,5 +1,6 @@
 import type { Profile } from './types';
 import { certifications, cv, hobbyLinks, hydrodragImages, pounceImages, qrFastImages, qrFastStore, sigapImages, techItems } from './shared';
+import { chromeThemeImages, themesInStore } from './themes';
 
 export const profile: Profile = {
   name: 'Luis Varela',
@@ -134,6 +135,18 @@ export const profile: Profile = {
       icon: 'lucide:qr-code',
       logo: '/projects/qr-fast/logo.webp',
       images: qrFastImages('es'),
+    },
+    {
+      id: 'chrome-themes',
+      title: 'Temas de Chrome',
+      kind: 'Temas para el navegador',
+      description:
+        'Temas originales para Google Chrome, claros y oscuros, con una ilustración en la parte de abajo de cada pestaña nueva: nadadores en una piscina y un campus universitario en verde o rojo vino. Las ilustraciones se dibujan con código, y una revisión detiene el proceso si algún texto sería difícil de leer. Solo contienen colores e imágenes, así que no piden permisos ni recopilan nada.',
+      tech: ['Python', 'Pillow', 'Chrome Themes (MV3)', 'Generative art'],
+      soon: themesInStore ? undefined : 'Muy pronto en Chrome Web Store',
+      icon: 'lucide:palette',
+      logo: '/projects/chrome-themes/logo.svg',
+      images: chromeThemeImages('es'),
     },
   ],
   tech: [

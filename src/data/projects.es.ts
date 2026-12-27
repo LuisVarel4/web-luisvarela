@@ -1,4 +1,5 @@
 import { qrFastStore } from './shared';
+import { themesInStore } from './themes';
 import type { ProjectDetail, ProjectId } from './types';
 
 /** Textos de la página de cada proyecto (/es/projects/<id>/). Mantener al día con projects.en.ts. */
@@ -360,6 +361,60 @@ export const projectDetails: Record<ProjectId, ProjectDetail> = {
       'La prueba de lectura la hace un programa. Antes de imprimir muchas copias, prueba el código con un celular real.',
       'Chrome no deja que las extensiones lean algunas páginas, como sus ajustes o Chrome Web Store, así que ahí no se pueden escanear códigos.',
       'El código fuente es privado. Con gusto te lo muestro en una llamada.',
+    ],
+  },
+
+  'chrome-themes': {
+    metaTitle: 'Temas para Google Chrome, Claros y Oscuros · Luis Varela',
+    metaDescription:
+      'Temas originales para Google Chrome, claros y oscuros: Lane 4, para nadadores, y Ciudad Blanca, un campus en verde o rojo vino. Gratis y sin rastreo.',
+    tagline: 'Una pequeña escena en la parte de abajo de cada pestaña nueva y un navegador en los mismos colores. Cada tema viene en claro y oscuro.',
+    facts: [
+      { label: 'Tipo', value: 'Temas para Google Chrome' },
+      { label: 'Desarrollo', value: 'Dic 2026' },
+      { label: 'Mi parte', value: 'Ilustración, diseño y desarrollo' },
+      { label: 'Estado', value: themesInStore ? 'En Chrome Web Store, y vienen más' : 'Muy pronto en Chrome Web Store' },
+    ],
+    overview: [
+      'Muchos temas de Chrome son una foto con algunos colores alrededor. La foto se corta en una pantalla ancha, y el texto que va encima es difícil de leer. Yo quería temas donde la imagen y el navegador se vieran como un solo diseño, y empecé con dos cosas que conozco bien: la natación y mi universidad.',
+      'No los pinto a mano. Cada tema es un archivo corto de Python con sus colores y las instrucciones para dibujar su escena. Un solo comando los convierte todos en paquetes terminados, así que un tema nuevo solo necesita un archivo nuevo.',
+    ],
+    features: [
+      { title: 'Claro y oscuro', text: 'Cada tema tiene las dos versiones, cada una con su escena y sus colores.', icon: 'lucide:sun-moon' },
+      { title: 'Para cualquier ventana', text: 'La escena se repite sin que se note la unión, desde un portátil pequeño hasta una pantalla ultraancha.', icon: 'lucide:move-horizontal' },
+      { title: 'Fácil de leer', text: 'El texto de las pestañas, la barra de herramientas, la barra de direcciones y las pestañas nuevas mantiene un contraste de al menos 4,5 a 1.', icon: 'lucide:contrast' },
+      { title: 'También en incógnito', text: 'El marco de la ventana tiene sus propios colores de incógnito, así lo distingues en los temas claros.', icon: 'lucide:venetian-mask' },
+      { title: 'Liviano', text: 'Cada paquete pesa menos de 50 KB, con las imágenes incluidas.', icon: 'lucide:feather' },
+      { title: 'Privado por diseño', text: 'Solo colores e imágenes: sin código que se ejecute, sin permisos y sin recopilar datos.', icon: 'lucide:shield-check' },
+    ],
+    diagrams: [
+      {
+        type: 'steps',
+        title: 'De un archivo a un tema',
+        text: 'El mismo comando crea todos los temas, en las dos versiones.',
+        steps: [
+          { title: 'Describir', text: 'Un archivo de Python define los colores y las figuras de la escena.' },
+          { title: 'Revisar', text: 'Se mide el contraste de diez pares de texto y fondo.' },
+          { title: 'Dibujar', text: 'La escena y el ícono se dibujan más grandes y luego se reducen, para que los bordes queden suaves.' },
+          { title: 'Empacar', text: 'Las imágenes y el manifiesto de Chrome van en un ZIP, listo para la tienda.' },
+        ],
+        outcomes: [
+          { title: 'Se lee bien', text: 'Se guardan el paquete y su imagen para la tienda', ok: true },
+          { title: 'Difícil de leer', text: 'El proceso se detiene y dice qué texto falla', ok: false },
+        ],
+      },
+    ],
+    decisions: [
+      { title: 'Dos paquetes en vez de uno', text: 'Los temas de Chrome no pueden seguir el modo claro u oscuro del sistema. Por eso cada versión es un tema aparte, y tú eliges la que quieres.' },
+      { title: 'Ondas que se unen en los bordes', text: 'Las montañas y el agua son sumas de ondas seno con un número entero de ciclos. El borde derecho termina justo donde empieza el izquierdo, y la imagen se puede repetir sin fin.' },
+      { title: 'Texto blanco en cada pestaña nueva', text: 'Cuando un tema tiene imagen de fondo, Chrome escribe en blanco en la pestaña nueva e ignora el color que pide el tema. Por eso hasta los temas claros tienen un fondo intenso ahí.' },
+      { title: 'Una barra pálida para el tema vino', text: 'Cuando la ventana no está en uso, Chrome pinta el botón de nueva pestaña con el color de los íconos de la barra. En el tema vino se perdía contra el rojo, así que la barra pasa a un rosado pálido.' },
+    ],
+    limits: [
+      'Un tema no puede cambiar el logo de Google, el cuadro de búsqueda ni la forma de los botones. Eso lo decide Chrome.',
+      'Si tu sistema cambia entre claro y oscuro durante el día, el tema no cambia con él.',
+      'Ciudad Blanca es un homenaje, no un producto oficial de la Universidad Nacional de Colombia.',
+      'Vienen más temas en camino.',
     ],
   },
 };

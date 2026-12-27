@@ -1,27 +1,27 @@
 ---
-// An app's privacy policy (/projects/qr-fast/privacy/). Texts: src/data/privacy.ts.
+// An app's privacy policy or terms (/projects/qr-fast/privacy/). Texts: src/data/legal.ts.
 import { Icon } from 'astro-icon/components';
 import Base from '../layouts/Base.astro';
 import Header from './Header.astro';
 import Footer from './Footer.astro';
 import type { ProjectId } from '../data/types';
 import { formatDate } from '../data/blog';
-import { privacyPolicies } from '../data/privacy';
+import { legalDocs, type LegalId } from '../data/legal';
 import { contact } from '../data/shared';
-import { privacyUrl, profiles, projectUrl, useTranslations, withBase, type Lang } from '../i18n/ui';
+import { legalUrl, profiles, projectUrl, useTranslations, withBase, type Lang } from '../i18n/ui';
 
-interface Props { lang: Lang; project: ProjectId }
-const { lang, project } = Astro.props;
+interface Props { lang: Lang; project: ProjectId; doc: LegalId }
+const { lang, project, doc } = Astro.props;
 const t = useTranslations(lang);
 const card = profiles[lang].projects.find((x) => x.id === project)!;
-const policy = privacyPolicies[project]!;
-const { metaTitle, metaDescription, summary, sections } = policy[lang];
+const { updated, [lang]: text } = legalDocs[project]![doc]!;
+const { metaTitle, metaDescription, summary, sections } = text;
 const h2 = 'text-xl font-semibold text-ink md:text-2xl';
 const row = 'grid gap-5 border-t border-line py-10 md:grid-cols-[14rem_minmax(0,1fr)] md:gap-12';
 ---
 
-<Base lang={lang} page={{ title: metaTitle, description: metaDescription, url: (l) => privacyUrl(l, project) }}>
-  <Header lang={lang} current="projects" project={project} switchTo={(l) => privacyUrl(l, project)} />
+<Base lang={lang} page={{ title: metaTitle, description: metaDescription, url: (l) => legalUrl(l, project, doc) }}>
+  <Header lang={lang} current="projects" project={project} switchTo={(l) => legalUrl(l, project, doc)} />
   <main class="relative isolate pt-16 lg:pt-20">
     <div class="bg-space absolute inset-x-0 top-0 -z-10 h-[36rem] opacity-60 [mask-image:linear-gradient(black,transparent)]" aria-hidden="true"></div>
     <div class="mx-auto w-full max-w-4xl px-4 pb-24 pt-8 sm:px-6 md:pb-32">
@@ -33,8 +33,8 @@ const row = 'grid gap-5 border-t border-line py-10 md:grid-cols-[14rem_minmax(0,
       <header class="mt-12 flex items-center gap-5 sm:gap-7">
         <img src={withBase(card.logo)} alt="" width="96" height="96" class="size-16 shrink-0 sm:size-20" />
         <div>
-          <h1 class="text-3xl font-extrabold leading-tight tracking-tight text-ink md:text-5xl">{t('privacy.title')}</h1>
-          <p class="mt-2 text-muted">{card.title} · {t('privacy.updated')} <time datetime={policy.updated.toISOString().slice(0, 10)}>{formatDate(policy.updated, lang)}</time></p>
+          <h1 class="text-3xl font-extrabold leading-tight tracking-tight text-ink md:text-5xl">{t(`${doc}.title`)}</h1>
+          <p class="mt-2 text-muted">{card.title} · {t('legal.updated')} <time datetime={updated.toISOString().slice(0, 10)}>{formatDate(updated, lang)}</time></p>
         </div>
       </header>
 
@@ -59,9 +59,9 @@ const row = 'grid gap-5 border-t border-line py-10 md:grid-cols-[14rem_minmax(0,
         </section>
       ))}
       <section class={row}>
-        <h2 class={h2}>{t('privacy.contact')}</h2>
+        <h2 class={h2}>{t('legal.contact')}</h2>
         <p class="leading-relaxed text-muted">
-          {t('privacy.contactText')}{' '}
+          {t('legal.contactText')}{' '}
           <a href={`mailto:${contact.email}?subject=${encodeURIComponent(card.title)}`} class="text-ink underline decoration-accent decoration-2 underline-offset-4 transition-colors hover:text-accent">{contact.email}</a>
         </p>
       </section>

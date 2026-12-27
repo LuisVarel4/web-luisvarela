@@ -1,0 +1,58 @@
+{
+  "campus": {
+    "dark": {
+      "version": "1.1.0",
+      "colors": [
+        "#1d1d1b",
+        "#466b3f",
+        "#ffffff"
+      ]
+    },
+    "light": {
+      "version": "1.1.0",
+      "colors": [
+        "#94b43b",
+        "#ffffff",
+        "#f0f3e6",
+        "#466b3f"
+      ]
+    }
+  },
+  "campus-wine": {
+    "dark": {
+      "version": "1.1.0",
+      "colors": [
+        "#1d1d1b",
+        "#76232f",
+        "#ffffff"
+      ]
+    },
+    "light": {
+      "version": "1.1.0",
+      "colors": [
+        "#76232f",
+        "#ffffff",
+        "#f7edee"
+      ]
+    }
+  },
+  "swimming": {
+    "dark": {
+      "version": "1.0.0",
+      "colors": [
+        "#091828",
+        "#0e4368",
+        "#ffffff"
+      ]
+    },
+    "light": {
+      "version": "1.0.0",
+      "colors": [
+        "#70cddd",
+        "#ffffff",
+        "#e6f5f9",
+        "#006196"
+      ]
+    }
+  }
+}

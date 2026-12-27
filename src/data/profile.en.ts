@@ -1,5 +1,6 @@
 import type { Profile } from './types';
 import { certifications, cv, hobbyLinks, hydrodragImages, pounceImages, qrFastImages, qrFastStore, sigapImages, techItems } from './shared';
+import { chromeThemeImages, themesInStore } from './themes';
 
 export const profile: Profile = {
   name: 'Luis Varela',
@@ -134,6 +135,18 @@ export const profile: Profile = {
       icon: 'lucide:qr-code',
       logo: '/projects/qr-fast/logo.webp',
       images: qrFastImages('en'),
+    },
+    {
+      id: 'chrome-themes',
+      title: 'Chrome themes',
+      kind: 'Browser themes',
+      description:
+        'Original light and dark themes for Google Chrome, with artwork along the bottom of every new tab: swimmers in a pool, and a university campus in green or wine red. The artwork is drawn with code, and a check stops the build if any text would be hard to read. They contain only colors and images, so they ask for no permissions and collect nothing.',
+      tech: ['Python', 'Pillow', 'Chrome Themes (MV3)', 'Generative art'],
+      soon: themesInStore ? undefined : 'Coming soon to the Chrome Web Store',
+      icon: 'lucide:palette',
+      logo: '/projects/chrome-themes/logo.svg',
+      images: chromeThemeImages('en'),
     },
   ],
   tech: [

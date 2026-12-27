@@ -1,4 +1,5 @@
 import { qrFastStore } from './shared';
+import { themesInStore } from './themes';
 import type { ProjectDetail, ProjectId } from './types';
 
 /** Texts of each project's own page (/projects/<id>/). Keep projects.es.ts in step. */
@@ -360,6 +361,60 @@ export const projectDetails: Record<ProjectId, ProjectDetail> = {
       'The test scan is done by software. Before printing many copies, try the code with a real phone.',
       'Chrome doesn’t let extensions read some pages, such as its own settings or the Chrome Web Store, so codes there can’t be scanned.',
       'The source code is private. I’m happy to walk through it on a call.',
+    ],
+  },
+
+  'chrome-themes': {
+    metaTitle: 'Google Chrome Themes, Light and Dark · Luis Varela',
+    metaDescription:
+      'Original light and dark themes for Google Chrome: Lane 4 for swimmers, and Ciudad Blanca, a campus in green or wine red. Free and with no tracking.',
+    tagline: 'A small scene at the bottom of every new tab, and a browser in the same colors. Each theme comes in light and dark.',
+    facts: [
+      { label: 'Type', value: 'Google Chrome themes' },
+      { label: 'Built', value: 'Dec 2026' },
+      { label: 'My part', value: 'Illustration, design and development' },
+      { label: 'Status', value: themesInStore ? 'In the Chrome Web Store, with more on the way' : 'Coming soon to the Chrome Web Store' },
+    ],
+    overview: [
+      'Many Chrome themes are a photo with a few colors around it. The photo gets cropped on a wide screen, and the text on top of it is hard to read. I wanted themes where the picture and the browser look like one design, starting with two things I know well: swimming and my university.',
+      'I don’t paint them by hand. Each theme is a short Python file with its colors and the instructions to draw its scene. One command turns all of them into finished packages, so a new theme only needs a new file.',
+    ],
+    features: [
+      { title: 'Light and dark', text: 'Every theme has both versions, each one with its own scene and colors.', icon: 'lucide:sun-moon' },
+      { title: 'Fits any window', text: 'The scene repeats without a visible seam, from a small laptop to an ultrawide screen.', icon: 'lucide:move-horizontal' },
+      { title: 'Easy to read', text: 'The text on tabs, the toolbar, the address bar and new tabs keeps a contrast of at least 4.5 to 1.', icon: 'lucide:contrast' },
+      { title: 'Incognito too', text: 'The window frame has its own incognito colors, so you can tell it apart in the light themes.', icon: 'lucide:venetian-mask' },
+      { title: 'Light to load', text: 'Each package weighs less than 50 KB, images included.', icon: 'lucide:feather' },
+      { title: 'Private by design', text: 'Only colors and images: no code that runs, no permissions and no data collected.', icon: 'lucide:shield-check' },
+    ],
+    diagrams: [
+      {
+        type: 'steps',
+        title: 'From a file to a theme',
+        text: 'The same command builds every theme, in both versions.',
+        steps: [
+          { title: 'Describe', text: 'A Python file lists the colors and the shapes of the scene.' },
+          { title: 'Check', text: 'The contrast of ten pairs of text and background is measured.' },
+          { title: 'Draw', text: 'The scene and the icon are drawn larger and then reduced, so the edges come out smooth.' },
+          { title: 'Pack', text: 'The images and Chrome’s manifest go into a ZIP, ready for the store.' },
+        ],
+        outcomes: [
+          { title: 'Readable', text: 'The package and its store image are saved', ok: true },
+          { title: 'Hard to read', text: 'The build stops and names the text that fails', ok: false },
+        ],
+      },
+    ],
+    decisions: [
+      { title: 'Two packages instead of one', text: 'Chrome themes can’t follow the light or dark setting of the system. So each version is a separate theme, and you choose the one you want.' },
+      { title: 'Waves that meet at the edges', text: 'Hills and water are sums of sine waves with a whole number of cycles. The right edge ends exactly where the left one starts, and the picture can repeat forever.' },
+      { title: 'White text on every new tab', text: 'When a theme has a background image, Chrome writes in white on the new tab and ignores the color the theme asks for. That is why even the light themes have a deep background there.' },
+      { title: 'A pale bar for the wine theme', text: 'When the window is not in use, Chrome paints the new tab button with the toolbar’s icon color. In the wine theme it disappeared against the red, so the bar turns pale pink.' },
+    ],
+    limits: [
+      'A theme can’t change the Google logo, the search box or the shape of the buttons. Chrome decides that.',
+      'If your system switches between light and dark during the day, the theme won’t switch with it.',
+      'Ciudad Blanca is a tribute, not an official product of the Universidad Nacional de Colombia.',
+      'More themes are on the way.',
     ],
   },
 };

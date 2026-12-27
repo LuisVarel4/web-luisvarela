@@ -1,0 +1,114 @@
+---
+// The Chrome themes, one tab each. Without JS every theme is shown, one under the other.
+// A link can open a tab: /projects/chrome-themes/#lane-4. Themes: src/data/themes.ts.
+import { Icon } from 'astro-icon/components';
+import Gallery from './ui/Gallery.astro';
+import { chromeThemes, packageOf, themeIcon, themeImages, themeModes } from '../data/themes';
+import { useTranslations, withBase, type Lang } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<div data-tabs class="mt-12 md:mt-16">
+  <h2 class="display text-[clamp(1.75rem,3.5vw,2.75rem)] text-ink">{t('themes.title')}</h2>
+  <div role="tablist" aria-label={t('themes.title')} class="tablist mt-8 flex flex-wrap gap-2">
+    {chromeThemes.map((theme, i) => (
+      <button
+        type="button"
+        role="tab"
+        id={`tab-${theme.id}`}
+        aria-controls={theme.id}
+        aria-selected={i === 0 ? 'true' : 'false'}
+        tabindex={i === 0 ? 0 : -1}
+        class="flex cursor-pointer items-center gap-3 border border-line bg-surface/60 py-2 pl-2 pr-4 text-sm font-semibold text-muted transition-colors hover:text-ink aria-selected:border-accent aria-selected:text-ink"
+      >
+        <img src={withBase(themeIcon(theme))} alt="" width="32" height="32" class="size-8" />
+        {theme.title}
+      </button>
+    ))}
+  </div>
+
+  {chromeThemes.map((theme, i) => (
+    <div role="tabpanel" id={theme.id} aria-labelledby={`tab-${theme.id}`} tabindex="0" class:list={['theme-panel mt-4 scroll-mt-40', i === 0 && 'is-open']}>
+      <div class="grid border border-line bg-surface/60 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <Gallery lang={lang} images={themeImages(theme, lang)} eager={i === 0} class="group border-b lg:border-b-0 lg:border-r" stageClass="h-72 sm:h-[28rem] lg:h-auto lg:min-h-[32rem] lg:flex-1" />
+        <div class="flex flex-col gap-6 p-6 lg:p-8">
+          <div>
+            <h3 class="text-2xl font-semibold text-ink">{theme.title}</h3>
+            <p class="mt-3 leading-relaxed text-muted">{theme[lang].text}</p>
+          </div>
+          {themeModes.map((mode) => {
+            const { version, colors } = packageOf(theme, mode);
+            return (
+              <div class="border-t border-line pt-5">
+                <h4 class="flex items-baseline justify-between gap-4 font-semibold text-ink">
+                  {t(`themes.${mode}`)}
+                  <span class="text-sm font-normal text-muted">v{version}</span>
+                </h4>
+                <ul class="mt-3 flex gap-2" aria-label={t('themes.colors')}>
+                  {colors.map((color) => (
+                    <li class="size-8 border border-line-strong" style={`background:${color}`} title={color}><span class="sr-only">{color}</span></li>
+                  ))}
+                </ul>
+                {theme.store[mode] ? (
+                  <a href={theme.store[mode]} target="_blank" rel="noopener" class="btn btn-primary mt-4">
+                    {t('project.store')}<span class="sr-only">: {theme.title}, {t(`themes.${mode}`)}</span>
+                    <Icon name="lucide:arrow-up-right" class="size-4" aria-hidden="true" />
+                  </a>
+                ) : (
+                  <p class="mt-4 flex items-center gap-2 text-sm text-muted"><Icon name="lucide:clock" class="size-4 text-accent" aria-hidden="true" />{t('themes.soon')}</p>
+                )}
+              </div>
+            );
+          })}
+          {theme[lang].note && <p class="mt-auto border-t border-line pt-5 text-sm leading-relaxed text-muted">{theme[lang].note}</p>}
+        </div>
+      </div>
+    </div>
+  ))}
+</div>
+
+<style>
+  :global(.no-js) .tablist { display: none; }
+  /* Not the `hidden` attribute: Tailwind's rule for it can't be undone for pages without JS */
+  :global(html:not(.no-js)) .theme-panel:not(.is-open) { display: none; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+    const panelOf = (tab: HTMLElement) => document.getElementById(tab.getAttribute('aria-controls')!)!;
+
+    const select = (tab: HTMLButtonElement) => {
+      for (const x of tabs) {
+        const on = x === tab;
+        x.setAttribute('aria-selected', String(on));
+        x.tabIndex = on ? 0 : -1;
+        panelOf(x).classList.toggle('is-open', on);
+      }
+    };
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(tab));
+      tab.addEventListener('keydown', (e) => {
+        const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+        if (to === undefined) return;
+        e.preventDefault();
+        const next = tabs[(to + tabs.length) % tabs.length];
+        select(next);
+        next.focus();
+      });
+    });
+
+    const openFromHash = () => {
+      const tab = tabs.find((x) => `#${x.getAttribute('aria-controls')}` === location.hash);
+      if (!tab) return;
+      select(tab);
+      root.scrollIntoView({ behavior: 'instant' });
+    };
+    openFromHash();
+    window.addEventListener('hashchange', openFromHash);
+  });
+</script>
