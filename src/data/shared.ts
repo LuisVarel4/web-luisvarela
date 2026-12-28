@@ -262,3 +262,13 @@ export const streetsImages = (lang: 'en' | 'es'): ProjectImage[] =>
     { file: 'plates', en: 'Pico y placa suspended at 7:00, compared with today', es: 'El pico y placa suspendido a las 7:00, comparado con hoy' },
     { file: 'landing', en: 'Home page: the main streets of the valley, colored by how full they are', es: 'Página de inicio: las vías principales del valle, coloreadas según qué tan llenas están' },
   ].map((x) => ({ src: `/projects/streets-simulator/${lang}/${x.file}.webp`, alt: x[lang], width: 1600, height: 900, device: 'web' }));
+
+/** Canasta al Día screenshots (public/projects/canasta-al-dia/<lang>/, WebP), with the interface in each language. */
+export const canastaImages = (lang: 'en' | 'es'): ProjectImage[] =>
+  [
+    { file: 'home', en: 'Home page: rice, oil, coffee and milk with their lowest price and the store that has it', es: 'Página de inicio: arroz, aceite, café y leche con su precio más bajo y la tienda que lo tiene' },
+    { file: 'compare', en: 'White rice compared across the chains, from the cheapest, with the date and source of each price', es: 'Arroz blanco comparado entre cadenas, desde la más barata, con la fecha y la fuente de cada precio' },
+    { file: 'basket', en: 'A basket of products and its total in each chain', es: 'Una canasta de productos y su total en cada cadena' },
+    { file: 'table', en: 'Table with every price, the lowest one in each row highlighted', es: 'Tabla con todos los precios, con el más bajo de cada fila resaltado' },
+    { file: 'history', en: 'Price history of white sugar over the last year', es: 'Historial del precio del azúcar blanca en el último año' },
+  ].map((x) => ({ src: `/projects/canasta-al-dia/${lang}/${x.file}.webp`, alt: x[lang], width: 1600, height: 1000, device: 'web' }));

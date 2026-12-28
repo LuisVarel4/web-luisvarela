@@ -4,6 +4,98 @@ import type { ProjectDetail, ProjectId } from './types';
 
 /** Texts of each project's own page (/projects/<id>/). Keep projects.es.ts in step. */
 export const projectDetails: Record<ProjectId, ProjectDetail> = {
+  'canasta-al-dia': {
+    metaTitle: 'Canasta al Día: Grocery Prices in Colombia · Luis Varela',
+    metaDescription:
+      'How Canasta al Día compares 20 foods across eight Colombian supermarkets: a static Astro site with prices updated daily by GitHub Actions.',
+    tagline: 'Same groceries, different price. See which supermarket in Colombia sells each product for less.',
+    facts: [
+      { label: 'Type', value: 'Web app' },
+      { label: 'Built', value: 'Dec 2026' },
+      { label: 'Covers', value: '20 foods in 8 supermarket chains' },
+      { label: 'Status', value: 'Live, in Spanish and English' },
+    ],
+    overview: [
+      'The same bag of rice can cost much more in one supermarket than in another, but it is hard to notice: every chain has its own website, its own pack sizes and its own offers. Canasta al Día puts them side by side, in Colombian pesos.',
+      'It follows 20 foods at D1, Ara, Éxito, Carulla, Jumbo, Olímpica, Megatiendas and PriceSmart. A small program reads the prices every morning, checks them and publishes the site again. No server or database is running behind it.',
+    ],
+    features: [
+      { title: 'Compare a product', text: 'Every chain in order, from the cheapest, with the price for the same amount.', icon: 'lucide:scale' },
+      { title: 'Build your basket', text: 'Choose how many of each product you buy, and every chain’s total updates instantly.', icon: 'lucide:shopping-basket' },
+      { title: 'Split the shopping', text: 'It also adds up what you would pay buying each thing where it is cheapest.', icon: 'lucide:split' },
+      { title: 'Price history', text: 'A chart for each product, which grows when a price changes.', icon: 'lucide:chart-line' },
+      { title: 'Date and source', text: 'Each price says when it was seen and links to where it came from.', icon: 'lucide:calendar-check' },
+      { title: 'Food inflation', text: 'The official DANE figures, to see how food prices move against the rest.', icon: 'lucide:trending-up' },
+    ],
+    diagrams: [
+      {
+        type: 'steps',
+        title: 'Every morning at 6:07',
+        text: 'How a new price reaches the page without anyone touching it.',
+        steps: [
+          { title: 'Read', text: 'GitHub Actions starts the tracker. It makes one request at a time to each store, with a pause between them.' },
+          { title: 'Check', text: 'Sold-out products and sudden jumps are left out.' },
+          { title: 'Test', text: 'The automatic tests run on the new data.' },
+          { title: 'Save', text: 'The prices are committed to the repository.' },
+          { title: 'Publish', text: 'Cloudflare Pages builds the site again.' },
+        ],
+        outcomes: [
+          { title: 'New price', text: 'Published with today’s date', ok: true },
+          { title: 'Store fails or sells out', text: 'Keeps the last price and its original date', ok: false },
+          { title: 'Strange jump', text: 'Ignored and written in the log', ok: false },
+          { title: 'Tests fail', text: 'Nothing is published', ok: false },
+        ],
+      },
+      {
+        type: 'layers',
+        title: 'Architecture',
+        text: 'The repository is the database. The site is a set of static files built from it.',
+        layers: [
+          {
+            label: 'Sources',
+            nodes: [
+              { title: 'Online stores', text: 'Five chains, read daily', icon: 'lucide:store' },
+              { title: 'Flyers', text: 'Ara, which does not sell online', icon: 'lucide:newspaper' },
+              { title: 'Added by hand', text: 'Éxito and PriceSmart, from time to time', icon: 'lucide:pencil' },
+            ],
+            link: 'Checked prices',
+          },
+          {
+            label: 'Repository',
+            nodes: [
+              { title: 'JSON files', text: 'Current prices and their history', icon: 'lucide:file-json' },
+              { title: 'GitHub Actions', text: 'Daily reading and tests', icon: 'lucide:clock' },
+            ],
+            link: 'Each commit rebuilds the site',
+          },
+          {
+            label: 'Browser',
+            nodes: [
+              { title: 'Astro pages', text: 'Static, in two languages', icon: 'lucide:layout-template' },
+              { title: 'Basket and charts', text: 'Plain TypeScript and SVG', icon: 'lucide:chart-line' },
+            ],
+          },
+        ],
+      },
+    ],
+    decisions: [
+      { title: 'The same amount, always', text: 'A 900 ml bottle and a 3 litre jug can’t be compared by their price tag. Every price is converted to the same amount before it is ranked.' },
+      { title: 'Regular prices only', text: 'An offer ends in a few days and would make a store look cheaper than it is. If a product is on sale, the regular price is used.' },
+      { title: 'A missing product is not a discount', text: 'A basket without coffee costs less, but it is not the same basket. A chain that lacks something you chose is shown apart and never wins.' },
+      { title: 'Old prices don’t compete', text: 'A price older than 90 days is still shown, with its date, but it can’t be the cheapest.' },
+      { title: 'Doubt a sudden jump', text: 'If a price falls below 0.4 times the last one or goes over 2.5 times, it is probably a reading error. It is ignored until someone confirms it.' },
+      { title: 'Take no for an answer', text: 'If a store refuses the tracker, it stops there and doesn’t look for a way around. Those prices are added from time to time, and the page says so.' },
+    ],
+    limits: [
+      'Prices are the ones on each website or flyer. They may be different in your city or your neighborhood.',
+      'Not every chain has all 20 products. Ara has the fewest, because its prices come from flyers.',
+      'Daily tracking began in December 2026, so most price histories are still short.',
+      'The 20 foods are inspired by the groups DANE uses to measure inflation. It is not an official list.',
+      'It is an independent project, not related to the supermarkets.',
+      'The source code is private. I’m happy to walk through it on a call.',
+    ],
+  },
+
   'streets-simulator': {
     metaTitle: 'Streets Simulator: Medellín Traffic Model · Luis Varela',
     metaDescription:

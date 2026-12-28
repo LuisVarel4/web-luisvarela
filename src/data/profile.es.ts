@@ -1,5 +1,5 @@
 import type { Profile } from './types';
-import { certifications, cv, hobbyLinks, hydrodragImages, pounceImages, qrFastImages, qrFastStore, sigapImages, streetsImages, techItems } from './shared';
+import { canastaImages, certifications, cv, hobbyLinks, hydrodragImages, pounceImages, qrFastImages, qrFastStore, sigapImages, streetsImages, techItems } from './shared';
 import { chromeThemeImages, themesInStore } from './themes';
 
 export const profile: Profile = {
@@ -85,6 +85,18 @@ export const profile: Profile = {
     },
   ],
   projects: [
+    {
+      id: 'canasta-al-dia',
+      title: 'Canasta al Día',
+      kind: 'Aplicación web · Comparador de precios',
+      description:
+        'Compara el precio de 20 alimentos de consumo diario en ocho cadenas de supermercados de Colombia. Elige un producto para ver dónde está más barato, o arma una canasta y mira cómo cambia el total en cada cadena. Cada precio se convierte a la misma cantidad, no cuenta descuentos temporales y muestra su fecha y su fuente. La mayoría se actualiza sola cada mañana.',
+      tech: ['Astro', 'TypeScript', 'CSS', 'SVG', 'Node.js', 'GitHub Actions', 'Cloudflare Pages'],
+      live: 'https://canasta-familiar.luisvarela.dev/',
+      icon: 'lucide:shopping-basket',
+      logo: '/projects/canasta-al-dia/logo.svg',
+      images: canastaImages('es'),
+    },
     {
       id: 'streets-simulator',
       title: 'Simulador de calles',

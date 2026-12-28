@@ -4,6 +4,98 @@ import type { ProjectDetail, ProjectId } from './types';
 
 /** Textos de la página de cada proyecto (/es/projects/<id>/). Mantener al día con projects.en.ts. */
 export const projectDetails: Record<ProjectId, ProjectDetail> = {
+  'canasta-al-dia': {
+    metaTitle: 'Canasta al Día: Precios de Mercado en Colombia · Luis Varela',
+    metaDescription:
+      'Cómo Canasta al Día compara 20 alimentos en ocho supermercados de Colombia: un sitio estático en Astro con precios que se actualizan a diario.',
+    tagline: 'Mismo mercado, distinto precio. Mira en qué supermercado de Colombia te cuesta menos cada producto.',
+    facts: [
+      { label: 'Tipo', value: 'Aplicación web' },
+      { label: 'Desarrollo', value: 'Dic 2026' },
+      { label: 'Cubre', value: '20 alimentos en 8 cadenas de supermercados' },
+      { label: 'Estado', value: 'En línea, en español e inglés' },
+    ],
+    overview: [
+      'La misma bolsa de arroz puede costar mucho más en un supermercado que en otro, pero es difícil notarlo: cada cadena tiene su propio sitio, sus propios empaques y sus propias ofertas. Canasta al Día las pone lado a lado, en pesos colombianos.',
+      'Sigue 20 alimentos en D1, Ara, Éxito, Carulla, Jumbo, Olímpica, Megatiendas y PriceSmart. Un programa pequeño lee los precios cada mañana, los revisa y vuelve a publicar el sitio. Detrás no hay ningún servidor ni base de datos funcionando.',
+    ],
+    features: [
+      { title: 'Compara un producto', text: 'Todas las cadenas en orden, desde la más barata, con el precio por la misma cantidad.', icon: 'lucide:scale' },
+      { title: 'Arma tu canasta', text: 'Elige cuántas unidades llevas de cada producto y el total de cada cadena cambia al instante.', icon: 'lucide:shopping-basket' },
+      { title: 'Reparte el mercado', text: 'También suma cuánto pagarías comprando cada cosa donde es más barata.', icon: 'lucide:split' },
+      { title: 'Historial de precios', text: 'Una gráfica por producto, que crece cuando un precio cambia.', icon: 'lucide:chart-line' },
+      { title: 'Fecha y fuente', text: 'Cada precio dice cuándo se vio y enlaza al lugar de donde salió.', icon: 'lucide:calendar-check' },
+      { title: 'Inflación de alimentos', text: 'Las cifras oficiales del DANE, para ver cómo se mueve la comida frente al resto.', icon: 'lucide:trending-up' },
+    ],
+    diagrams: [
+      {
+        type: 'steps',
+        title: 'Cada mañana a las 6:07',
+        text: 'Cómo llega un precio nuevo a la página sin que nadie la toque.',
+        steps: [
+          { title: 'Leer', text: 'GitHub Actions inicia el rastreador. Hace una consulta a la vez en cada tienda, con una pausa entre ellas.' },
+          { title: 'Revisar', text: 'Los productos agotados y los saltos bruscos quedan por fuera.' },
+          { title: 'Probar', text: 'Las pruebas automáticas corren sobre los datos nuevos.' },
+          { title: 'Guardar', text: 'Los precios quedan en un commit del repositorio.' },
+          { title: 'Publicar', text: 'Cloudflare Pages vuelve a construir el sitio.' },
+        ],
+        outcomes: [
+          { title: 'Precio nuevo', text: 'Se publica con la fecha de hoy', ok: true },
+          { title: 'La tienda falla o se agota', text: 'Queda el último precio con su fecha original', ok: false },
+          { title: 'Salto extraño', text: 'Se ignora y se anota en el registro', ok: false },
+          { title: 'Fallan las pruebas', text: 'No se publica nada', ok: false },
+        ],
+      },
+      {
+        type: 'layers',
+        title: 'Arquitectura',
+        text: 'El repositorio es la base de datos. El sitio es un conjunto de archivos estáticos que sale de ahí.',
+        layers: [
+          {
+            label: 'Fuentes',
+            nodes: [
+              { title: 'Tiendas en línea', text: 'Cinco cadenas, con lectura diaria', icon: 'lucide:store' },
+              { title: 'Folletos', text: 'Ara, que no vende en línea', icon: 'lucide:newspaper' },
+              { title: 'Carga manual', text: 'Éxito y PriceSmart, de vez en cuando', icon: 'lucide:pencil' },
+            ],
+            link: 'Precios revisados',
+          },
+          {
+            label: 'Repositorio',
+            nodes: [
+              { title: 'Archivos JSON', text: 'Precios actuales y su historial', icon: 'lucide:file-json' },
+              { title: 'GitHub Actions', text: 'Lectura diaria y pruebas', icon: 'lucide:clock' },
+            ],
+            link: 'Cada commit reconstruye el sitio',
+          },
+          {
+            label: 'Navegador',
+            nodes: [
+              { title: 'Páginas en Astro', text: 'Estáticas, en dos idiomas', icon: 'lucide:layout-template' },
+              { title: 'Canasta y gráficas', text: 'TypeScript puro y SVG', icon: 'lucide:chart-line' },
+            ],
+          },
+        ],
+      },
+    ],
+    decisions: [
+      { title: 'Siempre la misma cantidad', text: 'Una botella de 900 ml y una garrafa de 3 litros no se pueden comparar por su etiqueta. Cada precio se convierte a la misma cantidad antes de ordenarlo.' },
+      { title: 'Solo precios normales', text: 'Una oferta se acaba en unos días y haría ver una tienda más barata de lo que es. Si un producto está en descuento, se usa su precio normal.' },
+      { title: 'Un faltante no es un descuento', text: 'Una canasta sin café cuesta menos, pero no es la misma canasta. La cadena a la que le falta algo de lo que elegiste se muestra aparte y nunca gana.' },
+      { title: 'Los precios viejos no compiten', text: 'Un precio con más de 90 días se sigue mostrando, con su fecha, pero no puede ser el más barato.' },
+      { title: 'Dudar de un salto brusco', text: 'Si un precio baja a menos de 0,4 veces el anterior o sube a más de 2,5 veces, lo más probable es un error de lectura. Se ignora hasta que alguien lo confirme.' },
+      { title: 'Aceptar un no', text: 'Si una tienda rechaza al rastreador, este se detiene ahí y no busca cómo evitar el bloqueo. Esos precios se cargan de vez en cuando, y la página lo dice.' },
+    ],
+    limits: [
+      'Los precios son los de cada sitio web o folleto. En tu ciudad o en tu barrio pueden ser distintos.',
+      'No todas las cadenas tienen los 20 productos. Ara es la que menos tiene, porque sus precios salen de folletos.',
+      'El registro diario empezó en diciembre de 2026, así que la mayoría de los historiales todavía son cortos.',
+      'Los 20 alimentos se inspiran en los grupos con los que el DANE mide la inflación. No es una lista oficial.',
+      'Es un proyecto independiente, sin relación con los supermercados.',
+      'El código fuente es privado. Con gusto lo muestro en una llamada.',
+    ],
+  },
+
   'streets-simulator': {
     metaTitle: 'Simulador de Calles: Tráfico de Medellín · Luis Varela',
     metaDescription:
