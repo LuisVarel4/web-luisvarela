@@ -4,92 +4,87 @@ import type { ProjectDetail, ProjectId } from './types';
 
 /** Texts of each project's own page (/projects/<id>/). Keep projects.es.ts in step. */
 export const projectDetails: Record<ProjectId, ProjectDetail> = {
-  sigap: {
-    metaTitle: 'SIGAP: Prepaid Lunch PWA with QR Tickets · Luis Varela',
+  'streets-simulator': {
+    metaTitle: 'Streets Simulator: Medellín Traffic Model · Luis Varela',
     metaDescription:
-      'How SIGAP works: a lunch PWA and cafeteria panel built with React, Supabase and PostgreSQL, with QR tickets that are redeemed once and never oversold.',
-    tagline: 'Pay for lunch ahead, show a QR code, eat. One app for buyers and one panel for the cafeteria, on the same database.',
+      'How Streets simulator works: a traffic model of Medellín in the browser, built with TypeScript, Web Workers and WebGL on open city data.',
+    tagline: 'Change a street in Medellín and watch the traffic answer. The whole model runs in your browser.',
     facts: [
-      { label: 'Type', value: 'Buyer PWA + staff web panel' },
-      { label: 'Built', value: 'Nov – Dec 2026' },
-      { label: 'My part', value: 'Product, design, full stack and deployment' },
-      { label: 'Status', value: 'Live MVP, with simulated payments' },
+      { label: 'Type', value: 'Web app' },
+      { label: 'Built', value: 'Dec 2026' },
+      { label: 'Covers', value: 'The ten municipalities of the Valle de Aburrá' },
+      { label: 'Status', value: 'Live, in Spanish and English' },
     ],
     overview: [
-      'SIGAP is a prepaid lunch system for the cafeteria of the Facultad de Minas at UNAL Medellín. Buyers choose a menu, pay before they arrive and get a QR ticket. At the counter, the cashier scans it and serves the lunch.',
-      'The hard part is not the menu, it is the rules around it: a limited number of lunches per menu, student discounts that apply once per day, and tickets that must work exactly once, even with several cashiers scanning at the same time. All of those rules live in the database, so no app can skip them.',
+      'Everyone in Medellín has an idea to fix the traffic: one more lane, another metro line, no more pico y placa (the rule that keeps some license plates off the street each weekday). Streets simulator lets you try it. You edit the city on a map, and a traffic model sends everyone on their way again and shows what was gained or lost.',
+      'It starts from public data: the streets of OpenStreetMap, the 2025 travel survey, the city’s traffic counts and a population map. The model works out how people travel and which way they drive, for one hour of a weekday at a time. It is made to compare scenarios, not to predict what will happen at one corner.',
     ],
     features: [
-      { title: 'Sign in without a password', text: 'A 6-digit code arrives by email. Only institutional addresses can create an account.', icon: 'lucide:mail-check' },
-      { title: 'Buy ahead', text: 'Menus for the coming days, with the lunches left and the buyer’s discount already applied.', icon: 'lucide:utensils' },
-      { title: 'QR ticket', text: 'In the app and by email. Once opened, it also shows without a connection.', icon: 'lucide:qr-code' },
-      { title: 'Scan at the counter', text: 'The panel reads the QR with the camera, or the code can be typed in.', icon: 'lucide:scan-line' },
-      { title: 'Live dashboard', text: 'Sold, redeemed and available lunches update as orders and scans happen.', icon: 'lucide:activity' },
-      { title: 'Run the cafeteria', text: 'Admins manage menus, capacity, roles and discounts, and see sales analytics.', icon: 'lucide:sliders-horizontal' },
+      { title: 'Edit the streets', text: 'Add or remove lanes, close a street, or draw a new one between two junctions.', icon: 'lucide:route' },
+      { title: 'Grow the transit', text: 'Add service to the lines of today, open the Metro de la 80, or draw a metro, tram, cable or bus lane.', icon: 'lucide:tram-front' },
+      { title: 'Change the traffic', text: 'Move the number of cars, motorcycles and freight, or suspend pico y placa.', icon: 'lucide:car' },
+      { title: 'Any hour of the day', text: 'From the morning rush to the middle of the night, on a normal weekday.', icon: 'lucide:clock' },
+      { title: 'Compare with today', text: 'Average speed, hours lost in traffic, vehicles on the street and Metro riders.', icon: 'lucide:chart-no-axes-column' },
+      { title: 'Undo and share', text: 'Every change can be undone, and a link holds your whole city.', icon: 'lucide:share-2' },
     ],
     diagrams: [
       {
         type: 'steps',
-        title: 'From menu to lunch',
-        text: 'The path of one ticket, and every answer the cashier can get.',
+        title: 'From a change to a result',
+        text: 'What happens each time you edit the city.',
         steps: [
-          { title: 'Choose', text: 'The buyer picks a menu. The app sends only the menu’s id, never a price.' },
-          { title: 'Order', text: 'The database checks role, date and lunches left, works out the price and creates the order and its ticket together.' },
-          { title: 'Receive', text: 'The ticket shows in the app and is sent by email.' },
-          { title: 'Scan', text: 'The cashier scans the QR. The ticket is checked and marked as used in one operation.' },
-        ],
-        outcomes: [
-          { title: 'Valid', text: 'Serve the lunch', ok: true },
-          { title: 'Already redeemed', text: 'Used before', ok: false },
-          { title: 'Another day', text: 'Not for today', ok: false },
-          { title: 'Expired', text: 'Its day has passed', ok: false },
-          { title: 'Not found', text: 'Unknown code', ok: false },
+          { title: 'Trips', text: 'The survey says how many trips go from each area to another. The model splits them into 207 zones.' },
+          { title: 'Mode', text: 'Each trip is shared among car, motorcycle, taxi, bus and rail, depending on travel time.' },
+          { title: 'Route', text: 'Drivers take the quickest way. Streets slow down as they fill up.' },
+          { title: 'Balance', text: 'Routes are adjusted, round after round, until switching hardly saves anyone time.' },
+          { title: 'Compare', text: 'The map and the figures show the difference with today.' },
         ],
       },
       {
         type: 'layers',
         title: 'Architecture',
-        text: 'One TypeScript monorepo holds both apps, their shared rules and design system, and the backend.',
+        text: 'There is no backend. The heavy data work is done once, before publishing, and the browser does the rest.',
         layers: [
           {
-            label: 'Apps',
+            label: 'Data scripts',
             nodes: [
-              { title: 'Buyer PWA', text: 'React, installable, works offline', icon: 'lucide:smartphone' },
-              { title: 'Cafeteria panel', text: 'React, camera QR scanner', icon: 'lucide:monitor' },
+              { title: 'Sources', text: 'Streets, travel survey, counts and population', icon: 'lucide:database' },
+              { title: 'City build', text: 'Joins the sources and solves today’s traffic', icon: 'lucide:hammer' },
+              { title: 'Calibration', text: 'Tunes the model to published figures', icon: 'lucide:sliders-horizontal' },
             ],
-            link: 'HTTPS requests · live updates',
+            link: 'City files · 1.8 MB',
           },
           {
-            label: 'Supabase',
+            label: 'Browser',
             nodes: [
-              { title: 'Auth', text: 'Email codes, institutional addresses only', icon: 'lucide:key-round' },
-              { title: 'Edge Functions', text: 'Orders, ticket emails, user changes', icon: 'lucide:zap' },
-              { title: 'Realtime', text: 'Order and ticket changes', icon: 'lucide:radio' },
+              { title: 'Map and tools', text: 'MapLibre, editing, undo and links', icon: 'lucide:map' },
+              { title: 'Vehicle layer', text: 'Moving vehicles, drawn with WebGL', icon: 'lucide:car' },
             ],
-            link: 'SQL functions · row-level security',
+            link: 'Your scenario · its result',
           },
           {
-            label: 'Database',
+            label: 'Web Worker',
             nodes: [
-              { title: 'PostgreSQL', text: 'Menus, orders, tickets and scan log, plus the business rules', icon: 'lucide:database' },
-              { title: 'Nightly job', text: 'Marks unused tickets as expired', icon: 'lucide:clock' },
+              { title: 'Traffic model', text: 'Plain TypeScript, with no page or network access', icon: 'lucide:cpu' },
             ],
           },
         ],
       },
     ],
     decisions: [
-      { title: 'The last lunch is sold once', text: 'Creating an order locks the menu’s row while it counts the lunches sold. If several people buy the last one at the same moment, one gets it and the others see “sold out”.' },
-      { title: 'A ticket works once', text: 'Redeeming is a single database update that only matches a valid ticket for today. Two cashiers scanning the same code can’t both get a green screen.' },
-      { title: 'One discount per day', text: 'A buyer can order more than one lunch, but the discount goes to the first of each day. A lock per buyer and day stops parallel requests from getting it twice.' },
-      { title: 'The browser is never trusted', text: 'Prices, roles and discounts are decided on the server, and every table has row-level security, so buyers can only read their own orders and tickets.' },
-      { title: 'A slow email never blocks a sale', text: 'The order waits a few seconds for the email at most, then it finishes in the background. If the email fails, the ticket is still in the app.' },
-      { title: 'Races are tested for real', text: '157 database checks cover permissions, prices and redemption, and a separate script fires simultaneous purchases and scans. Both run automatically in GitHub Actions, with lint, type checks and unit tests.' },
+      { title: 'One model, three places', text: 'The traffic model knows nothing about the page or the network. The browser, the tests and the data scripts all run the same code, so what is calibrated is what you use.' },
+      { title: 'Start from today', text: 'Today’s traffic comes already solved in the city files. A change starts from that solution instead of from empty streets.' },
+      { title: 'The page never waits', text: 'The model runs in a Web Worker, away from the page, so you can keep moving the map while drivers look for new routes.' },
+      { title: 'A link is a city', text: 'Your changes are compressed into the address itself, with no account or database. Links can be edited by anyone, so each value is checked before it is used.' },
+      { title: 'Tests that ask real questions', text: 'More cars must slow the city down, closing the Avenida Regional must hurt, and changing nothing must change almost nothing. The tests check that the model answers that way.' },
+      { title: 'The accuracy is published', text: 'The research notes list the sources, the assumptions and how far the model is from the counts, including where the match is weak.' },
     ],
     limits: [
-      'Payments are simulated. A real payment gateway is the main step left before charging anyone.',
-      'The interface is in Spanish only, the language of its users.',
-      'The source code is private. I’m happy to walk through it on a call.',
+      'It can’t predict one junction. The total traffic at 92 counted junctions matches the city’s counts at 7:00, but a typical junction is off by about half.',
+      'It has not been checked against a real before and after. The speeds and totals that match were used to tune it.',
+      'It leaves out traffic lights, crashes, rain, parking, weekends and people who move house because a road opened.',
+      'The counts are from 2017 to 2019, and the travel survey is from 2025.',
+      'It is an independent project, not affiliated with the city, the Área Metropolitana or Metro de Medellín.',
     ],
   },
 
@@ -278,6 +273,95 @@ export const projectDetails: Record<ProjectId, ProjectDetail> = {
       'It is not CFD. Use it to compare positions, not to read absolute values.',
       'The stroke model is not calibrated yet: it ignores vortices, so it undercounts the push of the kick. Read when drag and thrust happen, not their totals.',
       'The apps are not code-signed, so Windows and macOS show a warning the first time.',
+    ],
+  },
+
+  sigap: {
+    metaTitle: 'SIGAP: Prepaid Lunch PWA with QR Tickets · Luis Varela',
+    metaDescription:
+      'How SIGAP works: a lunch PWA and cafeteria panel built with React, Supabase and PostgreSQL, with QR tickets that are redeemed once and never oversold.',
+    tagline: 'Pay for lunch ahead, show a QR code, eat. One app for buyers and one panel for the cafeteria, on the same database.',
+    facts: [
+      { label: 'Type', value: 'Buyer PWA + staff web panel' },
+      { label: 'Built', value: 'Nov – Dec 2026' },
+      { label: 'My part', value: 'Product, design, full stack and deployment' },
+      { label: 'Status', value: 'Live MVP, with simulated payments' },
+    ],
+    overview: [
+      'SIGAP is a prepaid lunch system for the cafeteria of the Facultad de Minas at UNAL Medellín. Buyers choose a menu, pay before they arrive and get a QR ticket. At the counter, the cashier scans it and serves the lunch.',
+      'The hard part is not the menu, it is the rules around it: a limited number of lunches per menu, student discounts that apply once per day, and tickets that must work exactly once, even with several cashiers scanning at the same time. All of those rules live in the database, so no app can skip them.',
+    ],
+    features: [
+      { title: 'Sign in without a password', text: 'A 6-digit code arrives by email. Only institutional addresses can create an account.', icon: 'lucide:mail-check' },
+      { title: 'Buy ahead', text: 'Menus for the coming days, with the lunches left and the buyer’s discount already applied.', icon: 'lucide:utensils' },
+      { title: 'QR ticket', text: 'In the app and by email. Once opened, it also shows without a connection.', icon: 'lucide:qr-code' },
+      { title: 'Scan at the counter', text: 'The panel reads the QR with the camera, or the code can be typed in.', icon: 'lucide:scan-line' },
+      { title: 'Live dashboard', text: 'Sold, redeemed and available lunches update as orders and scans happen.', icon: 'lucide:activity' },
+      { title: 'Run the cafeteria', text: 'Admins manage menus, capacity, roles and discounts, and see sales analytics.', icon: 'lucide:sliders-horizontal' },
+    ],
+    diagrams: [
+      {
+        type: 'steps',
+        title: 'From menu to lunch',
+        text: 'The path of one ticket, and every answer the cashier can get.',
+        steps: [
+          { title: 'Choose', text: 'The buyer picks a menu. The app sends only the menu’s id, never a price.' },
+          { title: 'Order', text: 'The database checks role, date and lunches left, works out the price and creates the order and its ticket together.' },
+          { title: 'Receive', text: 'The ticket shows in the app and is sent by email.' },
+          { title: 'Scan', text: 'The cashier scans the QR. The ticket is checked and marked as used in one operation.' },
+        ],
+        outcomes: [
+          { title: 'Valid', text: 'Serve the lunch', ok: true },
+          { title: 'Already redeemed', text: 'Used before', ok: false },
+          { title: 'Another day', text: 'Not for today', ok: false },
+          { title: 'Expired', text: 'Its day has passed', ok: false },
+          { title: 'Not found', text: 'Unknown code', ok: false },
+        ],
+      },
+      {
+        type: 'layers',
+        title: 'Architecture',
+        text: 'One TypeScript monorepo holds both apps, their shared rules and design system, and the backend.',
+        layers: [
+          {
+            label: 'Apps',
+            nodes: [
+              { title: 'Buyer PWA', text: 'React, installable, works offline', icon: 'lucide:smartphone' },
+              { title: 'Cafeteria panel', text: 'React, camera QR scanner', icon: 'lucide:monitor' },
+            ],
+            link: 'HTTPS requests · live updates',
+          },
+          {
+            label: 'Supabase',
+            nodes: [
+              { title: 'Auth', text: 'Email codes, institutional addresses only', icon: 'lucide:key-round' },
+              { title: 'Edge Functions', text: 'Orders, ticket emails, user changes', icon: 'lucide:zap' },
+              { title: 'Realtime', text: 'Order and ticket changes', icon: 'lucide:radio' },
+            ],
+            link: 'SQL functions · row-level security',
+          },
+          {
+            label: 'Database',
+            nodes: [
+              { title: 'PostgreSQL', text: 'Menus, orders, tickets and scan log, plus the business rules', icon: 'lucide:database' },
+              { title: 'Nightly job', text: 'Marks unused tickets as expired', icon: 'lucide:clock' },
+            ],
+          },
+        ],
+      },
+    ],
+    decisions: [
+      { title: 'The last lunch is sold once', text: 'Creating an order locks the menu’s row while it counts the lunches sold. If several people buy the last one at the same moment, one gets it and the others see “sold out”.' },
+      { title: 'A ticket works once', text: 'Redeeming is a single database update that only matches a valid ticket for today. Two cashiers scanning the same code can’t both get a green screen.' },
+      { title: 'One discount per day', text: 'A buyer can order more than one lunch, but the discount goes to the first of each day. A lock per buyer and day stops parallel requests from getting it twice.' },
+      { title: 'The browser is never trusted', text: 'Prices, roles and discounts are decided on the server, and every table has row-level security, so buyers can only read their own orders and tickets.' },
+      { title: 'A slow email never blocks a sale', text: 'The order waits a few seconds for the email at most, then it finishes in the background. If the email fails, the ticket is still in the app.' },
+      { title: 'Races are tested for real', text: '157 database checks cover permissions, prices and redemption, and a separate script fires simultaneous purchases and scans. Both run automatically in GitHub Actions, with lint, type checks and unit tests.' },
+    ],
+    limits: [
+      'Payments are simulated. A real payment gateway is the main step left before charging anyone.',
+      'The interface is in Spanish only, the language of its users.',
+      'The source code is private. I’m happy to walk through it on a call.',
     ],
   },
 

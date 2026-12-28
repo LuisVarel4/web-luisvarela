@@ -252,3 +252,13 @@ export const qrFastImages = (lang: 'en' | 'es'): ProjectImage[] =>
     { file: 'content', en: 'Content tab in the dark theme: a code for a calendar event', es: 'Pestaña de contenido en el tema oscuro: un código para un evento de calendario' },
     { file: 'scan', en: 'Scanner: read a code from the page, an area, the camera or an image', es: 'Escáner: lee un código de la página, de un área, de la cámara o de una imagen' },
   ].map((x) => ({ src: `/projects/qr-fast/${lang}/${x.file}.webp`, alt: x[lang], width: 1280, height: 800, device: 'web' }));
+
+/** Streets simulator screenshots (public/projects/streets-simulator/<lang>/, WebP), with the interface in each language. */
+export const streetsImages = (lang: 'en' | 'es'): ProjectImage[] =>
+  [
+    { file: 'edit', en: 'Adding a lane to the Avenida Regional, with the vehicles on each street and the change in speed', es: 'Un carril más en la Avenida Regional, con los vehículos en cada calle y el cambio en la velocidad' },
+    { file: 'line', en: 'Drawing a new metro line across Medellín, station by station', es: 'Trazado de una nueva línea de metro que cruza Medellín, estación por estación' },
+    { file: 'close', en: 'The Avenida Regional closed: average speed drops and more hours are lost in traffic', es: 'La Avenida Regional cerrada: baja la velocidad promedio y se pierden más horas en tacos' },
+    { file: 'plates', en: 'Pico y placa suspended at 7:00, compared with today', es: 'El pico y placa suspendido a las 7:00, comparado con hoy' },
+    { file: 'landing', en: 'Home page: the main streets of the valley, colored by how full they are', es: 'Página de inicio: las vías principales del valle, coloreadas según qué tan llenas están' },
+  ].map((x) => ({ src: `/projects/streets-simulator/${lang}/${x.file}.webp`, alt: x[lang], width: 1600, height: 900, device: 'web' }));

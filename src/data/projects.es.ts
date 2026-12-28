@@ -4,92 +4,87 @@ import type { ProjectDetail, ProjectId } from './types';
 
 /** Textos de la página de cada proyecto (/es/projects/<id>/). Mantener al día con projects.en.ts. */
 export const projectDetails: Record<ProjectId, ProjectDetail> = {
-  sigap: {
-    metaTitle: 'SIGAP: PWA de Almuerzos Prepagados con QR · Luis Varela',
+  'streets-simulator': {
+    metaTitle: 'Simulador de Calles: Tráfico de Medellín · Luis Varela',
     metaDescription:
-      'Cómo funciona SIGAP: una PWA de almuerzos y un panel de cafetería con React, Supabase y PostgreSQL, y tickets QR que se canjean una sola vez.',
-    tagline: 'Paga tu almuerzo antes, muestra un QR y come. Una app para compradores y un panel para la cafetería, sobre la misma base de datos.',
+      'Cómo funciona el Simulador de calles: un modelo del tráfico de Medellín en el navegador, con TypeScript, Web Workers, WebGL y datos abiertos.',
+    tagline: 'Cambia una calle de Medellín y mira cómo responde el tráfico. Todo el modelo funciona en tu navegador.',
     facts: [
-      { label: 'Tipo', value: 'PWA para compradores + panel web' },
-      { label: 'Desarrollo', value: 'Nov – Dic 2026' },
-      { label: 'Mi parte', value: 'Producto, diseño, full stack y despliegue' },
-      { label: 'Estado', value: 'MVP en línea, con pagos simulados' },
+      { label: 'Tipo', value: 'Aplicación web' },
+      { label: 'Desarrollo', value: 'Dic 2026' },
+      { label: 'Cubre', value: 'Los diez municipios del Valle de Aburrá' },
+      { label: 'Estado', value: 'En línea, en español e inglés' },
     ],
     overview: [
-      'SIGAP es un sistema de almuerzos prepagados para la cafetería de la Facultad de Minas de la UNAL Medellín. Los compradores eligen un menú, pagan antes de llegar y reciben un ticket QR. En la caja, el cajero lo escanea y entrega el almuerzo.',
-      'Lo difícil no es el menú, sino sus reglas: un número limitado de almuerzos por menú, descuentos para estudiantes que aplican una vez al día y tickets que deben funcionar una sola vez, aunque varios cajeros escaneen al mismo tiempo. Todas esas reglas viven en la base de datos, así que ninguna app puede saltárselas.',
+      'En Medellín todos tenemos una idea para arreglar los tacos: un carril más, otra línea de metro, quitar el pico y placa. El Simulador de calles te deja probarla. Editas la ciudad en un mapa, y un modelo de tráfico reacomoda a todo el mundo y te muestra qué se ganó o qué se perdió.',
+      'Parte de datos públicos: las calles de OpenStreetMap, la Encuesta Origen Destino 2025, los aforos de la ciudad y un mapa de población. El modelo calcula en qué se mueve la gente y por dónde maneja, una hora de un día hábil a la vez. Está hecho para comparar escenarios, no para predecir qué pasará en una esquina.',
     ],
     features: [
-      { title: 'Ingreso sin contraseña', text: 'Un código de 6 dígitos llega al correo. Solo los correos institucionales pueden crear una cuenta.', icon: 'lucide:mail-check' },
-      { title: 'Compra anticipada', text: 'Menús de los próximos días, con los almuerzos disponibles y el descuento ya aplicado.', icon: 'lucide:utensils' },
-      { title: 'Ticket QR', text: 'En la app y en el correo. Una vez abierto, también se ve sin conexión.', icon: 'lucide:qr-code' },
-      { title: 'Escaneo en la caja', text: 'El panel lee el QR con la cámara, o se puede escribir el código.', icon: 'lucide:scan-line' },
-      { title: 'Tablero en vivo', text: 'Los almuerzos vendidos, canjeados y disponibles se actualizan con cada compra y cada escaneo.', icon: 'lucide:activity' },
-      { title: 'Gestión de la cafetería', text: 'Los administradores manejan menús, capacidad, roles y descuentos, y ven la analítica de ventas.', icon: 'lucide:sliders-horizontal' },
+      { title: 'Edita las calles', text: 'Agrega o quita carriles, cierra una calle o traza una nueva entre dos cruces.', icon: 'lucide:route' },
+      { title: 'Amplía el transporte', text: 'Dales más servicio a las líneas de hoy, abre el Metro de la 80 o traza un metro, un tranvía, un cable o un carril de bus.', icon: 'lucide:tram-front' },
+      { title: 'Cambia el tráfico', text: 'Ajusta la cantidad de carros, motos y carga, o suspende el pico y placa.', icon: 'lucide:car' },
+      { title: 'A cualquier hora', text: 'Desde el pico de la mañana hasta la madrugada, en un día hábil normal.', icon: 'lucide:clock' },
+      { title: 'Compara con hoy', text: 'Velocidad promedio, horas perdidas en tacos, vehículos en la calle y pasajeros del Metro.', icon: 'lucide:chart-no-axes-column' },
+      { title: 'Deshaz y comparte', text: 'Todo cambio se puede deshacer, y un enlace guarda tu ciudad completa.', icon: 'lucide:share-2' },
     ],
     diagrams: [
       {
         type: 'steps',
-        title: 'Del menú al almuerzo',
-        text: 'El recorrido de un ticket y todas las respuestas que puede recibir el cajero.',
+        title: 'De un cambio a un resultado',
+        text: 'Lo que pasa cada vez que editas la ciudad.',
         steps: [
-          { title: 'Elegir', text: 'El comprador elige un menú. La app solo envía el id del menú, nunca un precio.' },
-          { title: 'Comprar', text: 'La base de datos revisa el rol, la fecha y los almuerzos disponibles, calcula el precio y crea juntos el pedido y su ticket.' },
-          { title: 'Recibir', text: 'El ticket aparece en la app y se envía por correo.' },
-          { title: 'Escanear', text: 'El cajero escanea el QR. El ticket se revisa y se marca como usado en una sola operación.' },
-        ],
-        outcomes: [
-          { title: 'Válido', text: 'Entregar el almuerzo', ok: true },
-          { title: 'Ya canjeado', text: 'Se usó antes', ok: false },
-          { title: 'Otro día', text: 'No es para hoy', ok: false },
-          { title: 'Vencido', text: 'Su día ya pasó', ok: false },
-          { title: 'No existe', text: 'Código desconocido', ok: false },
+          { title: 'Viajes', text: 'La encuesta dice cuántos viajes van de un sector a otro. El modelo los reparte en 207 zonas.' },
+          { title: 'Medio', text: 'Cada viaje se reparte entre carro, moto, taxi, bus y Metro según el tiempo que toma.' },
+          { title: 'Ruta', text: 'Los conductores toman el camino más rápido. Las calles se ponen lentas a medida que se llenan.' },
+          { title: 'Equilibrio', text: 'Las rutas se ajustan, ronda tras ronda, hasta que cambiar casi no le ahorra tiempo a nadie.' },
+          { title: 'Comparación', text: 'El mapa y las cifras muestran la diferencia con hoy.' },
         ],
       },
       {
         type: 'layers',
         title: 'Arquitectura',
-        text: 'Un solo monorepo en TypeScript reúne las dos apps, sus reglas y sistema de diseño compartidos, y el backend.',
+        text: 'No hay backend. El trabajo pesado con los datos se hace una vez, antes de publicar, y el navegador hace el resto.',
         layers: [
           {
-            label: 'Apps',
+            label: 'Scripts de datos',
             nodes: [
-              { title: 'PWA del comprador', text: 'React, instalable, funciona sin conexión', icon: 'lucide:smartphone' },
-              { title: 'Panel de la cafetería', text: 'React, escáner QR con la cámara', icon: 'lucide:monitor' },
+              { title: 'Fuentes', text: 'Calles, encuesta de viajes, aforos y población', icon: 'lucide:database' },
+              { title: 'Construcción', text: 'Une las fuentes y resuelve el tráfico de hoy', icon: 'lucide:hammer' },
+              { title: 'Calibración', text: 'Ajusta el modelo a cifras publicadas', icon: 'lucide:sliders-horizontal' },
             ],
-            link: 'Peticiones HTTPS · cambios en vivo',
+            link: 'Archivos de la ciudad · 1,8 MB',
           },
           {
-            label: 'Supabase',
+            label: 'Navegador',
             nodes: [
-              { title: 'Auth', text: 'Códigos por correo, solo direcciones institucionales', icon: 'lucide:key-round' },
-              { title: 'Edge Functions', text: 'Pedidos, correos con el ticket y cambios de usuarios', icon: 'lucide:zap' },
-              { title: 'Realtime', text: 'Cambios en pedidos y tickets', icon: 'lucide:radio' },
+              { title: 'Mapa y herramientas', text: 'MapLibre, edición, deshacer y enlaces', icon: 'lucide:map' },
+              { title: 'Capa de vehículos', text: 'Vehículos en movimiento, dibujados con WebGL', icon: 'lucide:car' },
             ],
-            link: 'Funciones SQL · seguridad por fila',
+            link: 'Tu escenario · su resultado',
           },
           {
-            label: 'Base de datos',
+            label: 'Web Worker',
             nodes: [
-              { title: 'PostgreSQL', text: 'Menús, pedidos, tickets y registro de escaneos, más las reglas del negocio', icon: 'lucide:database' },
-              { title: 'Tarea nocturna', text: 'Marca como vencidos los tickets sin usar', icon: 'lucide:clock' },
+              { title: 'Modelo de tráfico', text: 'TypeScript puro, sin acceso a la página ni a la red', icon: 'lucide:cpu' },
             ],
           },
         ],
       },
     ],
     decisions: [
-      { title: 'El último almuerzo se vende una vez', text: 'Al crear un pedido se bloquea la fila del menú mientras se cuentan los almuerzos vendidos. Si varias personas compran el último al mismo tiempo, una lo obtiene y las demás ven “agotado”.' },
-      { title: 'Un ticket funciona una vez', text: 'El canje es una sola actualización en la base de datos, que solo coincide con un ticket válido para hoy. Dos cajeros que escanean el mismo código no pueden ver ambos la pantalla verde.' },
-      { title: 'Un descuento por día', text: 'Se puede comprar más de un almuerzo, pero el descuento va al primero de cada día. Un bloqueo por comprador y día evita que varias peticiones paralelas lo obtengan dos veces.' },
-      { title: 'Nunca se confía en el navegador', text: 'Los precios, roles y descuentos se deciden en el servidor, y todas las tablas tienen seguridad por fila: cada comprador solo puede leer sus propios pedidos y tickets.' },
-      { title: 'Un correo lento no frena la venta', text: 'El pedido espera el correo unos segundos como máximo y luego el envío termina en segundo plano. Si el correo falla, el ticket sigue en la app.' },
-      { title: 'La concurrencia se prueba de verdad', text: '157 verificaciones de base de datos cubren permisos, precios y canjes, y un script aparte lanza compras y escaneos simultáneos. Ambos corren automáticamente en GitHub Actions, junto con lint, tipos y pruebas unitarias.' },
+      { title: 'Un modelo, tres lugares', text: 'El modelo de tráfico no sabe nada de la página ni de la red. El navegador, las pruebas y los scripts de datos ejecutan el mismo código, así que lo que se calibra es lo que usas.' },
+      { title: 'Empezar desde hoy', text: 'El tráfico de hoy ya viene resuelto en los archivos de la ciudad. Un cambio parte de esa solución y no de calles vacías.' },
+      { title: 'La página nunca espera', text: 'El modelo corre en un Web Worker, aparte de la página, así que puedes seguir moviendo el mapa mientras los conductores buscan nuevas rutas.' },
+      { title: 'Un enlace es una ciudad', text: 'Tus cambios van comprimidos en la dirección misma, sin cuenta ni base de datos. Cualquiera puede editar un enlace, así que cada valor se revisa antes de usarlo.' },
+      { title: 'Pruebas con preguntas reales', text: 'Más carros deben volver más lenta la ciudad, cerrar la Avenida Regional debe doler y no cambiar nada debe cambiar casi nada. Las pruebas revisan que el modelo responda así.' },
+      { title: 'La precisión es pública', text: 'Las notas de investigación dicen las fuentes, los supuestos y qué tan lejos está el modelo de los aforos, incluso donde la coincidencia es débil.' },
     ],
     limits: [
-      'Los pagos son simulados. Integrar una pasarela real es el paso principal que falta antes de cobrar.',
-      'La interfaz está solo en español, el idioma de sus usuarios.',
-      'El código fuente es privado. Con gusto lo muestro en una llamada.',
+      'No puede predecir un cruce. El tráfico total en 92 cruces aforados coincide con los conteos de la ciudad a las 7:00, pero un cruce típico se desvía cerca de la mitad.',
+      'No se ha comparado con un antes y un después reales. Las velocidades y los totales que coinciden se usaron para ajustarlo.',
+      'No incluye semáforos, choques, lluvia, parqueo, fines de semana ni gente que se muda porque abrieron una vía.',
+      'Los aforos son de 2017 a 2019, y la encuesta de viajes es de 2025.',
+      'Es un proyecto independiente, sin relación con la Alcaldía, el Área Metropolitana ni el Metro de Medellín.',
     ],
   },
 
@@ -278,6 +273,95 @@ export const projectDetails: Record<ProjectId, ProjectDetail> = {
       'No es CFD. Sirve para comparar posiciones, no para leer valores absolutos.',
       'El modelo de brazadas aún no está calibrado: ignora los vórtices, así que subestima el empuje de la patada. Sirve para ver cuándo hay resistencia y empuje, no para leer los totales.',
       'Las apps no tienen firma de código, así que Windows y macOS muestran un aviso la primera vez.',
+    ],
+  },
+
+  sigap: {
+    metaTitle: 'SIGAP: PWA de Almuerzos Prepagados con QR · Luis Varela',
+    metaDescription:
+      'Cómo funciona SIGAP: una PWA de almuerzos y un panel de cafetería con React, Supabase y PostgreSQL, y tickets QR que se canjean una sola vez.',
+    tagline: 'Paga tu almuerzo antes, muestra un QR y come. Una app para compradores y un panel para la cafetería, sobre la misma base de datos.',
+    facts: [
+      { label: 'Tipo', value: 'PWA para compradores + panel web' },
+      { label: 'Desarrollo', value: 'Nov – Dic 2026' },
+      { label: 'Mi parte', value: 'Producto, diseño, full stack y despliegue' },
+      { label: 'Estado', value: 'MVP en línea, con pagos simulados' },
+    ],
+    overview: [
+      'SIGAP es un sistema de almuerzos prepagados para la cafetería de la Facultad de Minas de la UNAL Medellín. Los compradores eligen un menú, pagan antes de llegar y reciben un ticket QR. En la caja, el cajero lo escanea y entrega el almuerzo.',
+      'Lo difícil no es el menú, sino sus reglas: un número limitado de almuerzos por menú, descuentos para estudiantes que aplican una vez al día y tickets que deben funcionar una sola vez, aunque varios cajeros escaneen al mismo tiempo. Todas esas reglas viven en la base de datos, así que ninguna app puede saltárselas.',
+    ],
+    features: [
+      { title: 'Ingreso sin contraseña', text: 'Un código de 6 dígitos llega al correo. Solo los correos institucionales pueden crear una cuenta.', icon: 'lucide:mail-check' },
+      { title: 'Compra anticipada', text: 'Menús de los próximos días, con los almuerzos disponibles y el descuento ya aplicado.', icon: 'lucide:utensils' },
+      { title: 'Ticket QR', text: 'En la app y en el correo. Una vez abierto, también se ve sin conexión.', icon: 'lucide:qr-code' },
+      { title: 'Escaneo en la caja', text: 'El panel lee el QR con la cámara, o se puede escribir el código.', icon: 'lucide:scan-line' },
+      { title: 'Tablero en vivo', text: 'Los almuerzos vendidos, canjeados y disponibles se actualizan con cada compra y cada escaneo.', icon: 'lucide:activity' },
+      { title: 'Gestión de la cafetería', text: 'Los administradores manejan menús, capacidad, roles y descuentos, y ven la analítica de ventas.', icon: 'lucide:sliders-horizontal' },
+    ],
+    diagrams: [
+      {
+        type: 'steps',
+        title: 'Del menú al almuerzo',
+        text: 'El recorrido de un ticket y todas las respuestas que puede recibir el cajero.',
+        steps: [
+          { title: 'Elegir', text: 'El comprador elige un menú. La app solo envía el id del menú, nunca un precio.' },
+          { title: 'Comprar', text: 'La base de datos revisa el rol, la fecha y los almuerzos disponibles, calcula el precio y crea juntos el pedido y su ticket.' },
+          { title: 'Recibir', text: 'El ticket aparece en la app y se envía por correo.' },
+          { title: 'Escanear', text: 'El cajero escanea el QR. El ticket se revisa y se marca como usado en una sola operación.' },
+        ],
+        outcomes: [
+          { title: 'Válido', text: 'Entregar el almuerzo', ok: true },
+          { title: 'Ya canjeado', text: 'Se usó antes', ok: false },
+          { title: 'Otro día', text: 'No es para hoy', ok: false },
+          { title: 'Vencido', text: 'Su día ya pasó', ok: false },
+          { title: 'No existe', text: 'Código desconocido', ok: false },
+        ],
+      },
+      {
+        type: 'layers',
+        title: 'Arquitectura',
+        text: 'Un solo monorepo en TypeScript reúne las dos apps, sus reglas y sistema de diseño compartidos, y el backend.',
+        layers: [
+          {
+            label: 'Apps',
+            nodes: [
+              { title: 'PWA del comprador', text: 'React, instalable, funciona sin conexión', icon: 'lucide:smartphone' },
+              { title: 'Panel de la cafetería', text: 'React, escáner QR con la cámara', icon: 'lucide:monitor' },
+            ],
+            link: 'Peticiones HTTPS · cambios en vivo',
+          },
+          {
+            label: 'Supabase',
+            nodes: [
+              { title: 'Auth', text: 'Códigos por correo, solo direcciones institucionales', icon: 'lucide:key-round' },
+              { title: 'Edge Functions', text: 'Pedidos, correos con el ticket y cambios de usuarios', icon: 'lucide:zap' },
+              { title: 'Realtime', text: 'Cambios en pedidos y tickets', icon: 'lucide:radio' },
+            ],
+            link: 'Funciones SQL · seguridad por fila',
+          },
+          {
+            label: 'Base de datos',
+            nodes: [
+              { title: 'PostgreSQL', text: 'Menús, pedidos, tickets y registro de escaneos, más las reglas del negocio', icon: 'lucide:database' },
+              { title: 'Tarea nocturna', text: 'Marca como vencidos los tickets sin usar', icon: 'lucide:clock' },
+            ],
+          },
+        ],
+      },
+    ],
+    decisions: [
+      { title: 'El último almuerzo se vende una vez', text: 'Al crear un pedido se bloquea la fila del menú mientras se cuentan los almuerzos vendidos. Si varias personas compran el último al mismo tiempo, una lo obtiene y las demás ven “agotado”.' },
+      { title: 'Un ticket funciona una vez', text: 'El canje es una sola actualización en la base de datos, que solo coincide con un ticket válido para hoy. Dos cajeros que escanean el mismo código no pueden ver ambos la pantalla verde.' },
+      { title: 'Un descuento por día', text: 'Se puede comprar más de un almuerzo, pero el descuento va al primero de cada día. Un bloqueo por comprador y día evita que varias peticiones paralelas lo obtengan dos veces.' },
+      { title: 'Nunca se confía en el navegador', text: 'Los precios, roles y descuentos se deciden en el servidor, y todas las tablas tienen seguridad por fila: cada comprador solo puede leer sus propios pedidos y tickets.' },
+      { title: 'Un correo lento no frena la venta', text: 'El pedido espera el correo unos segundos como máximo y luego el envío termina en segundo plano. Si el correo falla, el ticket sigue en la app.' },
+      { title: 'La concurrencia se prueba de verdad', text: '157 verificaciones de base de datos cubren permisos, precios y canjes, y un script aparte lanza compras y escaneos simultáneos. Ambos corren automáticamente en GitHub Actions, junto con lint, tipos y pruebas unitarias.' },
+    ],
+    limits: [
+      'Los pagos son simulados. Integrar una pasarela real es el paso principal que falta antes de cobrar.',
+      'La interfaz está solo en español, el idioma de sus usuarios.',
+      'El código fuente es privado. Con gusto lo muestro en una llamada.',
     ],
   },
 

@@ -21,7 +21,7 @@ export interface Experience {
 }
 
 /** Projects with their own page (/projects/<id>/). Texts live in projects.en.ts and projects.es.ts. */
-export const projectIds = ['sigap', 'pounce', 'hydrodrag', 'qr-fast', 'chrome-themes'] as const;
+export const projectIds = ['streets-simulator', 'pounce', 'hydrodrag', 'sigap', 'qr-fast', 'chrome-themes'] as const;
 export type ProjectId = (typeof projectIds)[number];
 
 export interface Project {

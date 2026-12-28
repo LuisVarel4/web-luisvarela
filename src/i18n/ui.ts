@@ -127,7 +127,7 @@ const strings = {
     'desc.experience':
       'Work experience of Luis Varela: full-stack web and mobile development with Flutter, Vue and React, from technical design to production support.',
     'desc.projects':
-      'Live projects by Luis Varela: SIGAP, a cafeteria PWA with QR tickets; Pounce, a vertical jump meter; and Hydrodrag, a swimming drag simulator in Rust.',
+      'Live projects by Luis Varela: a traffic simulator of Medellín; Pounce, a vertical jump meter; and Hydrodrag, a swimming drag simulator in Rust.',
     'desc.stack':
       'What Luis Varela builds with: Flutter, React, Vue and TypeScript, Node.js, Laravel and Django, PostgreSQL, Docker, Kubernetes, AWS and GitHub Actions.',
     'desc.certifications':
@@ -302,7 +302,7 @@ const strings = {
     'desc.experience':
       'Experiencia de Luis Varela: desarrollo web full-stack y móvil con Flutter, Vue y React, desde el diseño técnico hasta el soporte en producción.',
     'desc.projects':
-      'Proyectos en línea de Luis Varela: SIGAP, una PWA de almuerzos con tickets QR; Pounce, un medidor de salto; e Hydrodrag, un simulador de nado en Rust.',
+      'Proyectos en línea de Luis Varela: un simulador del tráfico de Medellín; Pounce, un medidor de salto; e Hydrodrag, un simulador de nado en Rust.',
     'desc.stack':
       'Con qué trabaja Luis Varela: Flutter, React, Vue y TypeScript, Node.js, Laravel y Django, PostgreSQL, Docker, Kubernetes, AWS y GitHub Actions.',
     'desc.certifications':

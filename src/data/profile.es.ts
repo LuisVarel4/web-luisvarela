@@ -1,5 +1,5 @@
 import type { Profile } from './types';
-import { certifications, cv, hobbyLinks, hydrodragImages, pounceImages, qrFastImages, qrFastStore, sigapImages, techItems } from './shared';
+import { certifications, cv, hobbyLinks, hydrodragImages, pounceImages, qrFastImages, qrFastStore, sigapImages, streetsImages, techItems } from './shared';
 import { chromeThemeImages, themesInStore } from './themes';
 
 export const profile: Profile = {
@@ -86,17 +86,17 @@ export const profile: Profile = {
   ],
   projects: [
     {
-      id: 'sigap',
-      title: 'SIGAP',
-      kind: 'Aplicación web · PWA',
+      id: 'streets-simulator',
+      title: 'Simulador de calles',
+      kind: 'Aplicación web · Simulación',
       description:
-        'Sistema de almuerzos prepagados para la cafetería de la Facultad de Minas de la UNAL Medellín. Los estudiantes compran su almuerzo en una PWA instalable y lo reclaman con un ticket QR; la cafetería gestiona menús, usuarios y descuentos, escanea tickets y sigue las ventas en un panel en vivo.',
-      tech: ['TypeScript', 'PWA', 'Supabase', 'PostgreSQL', 'Edge Functions', 'Turborepo', 'Playwright'],
-      live: 'https://app-sigap.luisvarela.dev/',
-      admin: 'https://admin-sigap.luisvarela.dev/dashboard',
-      icon: 'lucide:layout-dashboard',
-      logo: '/projects/sigap/logo.svg',
-      images: sigapImages('es'),
+        'Mira el tráfico de Medellín desde arriba, cambia la ciudad y observa qué pasa. Amplía una calle o traza una nueva, agrega trenes o una línea de cable, cambia cuántos vehículos circulan o suspende el pico y placa. Un modelo de tráfico cubre los diez municipios del Valle de Aburrá, funciona en tu navegador y compara tu ciudad con la de hoy.',
+      tech: ['TypeScript', 'Astro', 'MapLibre GL', 'WebGL', 'Web Workers', 'OpenStreetMap', 'Node.js', 'Cloudflare Pages'],
+      repo: 'https://github.com/LuisVarel4/streets-simulator',
+      live: 'https://streets-simulator.luisvarela.dev/',
+      icon: 'lucide:route',
+      logo: '/projects/streets-simulator/logo.svg',
+      images: streetsImages('es'),
     },
     {
       id: 'pounce',
@@ -122,6 +122,19 @@ export const profile: Profile = {
       icon: 'lucide:waves',
       logo: '/projects/hydrodrag/logo.svg',
       images: hydrodragImages('es'),
+    },
+    {
+      id: 'sigap',
+      title: 'SIGAP',
+      kind: 'Aplicación web · PWA',
+      description:
+        'Sistema de almuerzos prepagados para la cafetería de la Facultad de Minas de la UNAL Medellín. Los estudiantes compran su almuerzo en una PWA instalable y lo reclaman con un ticket QR; la cafetería gestiona menús, usuarios y descuentos, escanea tickets y sigue las ventas en un panel en vivo.',
+      tech: ['TypeScript', 'PWA', 'Supabase', 'PostgreSQL', 'Edge Functions', 'Turborepo', 'Playwright'],
+      live: 'https://app-sigap.luisvarela.dev/',
+      admin: 'https://admin-sigap.luisvarela.dev/dashboard',
+      icon: 'lucide:layout-dashboard',
+      logo: '/projects/sigap/logo.svg',
+      images: sigapImages('es'),
     },
     {
       id: 'qr-fast',

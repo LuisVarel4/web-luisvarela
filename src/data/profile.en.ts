@@ -1,5 +1,5 @@
 import type { Profile } from './types';
-import { certifications, cv, hobbyLinks, hydrodragImages, pounceImages, qrFastImages, qrFastStore, sigapImages, techItems } from './shared';
+import { certifications, cv, hobbyLinks, hydrodragImages, pounceImages, qrFastImages, qrFastStore, sigapImages, streetsImages, techItems } from './shared';
 import { chromeThemeImages, themesInStore } from './themes';
 
 export const profile: Profile = {
@@ -86,17 +86,17 @@ export const profile: Profile = {
   ],
   projects: [
     {
-      id: 'sigap',
-      title: 'SIGAP',
-      kind: 'Web app · PWA',
+      id: 'streets-simulator',
+      title: 'Streets simulator',
+      kind: 'Web app · Simulation',
       description:
-        'Prepaid lunch system for the Facultad de Minas cafeteria at UNAL Medellín. Students buy their lunch in an installable PWA and redeem it with a QR ticket; the cafeteria manages menus, users and discounts, scans tickets and follows sales on a live dashboard.',
-      tech: ['TypeScript', 'PWA', 'Supabase', 'PostgreSQL', 'Edge Functions', 'Turborepo', 'Playwright'],
-      live: 'https://app-sigap.luisvarela.dev/',
-      admin: 'https://admin-sigap.luisvarela.dev/dashboard',
-      icon: 'lucide:layout-dashboard',
-      logo: '/projects/sigap/logo.svg',
-      images: sigapImages('en'),
+        'See Medellín’s traffic from above, change the city and watch what happens. Widen a street or draw a new one, add trains or a cable car line, change how many vehicles are out, or suspend pico y placa, the license plate restriction. A traffic model covers the ten municipalities of the Valle de Aburrá, runs in your browser and compares your city with today’s.',
+      tech: ['TypeScript', 'Astro', 'MapLibre GL', 'WebGL', 'Web Workers', 'OpenStreetMap', 'Node.js', 'Cloudflare Pages'],
+      repo: 'https://github.com/LuisVarel4/streets-simulator',
+      live: 'https://streets-simulator.luisvarela.dev/en/',
+      icon: 'lucide:route',
+      logo: '/projects/streets-simulator/logo.svg',
+      images: streetsImages('en'),
     },
     {
       id: 'pounce',
@@ -122,6 +122,19 @@ export const profile: Profile = {
       icon: 'lucide:waves',
       logo: '/projects/hydrodrag/logo.svg',
       images: hydrodragImages('en'),
+    },
+    {
+      id: 'sigap',
+      title: 'SIGAP',
+      kind: 'Web app · PWA',
+      description:
+        'Prepaid lunch system for the Facultad de Minas cafeteria at UNAL Medellín. Students buy their lunch in an installable PWA and redeem it with a QR ticket; the cafeteria manages menus, users and discounts, scans tickets and follows sales on a live dashboard.',
+      tech: ['TypeScript', 'PWA', 'Supabase', 'PostgreSQL', 'Edge Functions', 'Turborepo', 'Playwright'],
+      live: 'https://app-sigap.luisvarela.dev/',
+      admin: 'https://admin-sigap.luisvarela.dev/dashboard',
+      icon: 'lucide:layout-dashboard',
+      logo: '/projects/sigap/logo.svg',
+      images: sigapImages('en'),
     },
     {
       id: 'qr-fast',
