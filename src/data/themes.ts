@@ -23,7 +23,7 @@ export const chromeThemes: ChromeTheme[] = [
     id: 'lane-4',
     slug: 'swimming',
     title: 'Lane 4',
-    store: { light: 'https://chromewebstore.google.com/detail/lane-4-light/daefmdclcnlghlnjgofmnedbellkaedm', dark: '' },
+    store: { light: 'https://chromewebstore.google.com/detail/lane-4-light/daefmdclcnlghlnjgofmnedbellkaedm', dark: 'https://chromewebstore.google.com/detail/lane-4-dark/ffjnnjnjijjnnbmkckhdeagmfoppbgfo' },
     en: {
       text: 'For swimmers. Freestylers cross every new tab behind a lane rope, in pool blues by day and deep navy by night. In a final, lane 4 belongs to the fastest qualifier.',
       scene: 'swimmers and a lane rope along the bottom of a new tab',
