@@ -217,8 +217,10 @@ export const profile: Profile = {
     },
     {
       title: 'Water polo',
-      description: 'Team sport in the pool, with medals representing Universidad Nacional.',
+      description: 'Team sport in the pool, with medals representing Universidad Nacional, including bronze at the 2022 national university games.',
       icon: 'lucide:volleyball',
+      url: mentions.waterPolo2022.url,
+      linkLabel: '2022 team',
     },
     {
       title: 'Chess',

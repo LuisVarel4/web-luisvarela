@@ -31,6 +31,10 @@ export const mentions = {
     title: '50 mts Pecho Masculina Universitaria · XXXIII Juegos Universitarios Nacionales ASCUN 2026',
     url: 'https://nacional2026.ascundeportes.org/fase/esquema/3/fase/9821',
   },
+  waterPolo2022: {
+    title: 'Polo Acuático Masculino · Universidad Nacional de Colombia Sede Medellín · XXIX Juegos Universitarios Nacionales Cali 2022',
+    url: 'https://nacional2022.ascundeportes.org/equipo/equipo/306162',
+  },
 };
 
 /** Tech names are the same in both languages, only the group titles are translated. */

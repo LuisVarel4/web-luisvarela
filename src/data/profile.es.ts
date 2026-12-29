@@ -217,8 +217,10 @@ export const profile: Profile = {
     },
     {
       title: 'Waterpolo',
-      description: 'Deporte de equipo en la piscina, con medallas representando a la Universidad Nacional.',
+      description: 'Deporte de equipo en la piscina, con medallas representando a la Universidad Nacional, como el bronce en los Juegos Universitarios Nacionales de 2022.',
       icon: 'lucide:volleyball',
+      url: mentions.waterPolo2022.url,
+      linkLabel: 'Equipo 2022',
     },
     {
       title: 'Ajedrez',
