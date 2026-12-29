@@ -1,9 +1,10 @@
 import type { Profile } from './types';
-import { canastaImages, certifications, cv, hobbyLinks, hydrodragImages, pounceImages, qrFastImages, qrFastStore, sigapImages, streetsImages, techItems } from './shared';
+import { canastaImages, certifications, cv, hobbyLinks, hydrodragImages, mentions, pounceImages, qrFastImages, qrFastStore, sigapImages, streetsImages, techItems } from './shared';
 import { chromeThemeImages, themesInStore } from './themes';
 
 export const profile: Profile = {
   name: 'Luis Varela',
+  fullName: 'Luis Alejandro Varela Ojeda',
   firstName: 'Luis',
   lastName: 'Varela',
   role: 'Software Engineer',
@@ -13,7 +14,7 @@ export const profile: Profile = {
     'I build mobile and web products end to end, from API contracts and data models to Flutter, Vue and React clients running in production.',
   availability: 'Open to opportunities',
   about: [
-    'I’m a software engineer based in Medellín, Colombia, available for remote work worldwide, with 3+ years of technical experience, and a final-semester Systems and Informatics Engineering student at Universidad Nacional de Colombia.',
+    'I’m Luis Varela (full name Luis Alejandro Varela Ojeda), a software engineer based in Medellín, Colombia, available for remote work worldwide, with 3+ years of technical experience, and a final-semester Systems and Informatics Engineering student at Universidad Nacional de Colombia.',
     'I deliver features from requirements through production support, using clean architecture, API and database design, and asynchronous event-driven workflows across web and mobile clients. I join planning and requirements refinement to turn business problems into technical solutions.',
     'On the infrastructure side I work with Linux, Docker, Kubernetes, CI/CD, AWS and observability with Prometheus and Grafana, backed by Fortinet and AWS Academy certifications in cybersecurity and cloud security.',
   ],
@@ -205,10 +206,14 @@ export const profile: Profile = {
   hobbies: [
     {
       title: 'Swimming',
-      description: 'Competitive swimmer with medals representing Universidad Nacional.',
+      description: 'Competitive swimmer for Universidad Nacional. Gold in the 50 m breaststroke and the 4x50 medley relay at the ASCUN 2026 national university games.',
       icon: 'lucide:waves',
       url: hobbyLinks.swimcloud,
       linkLabel: 'Swimcloud',
+      mentions: [
+        { label: 'UNAL news', url: mentions.unalAscun2026.url },
+        { label: 'Official results', url: mentions.ascunResults2026.url },
+      ],
     },
     {
       title: 'Water polo',

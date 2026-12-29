@@ -52,6 +52,15 @@ const p = profiles[lang];
                 <Icon name="lucide:arrow-up-right" class="size-4" />
               </a>
             )}
+            {h.mentions && (
+              <ul class="relative z-10 mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+                {h.mentions.map((m) => (
+                  <li>
+                    <a href={m.url} target="_blank" rel="noopener" class="text-muted underline underline-offset-4 transition-colors hover:text-accent">{m.label}</a>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </li>
       ))}

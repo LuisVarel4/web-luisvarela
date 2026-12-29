@@ -21,6 +21,18 @@ export const hobbyLinks = {
   codeforces: 'https://codeforces.com/profile/SLAVORCK',
 };
 
+/** Pages on other sites that mention Luis by full name. Also listed in the structured data. */
+export const mentions = {
+  unalAscun2026: {
+    title: 'Talento, disciplina y orgullo UNAL en los Juegos Nacionales Universitarios ASCUN 2026',
+    url: 'https://bienestaruniversitario.medellin.unal.edu.co/talento-disciplina-y-orgullo-unal-en-los-juegos-nacionales-universitarios-ascun-2026',
+  },
+  ascunResults2026: {
+    title: '50 mts Pecho Masculina Universitaria · XXXIII Juegos Universitarios Nacionales ASCUN 2026',
+    url: 'https://nacional2026.ascundeportes.org/fase/esquema/3/fase/9821',
+  },
+};
+
 /** Tech names are the same in both languages, only the group titles are translated. */
 export const techItems = {
   mobile: [

@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import ConsentBanner from '../components/ConsentBanner.astro';
-import { contact, hobbyLinks } from '../data/shared';
+import { contact, hobbyLinks, mentions } from '../data/shared';
 import type { ProjectId } from '../data/types';
 import { blogUrl, defaultLang, homeUrl, languages, profiles, projectDetails, projectUrl, sectionUrl, useTranslations, withBase, type Lang, type SectionId } from '../i18n/ui';
 
@@ -112,6 +112,9 @@ const jsonLd = {
       '@type': 'Person',
       '@id': personId,
       name: profile.name,
+      alternateName: profile.fullName,
+      givenName: 'Luis Alejandro',
+      familyName: 'Varela Ojeda',
       jobTitle: profile.role,
       description: t('meta.description'),
       url: siteUrl,
@@ -119,7 +122,8 @@ const jsonLd = {
       address: { '@type': 'PostalAddress', addressLocality: 'Medellín', addressCountry: 'CO' },
       worksFor: employer && { '@type': 'Organization', name: employer },
       affiliation: { '@type': 'CollegeOrUniversity', name: 'Universidad Nacional de Colombia' },
-      sameAs: [contact.linkedin, contact.github, hobbyLinks.codeforces].filter(Boolean),
+      sameAs: [contact.linkedin, contact.github, ...Object.values(hobbyLinks)].filter(Boolean),
+      subjectOf: Object.values(mentions).map(({ title, url }) => ({ '@type': 'WebPage', name: title, url })),
       knowsAbout: ['Full-stack development', 'Mobile development', 'DevOps', ...profile.tech.flatMap((g) => g.items.map((i) => i.name))],
     },
     ...projectNodes,

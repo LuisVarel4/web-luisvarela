@@ -1,6 +1,5 @@
 ---
 import { Icon } from 'astro-icon/components';
-import Glyphs from './ui/Glyphs.astro';
 import { profiles, useTranslations, withBase, type Lang } from '../i18n/ui';
 
 interface Props {
@@ -42,10 +41,9 @@ const p = profiles[lang];
     <div class="grid flex-1 items-center gap-12 py-10 lg:grid-cols-[minmax(0,1fr)_17rem] lg:py-12">
       <div>
         <h1 class="display whitespace-nowrap text-[clamp(3.5rem,21vw,11rem)] leading-[0.86] lg:text-[clamp(9rem,15vw,13rem)] text-ink">
-          {/* Real text for search engines and screen readers: Glyphs draws the A as a flipped V */}
-          <span class="sr-only">{p.name}, {p.role}, {p.location}</span>
-          <span class="block" aria-hidden="true"><Glyphs text={p.firstName} /></span>
-          <span class="block" aria-hidden="true"><Glyphs text={p.lastName} /></span>
+          {/* The space keeps the two lines as separate words for search engines */}
+          <span class="block">{p.firstName}</span>{' '}
+          <span class="block">{p.lastName}</span>
         </h1>
 
         <span class="mt-8 block h-1 w-8 bg-accent" aria-hidden="true"></span>

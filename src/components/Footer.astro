@@ -1,6 +1,5 @@
 ---
 import { Icon } from 'astro-icon/components';
-import Glyphs from './ui/Glyphs.astro';
 import { contact } from '../data/shared';
 import { profiles, useTranslations, type Lang } from '../i18n/ui';
 
@@ -17,7 +16,7 @@ const year = new Date().getFullYear();
       class="display select-none whitespace-nowrap text-[clamp(3rem,13.5vw,12rem)] leading-[0.78] text-ink/[0.06]"
       aria-hidden="true"
     >
-      <Glyphs text={p.name} />
+      {p.name}
     </p>
     <div class="flex flex-col gap-6 border-t border-line py-8 sm:flex-row sm:items-center sm:justify-between">
       <p class="label">© {year} {p.name} · {t('footer.rights')}</p>

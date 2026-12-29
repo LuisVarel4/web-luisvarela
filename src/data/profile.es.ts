@@ -1,9 +1,10 @@
 import type { Profile } from './types';
-import { canastaImages, certifications, cv, hobbyLinks, hydrodragImages, pounceImages, qrFastImages, qrFastStore, sigapImages, streetsImages, techItems } from './shared';
+import { canastaImages, certifications, cv, hobbyLinks, hydrodragImages, mentions, pounceImages, qrFastImages, qrFastStore, sigapImages, streetsImages, techItems } from './shared';
 import { chromeThemeImages, themesInStore } from './themes';
 
 export const profile: Profile = {
   name: 'Luis Varela',
+  fullName: 'Luis Alejandro Varela Ojeda',
   firstName: 'Luis',
   lastName: 'Varela',
   role: 'Ingeniero de Software',
@@ -13,7 +14,7 @@ export const profile: Profile = {
     'Construyo productos móviles y web de punta a punta: desde contratos de API y modelos de datos hasta clientes en Flutter, Vue y React en producción.',
   availability: 'Abierto a oportunidades',
   about: [
-    'Soy ingeniero de software en Medellín, Colombia, disponible para trabajar en remoto con cualquier país, con más de 3 años de experiencia técnica, y estudiante de último semestre de Ingeniería de Sistemas e Informática en la Universidad Nacional de Colombia.',
+    'Soy Luis Varela (nombre completo: Luis Alejandro Varela Ojeda), ingeniero de software en Medellín, Colombia, disponible para trabajar en remoto con cualquier país, con más de 3 años de experiencia técnica, y estudiante de último semestre de Ingeniería de Sistemas e Informática en la Universidad Nacional de Colombia.',
     'Entrego funcionalidades desde los requerimientos hasta el soporte en producción, con arquitectura limpia, diseño de APIs y bases de datos, y flujos asíncronos orientados a eventos en clientes web y móviles. Participo en la planeación y el refinamiento de requerimientos para convertir problemas de negocio en soluciones técnicas.',
     'En infraestructura trabajo con Linux, Docker, Kubernetes, CI/CD, AWS y observabilidad con Prometheus y Grafana, respaldado por certificaciones de Fortinet y AWS Academy en ciberseguridad y seguridad en la nube.',
   ],
@@ -205,10 +206,14 @@ export const profile: Profile = {
   hobbies: [
     {
       title: 'Natación',
-      description: 'Nadador competitivo con medallas representando a la Universidad Nacional.',
+      description: 'Nadador competitivo de la Universidad Nacional. Oro en 50 m pecho y en el relevo 4x50 combinado en los Juegos Nacionales Universitarios ASCUN 2026.',
       icon: 'lucide:waves',
       url: hobbyLinks.swimcloud,
       linkLabel: 'Swimcloud',
+      mentions: [
+        { label: 'Noticia UNAL', url: mentions.unalAscun2026.url },
+        { label: 'Resultados oficiales', url: mentions.ascunResults2026.url },
+      ],
     },
     {
       title: 'Waterpolo',

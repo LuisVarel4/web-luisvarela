@@ -114,10 +114,14 @@ export interface Hobby {
   /** Optional external profile, e.g. Swimcloud or Chess.com */
   url?: string;
   linkLabel?: string;
+  /** Pages on other sites that mention this, e.g. news or official results */
+  mentions?: { label: string; url: string }[];
 }
 
 export interface Profile {
   name: string;
+  /** Legal name, as other sites write it. Search engines read it as the same person as `name`. */
+  fullName: string;
   firstName: string;
   lastName: string;
   role: string;
