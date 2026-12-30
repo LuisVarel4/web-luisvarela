@@ -18,6 +18,7 @@ const covers = {
   'blood-programming-language': 'drop',
   'how-to-check-ai-agent-skill-before-installing': 'moons',
   'how-to-measure-vertical-jump-with-phone': 'jump',
+  'tinyasr-speech-recognition': 'mic',
 };
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
