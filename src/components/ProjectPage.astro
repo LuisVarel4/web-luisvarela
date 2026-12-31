@@ -66,7 +66,7 @@ const dustBold = dust(83, 10, 24, '/{}<>|01.:_#+', 0.13);
                 {t(openLabel(project))} <Icon name="lucide:arrow-up-right" class="size-4" aria-hidden="true" />
               </a>
             )}
-            {!card.live && card.soon && (
+            {card.soon && (
               <span class="inline-flex items-center gap-2 text-sm text-muted"><Icon name="lucide:clock" class="size-4 text-accent" aria-hidden="true" />{card.soon}</span>
             )}
             {card.admin && (

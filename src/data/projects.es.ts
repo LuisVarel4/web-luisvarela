@@ -4,6 +4,97 @@ import type { ProjectDetail, ProjectId } from './types';
 
 /** Textos de la página de cada proyecto (/es/projects/<id>/). Mantener al día con projects.en.ts. */
 export const projectDetails: Record<ProjectId, ProjectDetail> = {
+  melondice: {
+    metaTitle: 'Melondice: Practica Idiomas con Ayuda de la IA · Luis Varela',
+    metaDescription:
+      'Cómo califica Melondice traducciones en cinco idiomas: una app Android en React Native con una API en Hono, D1 y Workers AI, todo en Cloudflare.',
+    tagline: 'Traduce una oración y mira qué tan cerca estuviste. La IA la califica, la mejora y te dice por qué.',
+    facts: [
+      { label: 'Tipo', value: 'App para Android' },
+      { label: 'Desarrollo', value: 'Dic 2026' },
+      { label: 'Cubre', value: '5 idiomas, 20 direcciones, niveles de A1 a C2' },
+      { label: 'Estado', value: 'Sitio web en línea, app muy pronto en Google Play' },
+    ],
+    overview: [
+      'Muchos ejercicios de idiomas te piden reconocer la respuesta: elegir una opción u ordenar palabras. Escribir una oración desde cero es más difícil, y es lo que necesitas en una conversación real. Melondice se dedica solo a eso.',
+      'Eliges dos idiomas y un nivel, lees una oración y la traduces, escribiendo o hablando. Unos instantes después recibes un puntaje sobre 10, una versión mejor con los cambios marcados y una explicación corta en el idioma de tu app. El primer mes es gratis y después funciona con una suscripción.',
+    ],
+    features: [
+      { title: 'Lo escribes tú', text: 'Sin opción múltiple. Construyes toda la oración con tus palabras.', icon: 'lucide:pencil' },
+      { title: 'Correcciones que explican', text: 'Un puntaje, una versión mejor con los cambios marcados y la razón de cada uno.', icon: 'lucide:message-square-text' },
+      { title: 'En cualquier dirección', text: 'Inglés, español, alemán, francés e italiano, de cualquiera de ellos a cualquier otro.', icon: 'lucide:languages' },
+      { title: 'Dilo en voz alta', text: 'El teléfono convierte tu voz en texto, y puedes editarlo antes de revisarlo.', icon: 'lucide:mic' },
+      { title: 'Progreso', text: 'Tu racha, tu promedio en cada nivel y tus últimas 20 traducciones.', icon: 'lucide:chart-line' },
+      { title: 'Recordatorio diario', text: 'A la hora que elijas. Lo programa el teléfono, sin servidor.', icon: 'lucide:bell' },
+    ],
+    diagrams: [
+      {
+        type: 'steps',
+        title: 'Qué pasa cuando revisas una traducción',
+        text: 'La IA es uno de cinco pasos. El resto cuida que la respuesta sea justa, útil y esté dentro del límite diario.',
+        steps: [
+          { title: 'Limpiar', text: 'Solo pasan letras, números y puntuación habitual, hasta 200 caracteres.' },
+          { title: 'Verificar', text: 'El servidor confirma que esa oración te la dio él.' },
+          { title: 'Reservar', text: 'Se descuenta una revisión de tu límite diario antes de llamar a la IA.' },
+          { title: 'Calificar', text: 'Gemma 4 juzga primero el significado y luego la gramática, con notas para cada idioma.' },
+          { title: 'Repasar', text: 'El servidor revisa el formato de la respuesta y corrige sus contradicciones.' },
+        ],
+        outcomes: [
+          { title: 'Calificada', text: 'Queda en tu historial', ok: true },
+          { title: 'Respuesta ilegible', text: 'Se pide una vez más, sin que lo notes', ok: false },
+          { title: 'La IA falla', text: 'Recuperas la revisión', ok: false },
+        ],
+      },
+      {
+        type: 'layers',
+        title: 'Arquitectura',
+        text: 'Un solo proyecto de Cloudflare Pages sirve el sitio web y la API.',
+        layers: [
+          {
+            label: 'Teléfono',
+            nodes: [
+              { title: 'App en React Native', text: 'Hecha con Expo, en cinco idiomas', icon: 'lucide:smartphone' },
+              { title: 'Servicios del teléfono', text: 'Voz a texto y el recordatorio diario', icon: 'lucide:mic' },
+            ],
+            link: 'HTTPS, con una sesión',
+          },
+          {
+            label: 'Cloudflare',
+            nodes: [
+              { title: 'API en Hono', text: 'Cuentas, límites y calificación, en Pages Functions', icon: 'lucide:server' },
+              { title: 'D1', text: 'Oraciones, avance e historial', icon: 'lucide:database' },
+              { title: 'Workers AI', text: 'Gemma 4 26B califica cada respuesta', icon: 'lucide:brain' },
+            ],
+            link: 'Solo cuando hace falta',
+          },
+          {
+            label: 'Otros servicios',
+            nodes: [
+              { title: 'Google', text: 'Inicio de sesión y suscripciones de Play', icon: 'lucide:key-round' },
+              { title: 'Resend', text: 'Correo con el código de acceso', icon: 'lucide:mail' },
+              { title: 'Firebase', text: 'Anuncios a todos los teléfonos', icon: 'lucide:bell' },
+            ],
+          },
+        ],
+      },
+    ],
+    decisions: [
+      { title: 'Más de una respuesta correcta', text: 'Un bus es un autobús, un camión o un colectivo según el país. El calificador tiene notas sobre las variedades de cada idioma, para que una palabra regional no baje el puntaje.' },
+      { title: 'La IA califica, no escribe los ejercicios', text: 'Las oraciones salen de un banco de 3.000, ordenadas por idioma y nivel. La práctica es predecible y solo se paga por la IA donde ayuda.' },
+      { title: 'No confiar en la respuesta de la IA', text: 'Si el puntaje y el veredicto no coinciden, gana el veredicto. Si la versión mejor es igual a lo que escribiste, recibes un 10, porque no había nada que corregir.' },
+      { title: 'Los fallos no cuestan', text: 'La revisión se reserva antes de llamar a la IA y se devuelve si algo falla. Tampoco se puede pasar el límite con varias solicitudes a la vez.' },
+      { title: 'Una traducción no es una orden', text: 'Alguien podría escribirle instrucciones a la IA en el cuadro. El servidor limita los símbolos y la longitud, solo califica oraciones que él entregó y le indica al modelo que trate el texto como datos.' },
+      { title: 'Cien oraciones por fila', text: 'D1 cuenta las filas que lee, no su tamaño. Guardar las oraciones en grupos de 100 hace que cada práctica gaste muchas menos lecturas.' },
+    ],
+    limits: [
+      'La IA puede equivocarse. El puntaje es una guía, no un certificado de idiomas.',
+      'Necesita conexión para traer oraciones nuevas y para revisarlas.',
+      'Es solo para Android. No hay versión para iPhone, y el sitio web tiene apenas una demostración corta.',
+      'La racha y los promedios de las capturas son de una cuenta de demostración.',
+      'El código fuente es privado. Con gusto lo muestro en una llamada.',
+    ],
+  },
+
   'canasta-al-dia': {
     metaTitle: 'Canasta al Día: Precios de Mercado en Colombia · Luis Varela',
     metaDescription:

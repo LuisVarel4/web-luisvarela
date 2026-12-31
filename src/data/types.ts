@@ -21,7 +21,7 @@ export interface Experience {
 }
 
 /** Projects with their own page (/projects/<id>/). Texts live in projects.en.ts and projects.es.ts. */
-export const projectIds = ['canasta-al-dia', 'streets-simulator', 'pounce', 'hydrodrag', 'sigap', 'qr-fast', 'chrome-themes'] as const;
+export const projectIds = ['melondice', 'canasta-al-dia', 'streets-simulator', 'pounce', 'hydrodrag', 'sigap', 'qr-fast', 'chrome-themes'] as const;
 export type ProjectId = (typeof projectIds)[number];
 
 export interface Project {
@@ -32,7 +32,7 @@ export interface Project {
   tech: string[];
   repo?: string;
   live?: string;
-  /** Shown in place of the live link while the app is not out yet */
+  /** Shown while the app is not out yet, beside the live link if there is one (e.g. its website) */
   soon?: string;
   /** Second live link, e.g. an admin panel */
   admin?: string;

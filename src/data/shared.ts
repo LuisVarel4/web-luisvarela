@@ -288,3 +288,23 @@ export const canastaImages = (lang: 'en' | 'es'): ProjectImage[] =>
     { file: 'table', en: 'Table with every price, the lowest one in each row highlighted', es: 'Tabla con todos los precios, con el más bajo de cada fila resaltado' },
     { file: 'history', en: 'Price history of white sugar over the last year', es: 'Historial del precio del azúcar blanca en el último año' },
   ].map((x) => ({ src: `/projects/canasta-al-dia/${lang}/${x.file}.webp`, alt: x[lang], width: 1600, height: 1000, device: 'web' }));
+
+/** Melondice screenshots (public/projects/melondice/, WebP with the phone frame baked in), from its store listing's demo account. */
+const melondiceShots: Shot[] = [
+  { src: '/projects/melondice/practice.webp', device: 'mobile', width: 580, height: 1245,
+    alt: { en: 'Practice: an English sentence and the Spanish translation being written', es: 'Práctica: una oración en inglés y su traducción al español a medio escribir' } },
+  { src: '/projects/melondice/correct.webp', device: 'mobile', width: 580, height: 1245,
+    alt: { en: 'Result: 10 out of 10, with the best version and why it works', es: 'Resultado: 10 de 10, con la mejor versión y por qué funciona' } },
+  { src: '/projects/melondice/fix.webp', device: 'mobile', width: 580, height: 1245,
+    alt: { en: 'Result: 6 out of 10 in French, with the corrected word highlighted and explained', es: 'Resultado: 6 de 10 en francés, con la palabra corregida resaltada y explicada' } },
+  { src: '/projects/melondice/languages.webp', device: 'mobile', width: 580, height: 1245,
+    alt: { en: 'Choosing the two languages and a level from A1 to C2', es: 'Selección de los dos idiomas y del nivel, de A1 a C2' } },
+  { src: '/projects/melondice/progress.webp', device: 'mobile', width: 580, height: 1245,
+    alt: { en: 'Progress: days in a row and average score at each level', es: 'Progreso: días seguidos y puntaje promedio en cada nivel' } },
+  { src: '/projects/melondice/history.webp', device: 'mobile', width: 580, height: 1245,
+    alt: { en: 'Recent translations with their scores', es: 'Traducciones recientes con sus puntajes' } },
+  { src: '/projects/melondice/dark.webp', device: 'mobile', width: 580, height: 1245,
+    alt: { en: 'A result in the dark theme', es: 'Un resultado en el tema oscuro' } },
+];
+
+export const melondiceImages = (lang: 'en' | 'es') => localize(melondiceShots, lang);

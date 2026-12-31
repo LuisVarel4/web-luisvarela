@@ -4,6 +4,97 @@ import type { ProjectDetail, ProjectId } from './types';
 
 /** Texts of each project's own page (/projects/<id>/). Keep projects.es.ts in step. */
 export const projectDetails: Record<ProjectId, ProjectDetail> = {
+  melondice: {
+    metaTitle: 'Melondice: Language Practice with AI Feedback · Luis Varela',
+    metaDescription:
+      'How Melondice grades translations in five languages: a React Native Android app with a Hono API, D1 and Workers AI, all on Cloudflare.',
+    tagline: 'Translate a sentence and see how close you got. AI scores it, improves it and tells you why.',
+    facts: [
+      { label: 'Type', value: 'Android app' },
+      { label: 'Built', value: 'Dec 2026' },
+      { label: 'Covers', value: '5 languages, 20 directions, levels A1 to C2' },
+      { label: 'Status', value: 'Website live, app coming soon to Google Play' },
+    ],
+    overview: [
+      'Many language exercises ask you to recognize the answer: pick an option or put words in order. Writing a sentence from nothing is harder, and it is what you need in a real conversation. Melondice is only about that.',
+      'You choose two languages and a level, read a sentence and translate it by typing or speaking. A few moments later you get a score out of 10, a better version with the changes marked, and a short explanation in the language of your app. The first month is free, and after that it works with a subscription.',
+    ],
+    features: [
+      { title: 'Write it yourself', text: 'No multiple choice. You build the whole sentence in your own words.', icon: 'lucide:pencil' },
+      { title: 'Feedback that explains', text: 'A score, a better version with the changes marked, and the reason behind them.', icon: 'lucide:message-square-text' },
+      { title: 'Any direction', text: 'English, Spanish, German, French and Italian, from any of them into any other.', icon: 'lucide:languages' },
+      { title: 'Say it out loud', text: 'The phone turns your voice into text, and you can edit it before checking.', icon: 'lucide:mic' },
+      { title: 'Progress', text: 'Your streak, your average at each level and your last 20 translations.', icon: 'lucide:chart-line' },
+      { title: 'Daily reminder', text: 'At the time you choose. The phone schedules it, without a server.', icon: 'lucide:bell' },
+    ],
+    diagrams: [
+      {
+        type: 'steps',
+        title: 'What happens when you check a translation',
+        text: 'The AI is one step of five. The rest makes sure the answer is fair, useful and within the daily limit.',
+        steps: [
+          { title: 'Clean', text: 'Only letters, digits and usual punctuation get through, up to 200 characters.' },
+          { title: 'Verify', text: 'The server confirms that it gave you that sentence.' },
+          { title: 'Hold', text: 'One check is taken from your daily limit before calling the AI.' },
+          { title: 'Grade', text: 'Gemma 4 judges meaning first, then grammar, with notes for each language.' },
+          { title: 'Review', text: 'The server checks the reply’s format and fixes contradictions in it.' },
+        ],
+        outcomes: [
+          { title: 'Graded', text: 'Saved in your history', ok: true },
+          { title: 'Reply can’t be read', text: 'Asked once more, without you noticing', ok: false },
+          { title: 'The AI fails', text: 'You get the check back', ok: false },
+        ],
+      },
+      {
+        type: 'layers',
+        title: 'Architecture',
+        text: 'One Cloudflare Pages project serves the website and the API.',
+        layers: [
+          {
+            label: 'Phone',
+            nodes: [
+              { title: 'React Native app', text: 'Built with Expo, in five languages', icon: 'lucide:smartphone' },
+              { title: 'Phone services', text: 'Speech to text and the daily reminder', icon: 'lucide:mic' },
+            ],
+            link: 'HTTPS, with a session',
+          },
+          {
+            label: 'Cloudflare',
+            nodes: [
+              { title: 'Hono API', text: 'Accounts, limits and grading, in Pages Functions', icon: 'lucide:server' },
+              { title: 'D1', text: 'Sentences, places and history', icon: 'lucide:database' },
+              { title: 'Workers AI', text: 'Gemma 4 26B grades each answer', icon: 'lucide:brain' },
+            ],
+            link: 'Only when needed',
+          },
+          {
+            label: 'Other services',
+            nodes: [
+              { title: 'Google', text: 'Sign-in and Play subscriptions', icon: 'lucide:key-round' },
+              { title: 'Resend', text: 'Email with the sign-in code', icon: 'lucide:mail' },
+              { title: 'Firebase', text: 'Announcements to every phone', icon: 'lucide:bell' },
+            ],
+          },
+        ],
+      },
+    ],
+    decisions: [
+      { title: 'More than one right answer', text: 'The bus is an autobús, a camión or a colectivo depending on the country. The grader has notes on the varieties of each language, so a regional word shouldn’t lower the score.' },
+      { title: 'The AI grades, it doesn’t write the exercises', text: 'The sentences come from a bank of 3,000, sorted by language and level. Practice stays predictable, and the AI is only paid for where it helps.' },
+      { title: 'Don’t trust the AI’s reply', text: 'If the score and the verdict disagree, the verdict wins. If the better version is the same as what you wrote, you get a 10, because there was nothing to fix.' },
+      { title: 'Failures are free', text: 'The check is held before calling the AI and returned if something fails. Several requests at the same time can’t get past the limit either.' },
+      { title: 'A translation is not an order', text: 'Someone could write instructions for the AI in the box. The server limits the symbols and the length, only grades sentences it served, and tells the model to treat the text as data.' },
+      { title: 'A hundred sentences per row', text: 'D1 counts the rows it reads, not their size. Storing the sentences in groups of 100 makes each practice session cost far fewer reads.' },
+    ],
+    limits: [
+      'The AI can be wrong. The score is a guide, not a language certificate.',
+      'It needs a connection to bring new sentences and to check them.',
+      'It is for Android only. There is no iPhone version, and the website has just a short demo.',
+      'The streak and the averages in the screenshots come from a demo account.',
+      'The source code is private. I’m happy to walk through it on a call.',
+    ],
+  },
+
   'canasta-al-dia': {
     metaTitle: 'Canasta al Día: Grocery Prices in Colombia · Luis Varela',
     metaDescription:

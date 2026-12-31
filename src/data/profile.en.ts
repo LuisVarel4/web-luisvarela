@@ -1,5 +1,5 @@
 import type { Profile } from './types';
-import { canastaImages, certifications, cv, hobbyLinks, hydrodragImages, mentions, pounceImages, qrFastImages, qrFastStore, sigapImages, streetsImages, techItems } from './shared';
+import { canastaImages, certifications, cv, hobbyLinks, hydrodragImages, melondiceImages, mentions, pounceImages, qrFastImages, qrFastStore, sigapImages, streetsImages, techItems } from './shared';
 import { chromeThemeImages, themesInStore } from './themes';
 
 export const profile: Profile = {
@@ -87,6 +87,19 @@ export const profile: Profile = {
   ],
   projects: [
     {
+      id: 'melondice',
+      title: 'Melondice',
+      kind: 'Android app · Languages',
+      description:
+        'Practice a language by writing it. Melondice gives you a real sentence, you translate it in your own words, and AI scores it out of 10, shows a better version and explains what to fix. It covers English, Spanish, German, French and Italian in any direction, with six levels from A1 to C2, and accepts regional words.',
+      tech: ['React Native', 'Expo', 'TypeScript', 'Hono', 'Cloudflare Pages', 'D1 / SQLite', 'Workers AI', 'Google Play Billing', 'Firebase', 'Vitest', 'Playwright'],
+      live: 'https://melondice.luisvarela.dev/',
+      soon: 'Coming soon to Google Play',
+      icon: 'lucide:languages',
+      logo: '/projects/melondice/logo.webp',
+      images: melondiceImages('en'),
+    },
+    {
       id: 'canasta-al-dia',
       title: 'Canasta al Día',
       kind: 'Web app · Price comparison',
@@ -157,7 +170,7 @@ export const profile: Profile = {
         'Chrome extension that makes a QR code from any page and gives it a style: 16 looks, your logo in the middle, your colors and 6 animations. Every change is test-scanned, so you know the code can be read before you print it. It also scans codes from a page, an image or the camera, makes up to 500 at once, and does it all on your device, with no account or tracking.',
       tech: ['JavaScript', 'Chrome Extension (MV3)', 'Canvas', 'SVG', 'Service Worker', 'Playwright', 'ZXing'],
       live: qrFastStore || undefined,
-      soon: 'Coming soon to the Chrome Web Store',
+      soon: qrFastStore ? undefined : 'Coming soon to the Chrome Web Store',
       icon: 'lucide:qr-code',
       logo: '/projects/qr-fast/logo.webp',
       images: qrFastImages('en'),

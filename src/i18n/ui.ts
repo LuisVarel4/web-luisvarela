@@ -73,6 +73,7 @@ const strings = {
     'project.back': 'All projects',
     'project.open': 'Open the app',
     'project.site': 'Website and downloads',
+    'project.website': 'Visit the website',
     'project.store': 'Add to Chrome',
     'themes.title': 'The themes',
     'themes.light': 'Light',
@@ -127,7 +128,7 @@ const strings = {
     'desc.experience':
       'Work experience of Luis Varela: full-stack web and mobile development with Flutter, Vue and React, from technical design to production support.',
     'desc.projects':
-      'Live projects by Luis Varela: a grocery price comparison for Colombia, a traffic simulator of Medellín, a vertical jump meter and more.',
+      'Projects by Luis Varela: a language app with AI feedback, a grocery price comparison for Colombia, a traffic simulator of Medellín and more.',
     'desc.stack':
       'What Luis Varela builds with: Flutter, React, Vue and TypeScript, Node.js, Laravel and Django, PostgreSQL, Docker, Kubernetes, AWS and GitHub Actions.',
     'desc.certifications':
@@ -248,6 +249,7 @@ const strings = {
     'project.back': 'Todos los proyectos',
     'project.open': 'Abrir la app',
     'project.site': 'Sitio web y descargas',
+    'project.website': 'Visitar el sitio web',
     'project.store': 'Agregar a Chrome',
     'themes.title': 'Los temas',
     'themes.light': 'Claro',
@@ -302,7 +304,7 @@ const strings = {
     'desc.experience':
       'Experiencia de Luis Varela: desarrollo web full-stack y móvil con Flutter, Vue y React, desde el diseño técnico hasta el soporte en producción.',
     'desc.projects':
-      'Proyectos en línea de Luis Varela: un comparador de precios de mercado, un simulador del tráfico de Medellín, un medidor de salto y más.',
+      'Proyectos de Luis Varela: una app de idiomas con IA, un comparador de precios de mercado, un simulador del tráfico de Medellín y más.',
     'desc.stack':
       'Con qué trabaja Luis Varela: Flutter, React, Vue y TypeScript, Node.js, Laravel y Django, PostgreSQL, Docker, Kubernetes, AWS y GitHub Actions.',
     'desc.certifications':
@@ -412,7 +414,7 @@ export function legalUrl(lang: Lang, id: ProjectId, doc: LegalId): string {
 
 /** Text of the button that opens a project. */
 export function openLabel(id: ProjectId): UiKey {
-  return id === 'hydrodrag' ? 'project.site' : id === 'qr-fast' ? 'project.store' : 'project.open';
+  return id === 'hydrodrag' ? 'project.site' : id === 'melondice' ? 'project.website' : id === 'qr-fast' ? 'project.store' : 'project.open';
 }
 
 /** URL of the article list, or of one article (e.g. /blog/, /es/blog/my-article/). */

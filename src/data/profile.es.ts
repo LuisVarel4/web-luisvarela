@@ -1,5 +1,5 @@
 import type { Profile } from './types';
-import { canastaImages, certifications, cv, hobbyLinks, hydrodragImages, mentions, pounceImages, qrFastImages, qrFastStore, sigapImages, streetsImages, techItems } from './shared';
+import { canastaImages, certifications, cv, hobbyLinks, hydrodragImages, melondiceImages, mentions, pounceImages, qrFastImages, qrFastStore, sigapImages, streetsImages, techItems } from './shared';
 import { chromeThemeImages, themesInStore } from './themes';
 
 export const profile: Profile = {
@@ -87,6 +87,19 @@ export const profile: Profile = {
   ],
   projects: [
     {
+      id: 'melondice',
+      title: 'Melondice',
+      kind: 'App para Android · Idiomas',
+      description:
+        'Practica un idioma escribiéndolo. Melondice te da una oración real, la traduces con tus palabras y la IA le pone un puntaje sobre 10, te muestra una versión mejor y te explica qué corregir. Incluye inglés, español, alemán, francés e italiano en cualquier dirección, con seis niveles de A1 a C2, y acepta palabras de cada región.',
+      tech: ['React Native', 'Expo', 'TypeScript', 'Hono', 'Cloudflare Pages', 'D1 / SQLite', 'Workers AI', 'Google Play Billing', 'Firebase', 'Vitest', 'Playwright'],
+      live: 'https://melondice.luisvarela.dev/',
+      soon: 'Muy pronto en Google Play',
+      icon: 'lucide:languages',
+      logo: '/projects/melondice/logo.webp',
+      images: melondiceImages('es'),
+    },
+    {
       id: 'canasta-al-dia',
       title: 'Canasta al Día',
       kind: 'Aplicación web · Comparador de precios',
@@ -157,7 +170,7 @@ export const profile: Profile = {
         'Extensión de Chrome que crea un código QR de cualquier página y le da estilo: 16 diseños, tu logo en el centro, tus colores y 6 animaciones. Cada cambio pasa una prueba de lectura, así sabes que el código se puede leer antes de imprimirlo. También escanea códigos de una página, una imagen o la cámara, crea hasta 500 a la vez, y todo pasa en tu dispositivo, sin cuenta ni rastreo.',
       tech: ['JavaScript', 'Chrome Extension (MV3)', 'Canvas', 'SVG', 'Service Worker', 'Playwright', 'ZXing'],
       live: qrFastStore || undefined,
-      soon: 'Muy pronto en Chrome Web Store',
+      soon: qrFastStore ? undefined : 'Muy pronto en Chrome Web Store',
       icon: 'lucide:qr-code',
       logo: '/projects/qr-fast/logo.webp',
       images: qrFastImages('es'),
